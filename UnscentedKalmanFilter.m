@@ -128,8 +128,10 @@ resultArr = [resultArr x];
 
 end
 
-t = 1:101;
+t = 0:0.2:20; %Compare perfect dynamics with results after sensor noise
 plot(t, resultArr(11,:))
+hold on
+plot(t, 0.5.*t.*t)
 
 
 

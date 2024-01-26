@@ -66,7 +66,7 @@ R = [1 0 0 0 0 0 0 0 0;
      0 0 0 0 0 0 0 9 0;
      0 0 0 0 0 0 0 0 9]; %measurement covariance 9x9
 x = x0;
-u = 0; %initialize control vector
+u = zeros(4); %initialize control vector
 resultArr = x0; %array for testing
 
 %Overall algorithm

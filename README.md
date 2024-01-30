@@ -1,5 +1,5 @@
 # jet-vanes
 
-This is the full reposiory for the enbedded software for the Jet Vanes rockets for GT Guidance, Navigation, and Controls. 
+This is the full reposiory for the simulations for the Jet Vanes rocket for GT Guidance, Navigation, and Controls. 
 
 More information will be updated in the future. 

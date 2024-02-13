@@ -135,7 +135,9 @@ invIb = (1/m)*[1291.6 0 0;
 
 % uvw eqns of motion
 F_b = FG_b + FT_b + FA_b;
-V_b_dot = (1/m)*F_b - cross(wbe_b, V_b);
+V_b_dot = (1/m)*F_b;% - cross(wbe_b, V_b);
+%V_b_dot = (1/m)*F_b - cross(wbe_b, V_b);
+
 
 % pqr eqns of motion
 M_b = MT_b + MA_b;

@@ -1,7 +1,7 @@
 clear
 clc
 
-%%%%%%%%%% Define EKF struct %%%%%%%%%%%%%%
+%%%%%%%%%% Define EKF struct (ekf) %%%%%%%%%%%%%%
 
 %% Dimensions
 ekf.nx = 2; % number of states
@@ -11,7 +11,7 @@ ekf.nu = 0; % number of control inputs
 %% Core variables
 ekf.x_n = zeros([ekf.nx,1]); % current state x_n,n (nx by 1)
 ekf.P_n = 1*eye(ekf.nx); % current estimate covariance P_n,n (nx by nx)
-ekf.Q = 0.01*eye(ekf.nx); % process noise covariance Q (nx by nx)
+ekf.Q = 0.0001*eye(ekf.nx); % process noise covariance Q (nx by nx)
 ekf.u = 0; % control input u_n (nu by 1)
 ekf.G = 0; % control matrix G (nx by nu)
 ekf.z = zeros([ekf.nz,1]); % measurement z_n (nz by 1)
@@ -52,19 +52,21 @@ for i = 1:ekf.loop_size
     % Read sensor data
     ekf.z = ekf_history.z(i);
 
-    % Calculate intermediate variables
+    % Time step
     if i > 1
         ekf.time_step = ekf.t - ekf_history.t(i-1);
     end
-    ekf.K_n = kalman_gain(ekf);
-    ekf.f = state_transition_function(ekf);
-    ekf.dfdx = state_transition_jacobian(ekf);
+
+    % Update
     ekf.h = observation_function(ekf);
     ekf.dhdx = observation_jacobian(ekf);
-
-    % Run main algo
+    ekf.K_n = kalman_gain(ekf);
     ekf.x_n = update_state(ekf);
     ekf.P_n = update_covariance(ekf);
+
+    % Predict
+    ekf.f = state_transition_function(ekf);
+    ekf.dfdx = state_transition_jacobian(ekf);
     ekf.x_next = predict_state(ekf);
     ekf.P_next = predict_covariance(ekf);
     
@@ -86,16 +88,18 @@ end
 %% Plotting
 figure
 
-plot(ekf_history.t,ekf_history.x_n(:,1),"LineWidth",2)
-hold on
 plot(ekf_history.t,ekf_history.x_true(:,2),"LineWidth",2)
 hold on
 plot(ekf_history.t,ekf_history.z(:),"LineWidth",2)
+hold on
+plot(ekf_history.t,ekf_history.x_n(:,1),"LineWidth",2)
 
-legend('xn','xtrue','zn')
+
+legend('xtrue','x','z')
 
 set(gca,'fontsize',14);
 grid on
 title('EKF')
 xlabel('Time (seconds)')
 ylabel('State')
+xlim([0,10])

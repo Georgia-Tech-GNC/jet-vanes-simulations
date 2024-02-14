@@ -1,4 +1,4 @@
-function [XDOT] = nonlinear_model(t,x,rkt)
+function [XDOT] = nonlinear_model(t,x)
 %nonlinear_model Takes in state, outputs the xdot
     % Time varying system due to varying thrust and mass
 
@@ -99,7 +99,7 @@ invIb = (1/m)*[1291.6 0 0;
 
 % uvw eqns of motion
 F_b = FG_b + FT_b + FA_b;
-V_b_dot = (1/m)*F_b;% - cross(wbe_b, V_b);
+V_b_dot = (1/m)*F_b + [0;5;5];% - cross(wbe_b, V_b);
 %V_b_dot = (1/m)*F_b - cross(wbe_b, V_b);
 
 % pqr eqns of motion
@@ -117,6 +117,6 @@ q_dot = 0.5 .* omega * q;
 P_v_dot = [V_b(3); V_b(2); -V_b(1)]; %NOT TRUE IF THERES ROTATION!!!! IMPLEMENT QUATERNION ROTATION
 
 % stack components
-XDOT = [V_b_dot; wbe_b_dot; q_dot; P_v_dot]
+XDOT = [V_b_dot; wbe_b_dot; q_dot; P_v_dot];
 
 end

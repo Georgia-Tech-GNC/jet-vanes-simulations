@@ -41,7 +41,7 @@ rho = 1.225; % air density (kg/m^3)
 g = 9.81; % gravity (m/s^2)
 
 %% Time varying values
-%T = T_init - 3*t;
+T = 30 - 3*t;
 
 %% Intermediate variables
 Va = sqrt(x1^2 + x2^2 + x3^2); % airspeed (m/s)
@@ -102,7 +102,6 @@ F_b = FG_b + FT_b + FA_b;
 V_b_dot = (1/m)*F_b;% - cross(wbe_b, V_b);
 %V_b_dot = (1/m)*F_b - cross(wbe_b, V_b);
 
-
 % pqr eqns of motion
 M_b = MT_b + MA_b;
 wbe_b_dot = invIb * (M_b - cross(wbe_b, Ib*wbe_b));
@@ -115,9 +114,10 @@ omega = [0 -x4 -x5 -x6;
 q_dot = 0.5 .* omega * q;
 
 % position eqns of motion
-P_v_dot = V_b; %NOT TRUE IF THERES ROTATION!!!! IMPLEMENT QUATERNION ROTATION
+P_v_dot = [V_b(3); V_b(2); -V_b(1)]; %NOT TRUE IF THERES ROTATION!!!! IMPLEMENT QUATERNION ROTATION
 
 % stack components
 XDOT = [V_b_dot; wbe_b_dot; q_dot; P_v_dot];
+rkt.xdot_history = [rkt.xdot_history; XDOT'];
 
 end

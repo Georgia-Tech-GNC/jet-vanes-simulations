@@ -6,7 +6,7 @@ close all
 rkt.nx = 13; % number of states
 rkt.nu = 4; % number of control inputs
 rkt.start_time = 0; % start time
-rkt.end_time = 15; % end time
+rkt.end_time = 20; % end time
 
 % Initial state
 rkt.x0 = [0;        %u
@@ -24,15 +24,44 @@ rkt.x0 = [0;        %u
           0];       %PD
 
 %%%%%%%% Generate trajectory %%%%%%%%
-[rkt.t, rkt.x] = ode45(@(t,x) nonlinear_model(t,x,rkt),[rkt.start_time,rkt.end_time],rkt.x0);
+
+% Solve system with ode45
+[rkt.t_hist, rkt.x_hist] = ode45(@(t,x) nonlinear_model(t,x),[rkt.start_time,rkt.end_time],rkt.x0);
+
+% Remove hell fall trajectory
+altitude = -1 .* rkt.x_hist(:,13);
+alt_mask = altitude < 0;
+true_end_time_index = find(alt_mask,1);
+true_end_time = rkt.t_hist(true_end_time_index);
+rkt.t_hist = rkt.t_hist(1:true_end_time_index);
+rkt.x_hist = rkt.x_hist(1:true_end_time_index,:);
+altitude = altitude(1:true_end_time_index);
+
+% Generate xdot history
+rkt.xdot_hist = zeros([true_end_time_index rkt.nx]);
+for i = 1:true_end_time_index
+    xdot = nonlinear_model(rkt.t_hist(i),rkt.x_hist(i,:));
+    rkt.xdot_hist(i,:) = xdot';
+end
+
+% writematrix([rkt.t altitude rkt.x_hist(:,1) rkt.xdot_hist(:,1)])
+
+%%%%%%%%%%%%%%%% Plotting %%%%%%%%%%%%%%%
 
 figure
 
-altitude = -1 .* rkt.x(:,13);
-plot(rkt.t,altitude,"LineWidth",2)
+plot3(rkt.x_hist(:,11),rkt.x_hist(:,12),altitude)
+
+
+% plot(rkt.t_hist,altitude,"LineWidth",2)
+% hold on
+% plot(rkt.t_hist,rkt.x_hist(:,1),"LineWidth",2)
+% hold on
+% plot(rkt.t_hist,rkt.xdot_hist(:,1),"LineWidth",2)
+% 
 set(gca,'fontsize',14);
 grid on
-title('altitude')
-xlabel('Time (seconds)')
-ylabel('State')
+% title('altitude')
+% xlabel('Time (seconds)')
+% ylabel('State')
 % xlim([0,60])

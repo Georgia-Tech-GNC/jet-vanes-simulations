@@ -27,7 +27,7 @@ git pull https://github.gatech.edu/gnc/jet-vanes-simulations.git master
 
 To update your changes to your fork:
 ```
-git add .
+git add <file(s) that you edited>
 git commit -m '<description of the updates>'
 git push
 ```

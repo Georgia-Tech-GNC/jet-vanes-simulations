@@ -14,10 +14,10 @@ x5 = x(5); %q
 x6 = x(6); %r
 
 % quaternions (rad/s)
-x7 = x(7); %q0
-x8 = x(8); %q1
-x9 = x(9); %q2
-x10 = x(10); %q3
+x7 = x(7); %qw
+x8 = x(8); %qx
+x9 = x(9); %qy
+x10 = x(10); %qz
 
 % position expressed in earth/NED frame (m)
 x11 = x(11); %PN

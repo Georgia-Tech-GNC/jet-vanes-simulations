@@ -20,11 +20,6 @@ ekf.P_prev = zeros(ekf.nx); % previously predicted estimate covariance P_n,n-1 (
 ekf.x_next = zeros([ekf.nx,1]); % predicted future state x_n+1,n (nx by 1)
 ekf.P_next = zeros(ekf.nx); % predicted future estimate covariance P_n+1,n (nx by nx)
 
-%% Covariances
-ekf.P_n = 1*eye(ekf.nx); % current estimate covariance P_n,n (nx by nx)
-ekf.Q = 0.001*eye(ekf.nx); % process noise covariance Q (nx by nx)
-ekf.R = 10*eye(ekf.nz); % measurement covariance R (nz by nz)
-
 %% Intermediate variables
 ekf.K_n = zeros([ekf.nx,ekf.nz]); % kalman gain Kn (nx by nz)
 ekf.f = zeros([ekf.nx,1]);% state transition fn (nx by 1)
@@ -44,13 +39,53 @@ ekf_history.x_n = zeros(ekf.loop_size,ekf.nx);
 ekf_history.x_true = truth_data(:,2:4); % true posn velo accelo (pregenerated from trajectory generation model)
 ekf_history.t = truth_data(:,1);
 
-% Sensors
-sensor.gps = generate_noise(truth_data(:,2),0.03); % history of gps values
-sensor.accelerometer = generate_noise(truth_data(:,4),0.01); % history of accelerometer
+%% Define sensor struct
+
+% Sensor parameters
+sensor.gps.stdev = 5;
+sensor.accelerometer.stdev = 10;
+sensor.barometer.stdev = 0.1;
+% sensor.magnetometer.stdev = 0.1;
+
+% Generate sensor data/history
+sensor.gps.history = normrnd(truth_data(:,2),sensor.gps.stdev); % history of gps measurements
+sensor.accelerometer.history = normrnd(truth_data(:,4),sensor.accelerometer.stdev); % history of accelerometer measurements
+sensor.barometer.history = normrnd(truth_data(:,2),sensor.barometer.stdev); % history of barometer measurements
+% sensor.magnetometer.history = ?
+
+% EKF sensors
 ekf.gps = 0; % current gps measurement
 ekf.accelerometer = 0; % current accelerometer measurement
+ekf.barometer = 0; % current barometer measurement
+ekf.magnetometer = 0; % current magnetometer measurement
 
-%%%%%%%%%%%% Main loop %%%%%%%%%%%%%
+%% Covariances
+
+% current estimate covariance P_n,n (nx by nx)
+ekf.P_n = 1*eye(ekf.nx);
+
+% process noise covariance Q (nx by nx)
+ekf.Q = 1 * [0 0;
+                0 1];
+% ekf.Q = 0.01 *[1 0 0 0 0 0 0 0 0 0 0 0 0;
+%                 0 1 0 0 0 0 0 0 0 0 0 0 0;
+%                 0 0 1 0 0 0 0 0 0 0 0 0 0;
+%                 0 0 0 1 0 0 0 0 0 0 0 0 0;
+%                 0 0 0 0 1 0 0 0 0 0 0 0 0;
+%                 0 0 0 0 0 1 0 0 0 0 0 0 0;
+%                 0 0 0 0 0 0 0 0 0 0 0 0 0;
+%                 0 0 0 0 0 0 0 0 0 0 0 0 0;
+%                 0 0 0 0 0 0 0 0 0 0 0 0 0;
+%                 0 0 0 0 0 0 0 0 0 0 0 0 0;
+%                 0 0 0 0 0 0 0 0 0 0 0 0 0;
+%                 0 0 0 0 0 0 0 0 0 0 0 0 0;
+%                 0 0 0 0 0 0 0 0 0 0 0 0 0];
+
+% measurement covariance R (nz by nz)
+ekf.R = (sensor.gps.stdev^2)*eye(ekf.nz);
+
+
+%% %%%%%%%%%%%% Main loop %%%%%%%%%%%%%
 
 % Run EKF loop
 for i = 1:ekf.loop_size
@@ -61,8 +96,9 @@ for i = 1:ekf.loop_size
     end
 
     % Read sensor data (simulates calling driver fns)
-    ekf.gps = sensor.gps(i);
-    ekf.accelerometer = sensor.accelerometer(i);
+    ekf.gps = sensor.gps.history(i);
+    ekf.accelerometer = sensor.accelerometer.history(i);
+    ekf.barometer = sensor.barometer.history(i); % if gps read fails, decrease barometer covar?
 
     % Measurement function
     ekf.z = ekf.gps;
@@ -103,7 +139,6 @@ hold on
 plot(ekf_history.t,ekf_history.z(:),"LineWidth",2)
 hold on
 plot(ekf_history.t,ekf_history.x_n(:,1),"LineWidth",2)
-
 
 legend('true','gps','estimate')
 

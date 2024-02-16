@@ -5,8 +5,8 @@ close all
 %%%%%%%%%% Define rocket struct (rkt) %%%%%%%%%
 rkt.nx = 13; % number of states
 rkt.nu = 4; % number of control inputs
-rkt.start_time = 0; % start time
-rkt.end_time = 20; % end time
+rkt.time_step = 0.01;
+rkt.time_span = [0:rkt.time_step:20]; % time span
 
 % Initial state
 rkt.x0 = [0;        %u
@@ -26,9 +26,9 @@ rkt.x0 = [0;        %u
 %%%%%%%% Generate trajectory %%%%%%%%
 
 % Solve system with ode45
-[rkt.t_hist, rkt.x_hist] = ode45(@(t,x) nonlinear_model(t,x),[rkt.start_time,rkt.end_time],rkt.x0);
+[rkt.t_hist, rkt.x_hist] = ode45(@(t,x) nonlinear_model(t,x),rkt.time_span,rkt.x0);
 
-% Remove hell fall trajectory
+% Remove hell fall trajectory (TODO replace with ode45 options)
 altitude = -1 .* rkt.x_hist(:,13);
 alt_mask = altitude < 0;
 true_end_time_index = find(alt_mask,1);

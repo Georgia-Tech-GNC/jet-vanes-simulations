@@ -29,7 +29,7 @@ u3 = U(3);
 u4 = U(4);
 
 %% Define constants
-T = 10; %thrust (N) % real thrust 30
+T = 30; %thrust (N) % real thrust 30
 m = 1.201; % mass (kg)
 d = 0.0787; % diameter (m)
 R = d/2; % radius (m)
@@ -98,10 +98,9 @@ CD = 0.31; % coefficient of drag
 
 %% Gravity force
 % gravity force in body frame
-FG_b = m*g*[sin(x8);
-            -sin(x7)*cos(x8);
-            -cos(x7)*cos(x8)];
-FG_b = [m*g]
+FG_b = m*g*[-cos(x8)*cos(x9);
+            cos(x7)*sin(x9) - cos(x9)*sin(x7)*sin(x8);
+            -sin(x7)*sin(x9) + cos(x7)*cos(x9)*sin(x8)];
 
 %% Thrust forces and moments
 %thrust force in body frame
@@ -136,7 +135,9 @@ invIb = (1/m)*[1291.6 0 0;
 
 % uvw eqns of motion
 F_b = FG_b + FT_b + FA_b;
-V_b_dot = (1/m)*F_b - cross(wbe_b, V_b);
+V_b_dot = (1/m)*F_b;% - cross(wbe_b, V_b);
+%V_b_dot = (1/m)*F_b - cross(wbe_b, V_b);
+
 
 % pqr eqns of motion
 M_b = MT_b + MA_b;

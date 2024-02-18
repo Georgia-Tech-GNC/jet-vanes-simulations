@@ -1,6 +1,9 @@
 clear
 clc
 
+%%%%%%%%%%%%%%% INPUT FILES %%%%%%%%%%%%%%%
+trajectory_file = '../../trajectory-modeling/altitude_traj.csv';
+
 %%%%%%%%%% Define EKF struct (ekf) %%%%%%%%%%%%%%
 
 %% Dimensions
@@ -29,7 +32,7 @@ ekf.dhdx = zeros([ekf.nz,ekf.nx]); % linearized observation fn (nz by nx)
 
 %% Plotting variables
 %TODO call function that auto gens csv files
-truth_data = readmatrix('../../trajectory-modeling/altitude_traj.csv'); % t velo alt
+truth_data = readmatrix(trajectory_file); % t velo alt
 ekf.t = 0; % current time dependent on csv data
 ekf.time_step = 0; % variable time step dependent on csv data
 [ekf.loop_size ~] = size(truth_data); % dependent on csv data

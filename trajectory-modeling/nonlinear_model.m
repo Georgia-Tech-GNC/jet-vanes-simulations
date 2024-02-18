@@ -9,15 +9,15 @@ x2 = x(2); %v
 x3 = x(3); %w
 
 % angular velocity wrt earth frame expressed in body frame (rad/s)
-x4 = x(4); %p
-x5 = x(5); %q
-x6 = x(6); %r
+x4 = x(4); %P
+x5 = x(5); %Q
+x6 = x(6); %R
 
-% quaternions (rad/s)
-x7 = x(7); %qw
-x8 = x(8); %qx
-x9 = x(9); %qy
-x10 = x(10); %qz
+% unit quat that rotates from V to B (q = q_bv)
+x7 = x(7); %q0
+x8 = x(8); %q1
+x9 = x(9); %q2
+x10 = x(10); %q3
 
 % position expressed in earth/NED frame (m)
 x11 = x(11); %PN
@@ -51,7 +51,8 @@ Q = 0.5*rho*Va^2;  % dynamic pressure (Pa)
 
 V_b = [x1;x2;x3]; % velocity in body frame (m/s)
 wbe_b = [x4;x5;x6]; % angular velocity wrt earth frame expressed in body frame (rad/s)
-q = [x7;x8;x9;x10]; % quaternion
+q = [x7;x8;x9;x10]; % quaternion in vector form
+quat = quaternion(q'); % quaternion in quat object form
 
 %% Aerodynamic coefficients
 %CL = a1*alpha; % coefficient of lift
@@ -63,8 +64,11 @@ CD = 0.31; % coefficient of drag
 %CN = a2*beta; % coefficient of yawing moment
 
 %% Gravity force
-% gravity force in body frame
-FG_b = -m*g*[1; 0; 0]; %NOT TRUE IF THERES ROTATION!!!! IMPLEMENT QUATERNION ROTATION
+
+% gravity force in vehicle carried NED frame
+FG_v = m*g*[0;0;1];
+[~, FG_b1, FG_b2, FG_b3] = parts(quatconj(quat)*quaternion([0;FG_v]')*quat); % q'*FG_v*q
+FG_b = [FG_b1;FG_b2;FG_b3];
 
 %% Thrust forces and moments
 %thrust force in body frame
@@ -99,8 +103,7 @@ invIb = (1/m)*[1291.6 0 0;
 
 % uvw eqns of motion
 F_b = FG_b + FT_b + FA_b;
-V_b_dot = (1/m)*F_b + [0;5;5];% - cross(wbe_b, V_b);
-%V_b_dot = (1/m)*F_b - cross(wbe_b, V_b);
+V_b_dot = (1/m)*F_b;% - cross(wbe_b, V_b);
 
 % pqr eqns of motion
 M_b = MT_b + MA_b;
@@ -114,7 +117,8 @@ omega = [0 -x4 -x5 -x6;
 q_dot = 0.5 .* omega * q;
 
 % position eqns of motion
-P_v_dot = [V_b(3); V_b(2); -V_b(1)]; %NOT TRUE IF THERES ROTATION!!!! IMPLEMENT QUATERNION ROTATION
+[~, P_v_dot1, P_v_dot2, P_v_dot3] = parts(quat*quaternion([0;V_b]')*quatconj(quat)); % P_V_dot = q_bv*V_b*q_bv'
+P_v_dot = [P_v_dot1;P_v_dot2;P_v_dot3];
 
 % stack components
 XDOT = [V_b_dot; wbe_b_dot; q_dot; P_v_dot];

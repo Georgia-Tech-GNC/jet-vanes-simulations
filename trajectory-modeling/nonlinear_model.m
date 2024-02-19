@@ -1,4 +1,4 @@
-function [XDOT] = nonlinear_model(t,x)
+function [XDOT] = nonlinear_model(t,x,rkt,control_input)
 %nonlinear_model Takes in state, outputs the xdot
     % Time varying system due to varying thrust and mass
 
@@ -25,29 +25,19 @@ x12 = x(12); %PE
 x13 = x(13); %PD
 
 % jet vane deflections (rad/s)
-u1 = 0;
-u2 = 0;
-u3 = 0;
-u4 = 0;
-
-%% Define constants
-motor_burn_time = 13;
-m = 30; % mass (kg)
-d = 0.0787; % diameter (m)
-R = d/2; % radius (m)
-h = 0.864; % length (m)
-r_CM = 0.36; % distance btw nozzle and CM (m)
-rho = 1.225; % air density (kg/m^3)
-g = 9.81; % gravity (m/s^2)
+u1 = control_input.u1(t);
+u2 = control_input.u2(t);
+u3 = control_input.u3(t);
+u4 = control_input.u4(t);
 
 %% Time varying values
-T = get_thrust(rkt.thrust_curve, t, motor_burn_time); %get thrust based on thrust curve, elapsed time, and motor burn time
+T = get_thrust(rkt.thrust_curve, t, rkt.motor_burn_time); %get thrust based on thrust curve, elapsed time, and motor burn time
 
 %% Intermediate variables
 Va = sqrt(x1^2 + x2^2 + x3^2); % airspeed (m/s)
 alpha = atan2(x3,x1); % angle of attack (rad)
 beta = asin(x2/Va); % angle of sideslip (rad)
-Q = 0.5*rho*Va^2;  % dynamic pressure (Pa)
+Q = 0.5*rkt.rho*Va^2;  % dynamic pressure (Pa)
 
 V_b = [x1;x2;x3]; % velocity in body frame (m/s)
 wbe_b = [x4;x5;x6]; % angular velocity wrt earth frame expressed in body frame (rad/s)
@@ -64,9 +54,7 @@ CD = 0.31; % coefficient of drag
 %CN = a2*beta; % coefficient of yawing moment
 
 %% Gravity force
-
-% gravity force in vehicle carried NED frame
-FG_v = m*g*[0;0;1];
+FG_v = rkt.m*rkt.g*[0;0;1]; % gravity force in vehicle carried NED frame
 [~, FG_b1, FG_b2, FG_b3] = parts(quatconj(quat)*quaternion([0;FG_v]')*quat); % q'*FG_v*q
 FG_b = [FG_b1;FG_b2;FG_b3];
 
@@ -77,15 +65,15 @@ FT_b = [T;
         0.25*T*(u2+u4)];
 
 %thrust moment in body frame
-MT_b = [(T/4)*(R/4)*(-u1+u2+u3-u4);
-        (T/4)*r_CM*(u2+u4);
-        -(T/4)*r_CM*(u1+u3)];
+MT_b = [(T/4)*(rkt.R/4)*(-u1+u2+u3-u4);
+        (T/4)*rkt.r_CM*(u2+u4);
+        -(T/4)*rkt.r_CM*(u1+u3)];
 
 %% Aerodynamic forces and moments
 % aerodynamic force in body frame
 FA_b = [0;
         0;
-        0]; %(0.5*CD*rho*0.00487) in 3rd ele
+        0]; %(0.5*CD*rkt.rho*0.00487) in 3rd ele
 
 % aerodynamic moment about CG in body frame
 MA_b = [0;
@@ -94,16 +82,16 @@ MA_b = [0;
 
 %% State derivatives
 % moment of inertia (kgm^2)
-Ib = m*[0.00077421 0 0;
+Ib = rkt.m*[0.00077421 0 0;
         0 0.0626 0;
         0 0 0.0626];
-invIb = (1/m)*[1291.6 0 0;
+invIb = (1/rkt.m)*[1291.6 0 0;
                0 16.0 0;
                0 0 16.0];
 
 % uvw eqns of motion
 F_b = FG_b + FT_b + FA_b;
-V_b_dot = (1/m)*F_b;% - cross(wbe_b, V_b);
+V_b_dot = (1/rkt.m)*F_b;% - cross(wbe_b, V_b);
 
 % pqr eqns of motion
 M_b = MT_b + MA_b;

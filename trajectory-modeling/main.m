@@ -7,6 +7,10 @@ rkt.nx = 13; % number of states
 rkt.nu = 4; % number of control inputs
 rkt.time_step = 0.01;
 rkt.time_span = [0:rkt.time_step:20]; % time span
+<<<<<<< HEAD
+rkt.thrust_curve = generate_thrust_curve(2000, 13); %2000 N T_max, 13 seconds burn time
+% Initial state
+=======
 
 %% Physical rocket parameters
 % rkt.T = 30; %thrust (N) % real thrust 30
@@ -19,6 +23,7 @@ rkt.time_span = [0:rkt.time_step:20]; % time span
 % rkt.g = 9.81; % gravity (m/s^2)
 
 %% Initial state
+>>>>>>> 090adcb8ae00274d5b35fae60a463949e16d32db
 rkt.x0 = [0;        %u
           0;        %v
           0;        %w

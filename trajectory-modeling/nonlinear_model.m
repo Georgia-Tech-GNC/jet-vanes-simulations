@@ -31,8 +31,8 @@ u3 = 0;
 u4 = 0;
 
 %% Define constants
-T = 30; %thrust (N) % real thrust 30
-m = 1.201; % mass (kg)
+motor_burn_time = 13;
+m = 30; % mass (kg)
 d = 0.0787; % diameter (m)
 R = d/2; % radius (m)
 h = 0.864; % length (m)
@@ -41,7 +41,7 @@ rho = 1.225; % air density (kg/m^3)
 g = 9.81; % gravity (m/s^2)
 
 %% Time varying values
-T = 30 - 3*t;
+T = get_thrust(rkt.thrust_curve, t, motor_burn_time); %get thrust based on thrust curve, elapsed time, and motor burn time
 
 %% Intermediate variables
 Va = sqrt(x1^2 + x2^2 + x3^2); % airspeed (m/s)

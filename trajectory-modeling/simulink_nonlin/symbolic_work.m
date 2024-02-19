@@ -1,7 +1,11 @@
 % Symbolic work
 
 %% Derive DCM from body to NED frame (Cvb)
+% This DCM will work for any orientation of body and NED, as long as
+% both are right handed frames
 syms x7 x8 x9 % phi theta psi
+
+% vehicle to intermediate frame 1
 C1v = [cos(x9) sin(x9) 0;
        -sin(x9) cos(x9) 0;
        0 0 1];

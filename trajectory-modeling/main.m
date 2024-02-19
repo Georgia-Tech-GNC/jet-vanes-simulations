@@ -7,7 +7,7 @@ rkt.nx = 13; % number of states
 rkt.nu = 4; % number of control inputs
 rkt.time_step = 0.01;
 rkt.time_span = [0:rkt.time_step:20]; % time span
-
+rkt.thrust_curve = generate_thrust_curve(2000, 13); %2000 N T_max, 13 seconds burn time
 % Initial state
 rkt.x0 = [0;        %u
           0;        %v

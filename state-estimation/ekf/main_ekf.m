@@ -65,7 +65,7 @@ ekf.magnetometer = 0; % current magnetometer measurement
 ekf.P_n = 1*eye(ekf.nx);
 
 % process noise covariance Q (nx by nx)
-ekf.Q = 1 * [0 0;
+ekf.Q = 2 * [0 0;
                 0 1];
 % ekf.Q = 0.01 *[1 0 0 0 0 0 0 0 0 0 0 0 0;
 %                 0 1 0 0 0 0 0 0 0 0 0 0 0;

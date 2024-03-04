@@ -80,7 +80,7 @@ wx = 0;
 wy = 0;
 wz = 39.25;
 dt = 0.02;
-omegaVec = [wz wy wx];
+omegaVec = [wx wy wz];
 
 if norm(omegaVec) == 0
     omegaVec = omegaVec + 0.001;

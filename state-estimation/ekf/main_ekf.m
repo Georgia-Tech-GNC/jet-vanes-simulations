@@ -10,7 +10,15 @@ trajectory_file = '../../trajectory-modeling/altitude_traj.csv';
 ekf.nx = 2; % number of states
 ekf.nz = 1; % number of measurements
 ekf.nu = 0; % number of control inputs
-
+function noisy_data = generate_noise(data,noise)
+    %generate_noise Takes in data and generates noisy data
+    %   data - the array you wish to make noisy
+    %   noise - degree of noise (ie 0.1 -> noise within 10% of the value)
+    
+    data_dims = size(data);
+    noisy_data = data .* (1 + (-1.* noise + (randn(data_dims(1),data_dims(2)) .* 2 .* noise)));
+    
+    end
 %% Core variables
 ekf.x_n = zeros([ekf.nx,1]); % current state x_n,n (nx by 1)
 ekf.u = 0; % control input u_n (nu by 1)

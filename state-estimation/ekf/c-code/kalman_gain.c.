@@ -1,0 +1,45 @@
+#include "kalman_gain.h"
+#include <lapacke.h>
+
+void kalman_gain(const ekf_t *ekf, double *K_n) {
+    int nx = ekf->nx;
+    int nz = ekf->nz;
+
+    double *temp1 = malloc(nx * nz * sizeof(double));
+    double *temp2 = malloc(nx * nx * sizeof(double));
+    double *temp3 = malloc(nz * nz * sizeof(double));
+
+    for (int i = 0; i < nx; i++) {
+        for (int j = 0; j < nz; j++) {
+            temp1[j * nx + i] = ekf->dhdx[i * nz + j];
+        }
+    }
+
+    cblas_dgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans, nz, nx, nx, 1.0, ekf->dhdx, nx, ekf->P_prev, nx, 0.0, temp2, nx);
+
+    cblas_dgemm(CblasRowMajor, CblasNoTrans, CblasTrans, nz, nz, nx, 1.0, temp2, nx, temp1, nx, 0.0, temp3, nz);
+
+    for (int i = 0; i < nz; i++) {
+        for (int j = 0; j < nz; j++) {
+            temp3[i * nz + j] += ekf->R[i * nz + j];
+        }
+    }
+
+    int ipiv[nz];
+    int info = LAPACKE_dgetrf(LAPACK_ROW_MAJOR, nz, nz, temp3, nz, ipiv);
+    if (info == 0) {
+        info = LAPACKE_dgetri(LAPACK_ROW_MAJOR, nz, temp3, nz, ipiv);
+        if (info == 0) {
+            cblas_dgemm(CblasRowMajor, CblasNoTrans, CblasTrans, nx, nz, nz, 1.0, ekf->P_prev, nx, temp1, nx, 0.0, temp2, nz);
+            cblas_dgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans, nx, nz, nz, 1.0, temp2, nz, temp3, nz, 0.0, K_n, nz);
+        } else {
+            printf("Error: LAPACKE_dgetri failed\n");
+        }
+    } else {
+        printf("Error: LAPACKE_dgetrf failed\n");
+    }
+
+    free(temp1);
+    free(temp2);
+    free(temp3);
+}

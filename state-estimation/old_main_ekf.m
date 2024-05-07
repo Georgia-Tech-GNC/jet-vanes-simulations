@@ -4,6 +4,9 @@ clc
 %%%%%%%%%%%%%%% INPUT FILES %%%%%%%%%%%%%%%
 trajectory_file = '../../trajectory-modeling/altitude_traj.csv';
 
+%%%%%%%%%%%%%%%%%%% Define attitude struct (atd) %%%%%%%%%%%%%%%%%%%%%
+atd.q = [0.7071;0;0.7071;0];
+
 %%%%%%%%%% Define EKF struct (ekf) %%%%%%%%%%%%%%
 
 %% Dimensions
@@ -102,7 +105,9 @@ for i = 1:ekf.loop_size
     ekf.gps = sensor.gps.history(i);
     ekf.accelerometer = sensor.accelerometer.history(i);
     ekf.barometer = sensor.barometer.history(i); % if gps read fails, decrease barometer covar?
+    
 
+    %% EKF
     % Measurement function
     ekf.z = ekf.gps;
 
@@ -118,8 +123,12 @@ for i = 1:ekf.loop_size
     ekf.dfdx = state_transition_jacobian(ekf);
     ekf.x_next = predict_state(ekf);
     ekf.P_next = predict_covariance(ekf);
+
+    %% Attitude estimation
+
     
-    % Move to next time step
+    
+    %% Move to next time step
     if i < ekf.loop_size
         ekf.t = ekf_history.t(i+1);
     end

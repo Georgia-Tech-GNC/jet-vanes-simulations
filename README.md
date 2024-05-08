@@ -8,6 +8,15 @@ The following software tools are required for contributing to the jet vanes simu
 - [Git](https://git-scm.com/downloads)
   - Used for maintaining and updating the jet vanes sims repo
 
+## How to Run
+
+Always run `setup.m` in the root directory first before running any other simulation files in order to properly set up paths and the global simulation environment.
+
+Current simulations:
+- `run_in_flight_ekf.m`: Runs the in flight ekf
+- `run_ground_ekf.m`: Runs the ground ekf
+- `run_open_loop.m`: Runs the open loop 6DOF truth trajectory 
+
 ## Contributing
 
 First, fork the jet-vanes-simulations repo so that you can make changes independently. 

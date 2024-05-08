@@ -1,0 +1,216 @@
+if ~exist('GLOBAL_FLAG_SETUP','var')
+    fprintf('ERROR: Jet vanes sims not setup correctly, run setup.m first!\n');
+    return;
+end
+
+%% Load trajectory %%
+
+% Input trajectory
+trajectory_file = '../data/ground.csv';
+trajectory = readmatrix(trajectory_file);
+
+%%% SETUP %%%
+
+% Initialize EKFs
+gekf = make_ekf_struct(nx=,nz,nu,x_n,u,G,z,P_n,Q,R);
+
+% General algorithm params
+%TODO call function that auto gens csv files
+tekf.t = 0; % current time
+tekf.t_prev = 0; % previous time
+tekf.dt = 0; % current variable time step
+[tekf.loop_size ~] = size(trajectory);
+
+% Add EKF sensors
+tekf.gps = 0; % current gps measurement
+tekf.accelerometer = 0; % current accelerometerometer measurement
+atdf.gyro = 0;
+
+% Define sensor model (stdev for now)
+tekf.gps_config = 0.1;
+tekf.accelerometer_config = 0.1;
+tekf.gyro_config = 0.1;
+
+% Pre allocate memory for data logging
+tekf_log.x_n = zeros(tekf.loop_size,tekf.nx);
+
+%% %%%%%%%%%%%% Main loop %%%%%%%%%%%%%
+
+% Run EKF loop
+for i = 1:tekf.loop_size
+
+    % Calculate time step
+    tekf.t = trajectory(i,1);
+    if i > 1
+        tekf.dt = tekf.t - tekf_t_prev;
+    end
+    tekf_t_prev = tekf.t;
+
+    % Read sensor data (simulates calling driver fns)
+    tekf.gps = gps_model(trajectory(i,?),gps_config);
+    tekf.accelerometer = accelerometer_model(trajectory(i,?),accelerometer_config);
+    rekf.gyro = gyro_model(trajectory(i,?),gyro_config);
+
+    % Pre compensation for sensors
+    % TODO currently just reading 
+    % tekf.accel = reading2accel(tekf)
+
+    %% Translational EKF step
+
+    % Measurement
+    tekf.z = [tekf.gps(1); tekf.gps(2); tekf.gps(3)];
+
+    % Update
+    tekf.h = observation_fn(tekf);
+    tekf.dhdx = observation_jacob(tekf);
+    tekf.K_n = kalman_gain(tekf);
+    tekf.x_n = update_state(tekf);
+    tekf.P_n = update_covariance(tekf);
+
+    % Predict
+    tekf.f = state_transition_fn(tekf);
+    tekf.dfdx = state_transition_jacob(tekf);
+    tekf.x_next = predict_state(tekf);
+    tekf.P_next = predict_covariance(tekf);
+    
+    tekf.x_prev = tekf.x_next;
+    tekf.P_prev = tekf.P_next;
+
+    %% Data logging
+    tekf_log.t(i) = ekf.t;
+    tekf_log.x_n(i,:) = tekf.x_n';
+    tekf_log.z(i) = tekf.z;
+
+end
+
+%% Plot generation
+
+
+%% Local functions %%
+function f = state_transition_fn(ekf)
+    % Calculates next state for ground EKF
+
+    f = [ekf.x_n(1) + ekf.dt*ekf.x_n(4);
+         ekf.x_n(2) + ekf.dt*ekf.x_n(5);
+         ekf.x_n(3) + ekf.dt*ekf.x_n(6);
+         ekf.x_n(4);
+         ekf.x_n(5);
+         ekf.x_n(6);
+         ekf.x_n(7) + ekf.dt*ekf.x_n(10);
+         ekf.x_n(8) + ekf.dt*ekf.x_n(11);
+         ekf.x_n(9) + ekf.dt*ekf.x_n(12);
+         ekf.x_n(10);
+         ekf.x_n(11);
+         ekf.x_n(12);
+         ekf.x_n(13) + ekf.dt*ekf.x_n(16);
+         ekf.x_n(14) + ekf.dt*mbry;
+         ekf.x_n(15) + ekf.dt*mbrz;
+         ekf.x_n(16);
+         ekf.x_n(17);
+         ekf.x_n(18)];
+end
+
+function dfdx = state_transition_jacob(ekf)
+    % Calculates state transition jacobian for ground EKF
+
+    dfdx = [[1, 0, 0, ekf.dt,  0,  0, 0, 0, 0,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+            [0, 1, 0,  0, ekf.dt,  0, 0, 0, 0,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+            [0, 0, 1,  0,  0, ekf.dt, 0, 0, 0,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+            [0, 0, 0,  1,  0,  0, 0, 0, 0,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+            [0, 0, 0,  0,  1,  0, 0, 0, 0,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+            [0, 0, 0,  0,  0,  1, 0, 0, 0,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+            [0, 0, 0,  0,  0,  0, 1, 0, 0, ekf.dt,  0,  0, 0, 0, 0,  0,  0,  0];
+            [0, 0, 0,  0,  0,  0, 0, 1, 0,  0, ekf.dt,  0, 0, 0, 0,  0,  0,  0];
+            [0, 0, 0,  0,  0,  0, 0, 0, 1,  0,  0, ekf.dt, 0, 0, 0,  0,  0,  0];
+            [0, 0, 0,  0,  0,  0, 0, 0, 0,  1,  0,  0, 0, 0, 0,  0,  0,  0];
+            [0, 0, 0,  0,  0,  0, 0, 0, 0,  0,  1,  0, 0, 0, 0,  0,  0,  0];
+            [0, 0, 0,  0,  0,  0, 0, 0, 0,  0,  0,  1, 0, 0, 0,  0,  0,  0];
+            [0, 0, 0,  0,  0,  0, 0, 0, 0,  0,  0,  0, 1, 0, 0, ekf.dt,  0,  0];
+            [0, 0, 0,  0,  0,  0, 0, 0, 0,  0,  0,  0, 0, 1, 0,  0, ekf.dt,  0];
+            [0, 0, 0,  0,  0,  0, 0, 0, 0,  0,  0,  0, 0, 0, 1,  0,  0, ekf.dt];
+            [0, 0, 0,  0,  0,  0, 0, 0, 0,  0,  0,  0, 0, 0, 0,  1,  0,  0];
+            [0, 0, 0,  0,  0,  0, 0, 0, 0,  0,  0,  0, 0, 0, 0,  0,  1,  0];
+            [0, 0, 0,  0,  0,  0, 0, 0, 0,  0,  0,  0, 0, 0, 0,  0,  0,  1]];
+    
+
+end
+
+function h = observation_fn(ekf)
+    % Calculates state-to-measurement relation for translational EKF
+
+    h1 = ekf.x_n(1);
+    h2 = ekf.x_n(3);
+    h3 = ekf.x_n(5);
+    
+end
+
+function dhdx = observation_jacob(ekf)
+    % Calculates observation jacobian for translational EKF
+    
+    dhdx = [1 0 0 0 0 0;
+            0 0 1 0 0 0;
+            0 0 0 0 0 1];
+
+end
+
+% function f = state_transition_fn(ekf)
+%     % Calculates next state for ground EKF
+% 
+%     f = [PN;
+%          PE;
+%          PD;
+%          q0 + dt*q1*(gbx/2 - gx/2) + dt*q2*(gby/2 - gy/2) + dt*q3*(gbz/2 - gz/2);
+%          q1 - dt*q0*(gbx/2 - gx/2) + dt*q3*(gby/2 - gy/2) - dt*q2*(gbz/2 - gz/2);
+%          q2 - dt*q3*(gbx/2 - gx/2) - dt*q0*(gby/2 - gy/2) + dt*q1*(gbz/2 - gz/2);
+%          q3 + dt*q2*(gbx/2 - gx/2) - dt*q1*(gby/2 - gy/2) - dt*q0*(gbz/2 - gz/2);
+%          abx + dt*abrx;
+%          aby + dt*abry;
+%          abz + dt*abrz;
+%          abrx;
+%          abry;
+%          abrz;
+%          gbx + dt*gbrx;
+%          gby + dt*gbry;
+%          gbz + dt*gbrz;
+%          gbrx;
+%          gbry;
+%          gbrz;
+%          mbx + dt*mbrx;
+%          mby + dt*mbry;
+%          mbz + dt*mbrz;
+%          mbrx;
+%          mbry;
+%          mbrz];
+% end
+
+% function dfdx = state_transition_jacob(ekf)
+%     % Calculates state transition jacobian for ground EKF
+% 
+%     dfdx = [[1, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  0,  0,          0,          0,          0,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 1, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  0,  0,          0,          0,          0,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 1,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  0,  0,          0,          0,          0,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0,                  1,  dt*(gbx/2 - gx/2),  dt*(gby/2 - gy/2),  dt*(gbz/2 - gz/2), 0, 0, 0,  0,  0,  0,  (dt*q1)/2,  (dt*q2)/2,  (dt*q3)/2,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0, -dt*(gbx/2 - gx/2),                  1, -dt*(gbz/2 - gz/2),  dt*(gby/2 - gy/2), 0, 0, 0,  0,  0,  0, -(dt*q0)/2,  (dt*q3)/2, -(dt*q2)/2,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0, -dt*(gby/2 - gy/2),  dt*(gbz/2 - gz/2),                  1, -dt*(gbx/2 - gx/2), 0, 0, 0,  0,  0,  0, -(dt*q3)/2, -(dt*q0)/2,  (dt*q1)/2,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0, -dt*(gbz/2 - gz/2), -dt*(gby/2 - gy/2),  dt*(gbx/2 - gx/2),                  1, 0, 0, 0,  0,  0,  0,  (dt*q2)/2, -(dt*q1)/2, -(dt*q0)/2,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 1, 0, 0, dt,  0,  0,          0,          0,          0,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 1, 0,  0, dt,  0,          0,          0,          0,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 1,  0,  0, dt,          0,          0,          0,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  1,  0,  0,          0,          0,          0,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  1,  0,          0,          0,          0,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  0,  1,          0,          0,          0,  0,  0,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  0,  0,          1,          0,          0, dt,  0,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  0,  0,          0,          1,          0,  0, dt,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  0,  0,          0,          0,          1,  0,  0, dt, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  0,  0,          0,          0,          0,  1,  0,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  0,  0,          0,          0,          0,  0,  1,  0, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  0,  0,          0,          0,          0,  0,  0,  1, 0, 0, 0,  0,  0,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  0,  0,          0,          0,          0,  0,  0,  0, 1, 0, 0, dt,  0,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  0,  0,          0,          0,          0,  0,  0,  0, 0, 1, 0,  0, dt,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  0,  0,          0,          0,          0,  0,  0,  0, 0, 0, 1,  0,  0, dt];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  0,  0,          0,          0,          0,  0,  0,  0, 0, 0, 0,  1,  0,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  0,  0,          0,          0,          0,  0,  0,  0, 0, 0, 0,  0,  1,  0];
+%             [0, 0, 0,                  0,                  0,                  0,                  0, 0, 0, 0,  0,  0,  0,          0,          0,          0,  0,  0,  0, 0, 0, 0,  0,  0,  1]];
+% 
+% 
+% end

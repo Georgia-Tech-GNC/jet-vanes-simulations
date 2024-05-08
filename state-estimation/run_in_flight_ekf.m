@@ -1,8 +1,16 @@
+if ~exist('GLOBAL_FLAG_SETUP','var')
+    fprintf('ERROR: Jet vanes sims not setup correctly, run setup.m first!\n');
+    return;
+end
+
 %% Load trajectory %%
 
 % Input trajectory
 trajectory_file = '../data/altitude_traj.csv';
-trajectory = readmatrix(trajectory_file);
+
+% comment one out
+trajectory = readmatrix(trajectory_file); % use csv file
+
 % TODO add logic that uses the csv trajectory if unit testing run_in_flight_ekf, but the trajectory struct
 % gen'ed by trajectory generator if doing integration testing
 % idea create global flag struct that signifies if its integration or unit testing

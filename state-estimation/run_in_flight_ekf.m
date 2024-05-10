@@ -21,13 +21,18 @@ trajectory = readmatrix(trajectory_file); % use csv file
 
 % Initialize EKFs
 tekf = make_ekf_struct();
-% atdf = make_atdf_struct();
+atdf = make_atdf_struct();
 
 % General algorithm params
 %TODO call function that auto gens csv files
 tekf.t = 0; % current time
 tekf.t_prev = 0; % previous time
+
+atdf.t = 0;
+atdf.t_prev = 0;
+
 tekf.dt = 0; % current variable time step
+atdf.f.dt = 0;
 [tekf.loop_size ~] = size(trajectory);
 
 % Add EKF sensors
@@ -50,16 +55,19 @@ for i = 1:tekf.loop_size
 
     % Calculate time step
     tekf.t = trajectory(i,1);
+    atdf.t = trajectory(i,1);
     if i > 1
         tekf.dt = tekf.t - tekf_t_prev;
+        atdf.dt = atdf.t - atdf.t_prev;
+
     end
     tekf_t_prev = tekf.t;
-
+    atdf.t_prev = atdf.t;
     % Read sensor data (simulates calling driver fns)
     tekf.gps = gps_model(trajectory(i,?),gps_config);
     tekf.accelerometer = accelerometer_model(trajectory(i,?),accelerometer_config);
     rekf.gyro = gyro_model(trajectory(i,?),gyro_config);
-
+    atdf.wx = gyro_model(trajectory(i,?), gyro_config);
     % Pre compensation for sensors
     % TODO currently just reading 
     % tekf.accel = reading2accel(tekf)
@@ -85,15 +93,39 @@ for i = 1:tekf.loop_size
     tekf.x_prev = tekf.x_next;
     tekf.P_prev = tekf.P_next;
 
+    %% Attitude Update
+
+    atdf.q_delt = gyroToInstantaneousRotationQuat(atdf.wx, atdf.wy, atdf.wz, atdf.dt);
+
+    atdf.q_new = quatMultiply(atdf.q_current, atdf.q_delt);
+    atdf.q_current = atdf.q_new;
+
     %% Data logging
     tekf_log.t(i) = ekf.t;
     tekf_log.x_n(i,:) = tekf.x_n';
     tekf_log.z(i) = tekf.z;
 
+    atdf_log.qs(i) = atdf.q_current(1);
+    atdf_log.qx(i) = atdf.q_current(2);
+    atdf_log.qy(i) = atdf.q_current(3);
+    atdf_log.qz(i) = atdf.q_current(4);
+
 end
 
 %% Plot generation
 
+%% Quaternion Visualization
+    q_init = quaternion(atdf_log.qs(1). atdf_log.qx(1), atdf_log.qy(1), atdf_log.qz(1));
+    patch = poseplot(q_init)
+    xlabel('North')
+    ylabel('East')
+    zlabel('Down')
+
+    for i = 1:tekf.loop_size
+        quat_plotted = quaternion(atdf_log.qs(i). atdf_log.qx(i). atdf_log.qy(i), atdf_log.qz(i));
+        set(patch, Orientation=quat_plotted)
+        drawnow
+    end
 
 %% Local functions %%
 function f = state_transition_fn(ekf)

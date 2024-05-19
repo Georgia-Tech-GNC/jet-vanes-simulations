@@ -12,6 +12,10 @@ xlabel('North')
 ylabel('East')
 zlabel('Down')
 
+
+%% NED Frame
+
+poseplot(quaternion(1,0,0,0))
 %%
 for i = 1:1:10000
 

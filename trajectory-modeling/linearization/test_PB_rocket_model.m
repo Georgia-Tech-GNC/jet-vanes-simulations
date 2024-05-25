@@ -3,7 +3,7 @@
 
 
 x = [200 0 0 0 0 0 0.7071 0 0.7071 0 0 0 -500]; %u, v, w, p, q, r, q0, q1, q2, q3, pN, pE, pD
-u = [0 0]; %M_roll, M_pitch
+u = [0 0 500]; %M_roll, M_pitch, thrust
 %% Extract state vector and control input
 % velocity in body frame v_b (m/s)
 x1 = x(1); %u
@@ -30,8 +30,10 @@ x13 = x(13); %PD
 u1 = u(1); %M_roll
 u2 = u(2); %M_pitch
 
+% thrust
+u3 = u(3); %thrust, N
+
 %% Time/altitude varying values
-T = 500; %get thrust based on thrust curve, elapsed time, and motor burn time
 rho = 1.225; %air density, kg/m^3
 m = 33; %mass, kg
 
@@ -69,7 +71,7 @@ FG_b = [FG_b1;FG_b2;FG_b3];
 
 %% Thrust forces and moments
 %thrust force in body frame
-FT_b = [T;
+FT_b = [u3;
         0;
         0];
 

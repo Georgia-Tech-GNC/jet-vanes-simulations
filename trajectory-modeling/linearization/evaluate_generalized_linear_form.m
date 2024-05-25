@@ -8,13 +8,14 @@ syms x1dot x2dot x3dot x4dot x5dot x6dot x7dot x8dot x9dot x10dot
 
 syms x1 x2 x3 x4 x5 x6 x7 x8 x9 x10
 
-% Control inputs
+% Control inputs (u3 = thrust, not actually a control input but dynamically
+% needs to be considered as one)
 
-syms u1 u2
+syms u1 u2 u3
 
 % Variables that vary with trim point parameters
 
-syms T m g Ixx Iyy Izz
+syms m g Ixx Iyy Izz
 
 % Variables that need to be later evaluated in terms of state variables
 
@@ -23,7 +24,7 @@ syms FAxb FAyb FAzb MAxb MAyb MAzb
 
 % Define the system of equations
 
-F = [FAxb/m + T/m + 2*g*x8*x10 - 2*g*x7*x9 - x5*x3 + x2*x6 - x1dot,
+F = [FAxb/m + u3/m + 2*g*x8*x10 - 2*g*x7*x9 - x5*x3 + x2*x6 - x1dot,
      FAyb/m + 2*g*x7*x8 + 2*g*x9*x10 - x1*x6 + x3*x4 - x2dot,
      FAzb/m + g*x7*x7 - g*x8*x8 - g*x9*x9 + g*x10*x10 - x2*x4 + x1*x5 - x3dot,
      MAxb/Ixx + u1/Ixx - x5*x6*(Izz - Iyy)/Ixx - x4dot,
@@ -38,7 +39,7 @@ F = [FAxb/m + T/m + 2*g*x8*x10 - 2*g*x7*x9 - x5*x3 + x2*x6 - x1dot,
 
 xdot = [x1dot, x2dot, x3dot, x4dot, x5dot, x6dot, x7dot, x8dot, x9dot, x10dot];
 x = [x1 x2 x3 x4 x5 x6 x7 x8 x9 x10];
-u = [u1 u2];
+u = [u1 u2 u3];
 
 
 % Find the matrix E

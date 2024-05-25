@@ -28,8 +28,10 @@ x13 = x(13); %PD
 u1 = u(1); %M_roll
 u2 = u(2); %M_pitch
 
+% thrust (considered a control input)
+u3 = u(3); %Thrust, N
+
 %% Time/altitude varying values
-T = 500; %get thrust based on thrust curve, elapsed time, and motor burn time
 rho = 1.225; %air density, kg/m^3
 m = 33; %mass, kg
 
@@ -67,7 +69,7 @@ FG_b = [FG_b1;FG_b2;FG_b3];
 
 %% Thrust forces and moments
 %thrust force in body frame
-FT_b = [T;
+FT_b = [u3;
         0;
         0];
 

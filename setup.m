@@ -8,14 +8,9 @@ restoredefaultpath;
 % Add custom modules to path
 fprintf('Adding paths...\n');
 
-addpath('trajectory-modeling');
-addpath('trajectory-modeling/tools');
-
-addpath('state-estimation');
-addpath('state-estimation/tools');
-addpath('state-estimation/sensor_models');
-
-addpath('data');
+addpath(genpath('trajectory-modeling'));
+addpath(genpath('state-estimation'));
+addpath(genpath('data'));
 
 GLOBAL_FLAG.dense_output = false;
 

@@ -3,13 +3,16 @@ if ~exist('GLOBAL_FLAG_SETUP','var')
     return;
 end
 
-%% Load trajectory %%
+%% Load simulation inputs%%
 
-% Input trajectory
+% True trajectory
 trajectory_file = '../data/altitude_traj.csv';
-
-% comment one out
 trajectory = readmatrix(trajectory_file); % use csv file
+
+% Generate sensor data
+define_sensor_specs;
+[position_reading,velocity_reading,groundspeed,course] = GPS(true_pos,true_velo);
+[accel_reading, gyro_reading, mag_reading] = IMU(acceleration,angVel);
 
 % TODO add logic that uses the csv trajectory if unit testing run_in_flight_ekf, but the trajectory struct
 % gen'ed by trajectory generator if doing integration testing
@@ -64,10 +67,10 @@ for i = 1:tekf.loop_size
     tekf_t_prev = tekf.t;
     atdf.t_prev = atdf.t;
     % Read sensor data (simulates calling driver fns)
-    tekf.gps = gps_model(trajectory(i,?),gps_config);
-    tekf.accelerometer = accelerometer_model(trajectory(i,?),accelerometer_config);
-    rekf.gyro = gyro_model(trajectory(i,?),gyro_config);
-    atdf.wx = gyro_model(trajectory(i,?), gyro_config);
+    tekf.gps = position_reading(i,:)
+    tekf.accelerometer = accel_reading(i,:);
+    atdf.wx = gyro_reading(i,1);
+
     % Pre compensation for sensors
     % TODO currently just reading 
     % tekf.accel = reading2accel(tekf)

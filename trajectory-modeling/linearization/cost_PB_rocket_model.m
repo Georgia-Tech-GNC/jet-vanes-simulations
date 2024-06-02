@@ -2,7 +2,7 @@ function [f0]= cost_PB_rocket_model(Z)
 
 
 X = Z(1:13);
-U = Z(14:15);
+U = Z(14:16);
 
 xdot = PB_rocket_model(X,U);
 

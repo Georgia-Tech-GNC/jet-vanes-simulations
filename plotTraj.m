@@ -3,9 +3,9 @@
 figure(1)
 plot3(0,0,0,'o','MarkerSize',10)
 hold on
-plot3(traj.x(end,12),traj.x(end,13),traj.x(end,11),'x','MarkerSize',10)
+plot3(traj.x(end,2),traj.x(end,3),traj.x(end,1),'x','MarkerSize',10)
 hold on
-plot3(traj.x(:,12),traj.x(:,13),traj.x(:,11))
+plot3(traj.x(:,2),traj.x(:,3),traj.x(:,1))
 grid on
 xlabel('x')
 ylabel('y')

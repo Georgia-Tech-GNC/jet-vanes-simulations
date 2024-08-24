@@ -1,4 +1,4 @@
-function impulse = generateImpulse(mag, stdev, period, scaleFactor, tSpan)
+function impulse = generateImpulse(mag, stdev, period, pointyFactor, tSpan)
 %generateImpulse Generates realistic interpolated impulse signal at a specified magnitude
 %and rate. Interpolation mitigates the effect of sudden discontinuities in ideal 
 %impulse signals.
@@ -7,16 +7,16 @@ function impulse = generateImpulse(mag, stdev, period, scaleFactor, tSpan)
 % stdev - stdev of impulse mag
 % period - period of impulse (ie 10 means fire impulse once every 10 sec)
 % size - # of cols (aka states) to fire an impulse on
-% scaleFactor - increasing causes "less pointy" impulse
+% pointyFactor - increasing causes "less pointy" impulse
     % NOTE: ensure impulse time step is larger than actual time step
 % tSpan - desired time profile to send impulse signal on (ie 0:0.01:100)
 % impulse - column vector
 
-if scaleFactor < 1
+if pointyFactor < 1
     error('Impulse time step scale factor must be greater than 1')
 end
 
-impulseTimeStep = mean(diff(tSpan)) * scaleFactor;
+impulseTimeStep = mean(diff(tSpan)) * pointyFactor;
 impulseTime = 0:impulseTimeStep:tSpan(end);
 impulseMask = [1:period*(1/impulseTimeStep):length(impulseTime)];
 rawImpulse = zeros(length(impulseTime),1);

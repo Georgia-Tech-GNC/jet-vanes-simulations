@@ -4,7 +4,7 @@ clear;clc;close all
 
 mcConfig.runClosedLoop = 1; % 1 = run LQR control
                                % 0 = run open loop
-mcConfig.endTime = 15;
+mcConfig.endTime = 12;
 mcConfig.tStep = 0.01;
 mcConfig.simHz = 1/mcConfig.tStep;
 mcConfig.tSpan = 0:mcConfig.tStep:mcConfig.endTime;
@@ -15,5 +15,5 @@ mcConfig.xlsxFile = 'dummyAttitudeParams.xlsx';
 
 %% RUN MONTE CARLOS
 
-numRuns = 10;
-mcLog = runAttitudeMonteCarlos(mcConfig,numRuns,1);
+numRuns = 50;
+mcLog = solveAttitudeMonteCarlos(mcConfig,numRuns,0);

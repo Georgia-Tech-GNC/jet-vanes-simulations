@@ -1,5 +1,5 @@
-function log = runAttitudeMonteCarlos(mcConfig,numRuns,calcXdots)
-    % runAttitudeMonteCarloSim Runs linearized attitude LQR controller for a 
+function log = solveAttitudeMonteCarlos(mcConfig,numRuns,calcXdots)
+    % solveAttitudeMonteCarloSim Runs linearized attitude LQR controller for a 
     % number of specified runs.
     %
     % mcConfig - xlsx file containing attitude model and MC configurations
@@ -64,7 +64,7 @@ function log = runAttitudeMonteCarlos(mcConfig,numRuns,calcXdots)
                             atdConfig.initAtd);
 
         % Calculate xdots
-        if calcXdots
+        if calcXdots == 0
             atdXdot = zeros(length(atdT),6);
             for i = 1:length(atdT)
                 atdXdot(i,:) = attitudeLinModel(atdT(i),atdX(i,:)',atdConfig).';
@@ -72,9 +72,9 @@ function log = runAttitudeMonteCarlos(mcConfig,numRuns,calcXdots)
         end
 
         % Log data for the current run
-        tempLog.q_bf = [ones(length(atdT),1) , atdX(:,1:3)]; % will error, remove initTrueAtd?
+        tempLog.q_bf = [ones(length(atdT),1) , atdX(:,1:3)];
         tempLog.angVel = atdX(:,4:6);
-        if calcXdots
+        if calcXdots == 0
             tempLog.angAccel = atdXdot(:,4:6);
         end
         tempLog.time = atdT;
@@ -89,7 +89,7 @@ function log = runAttitudeMonteCarlos(mcConfig,numRuns,calcXdots)
 
 
     end
-    
+
     fprinf("Finished Monte Carlo runs for linearized attitude trajectory!\n")
     toc
 

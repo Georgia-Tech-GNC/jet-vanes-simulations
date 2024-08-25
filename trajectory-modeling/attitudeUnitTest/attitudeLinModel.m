@@ -2,7 +2,31 @@ function xDot = attitudeLinModel(t,x,atdConfig)
 % attitudeLinModel Linearized state space model of attitude
 % x = [q1 q3 q3 wx wy wz]
 % tic
-fprintf('Linear attitude model time %f\n',t);
+
+%% Print time to 2ndary terminal
+% fprintf('Linear attitude model time %f\n',t);
+persistent terminalCounter resetTerminalCounter;
+
+if isempty(terminalCounter)
+    terminalCounter = 0;
+end
+
+if isempty(resetTerminalCounter)
+    resetTerminalCounter = 0;
+end
+
+terminalCounter = terminalCounter + 1;
+resetTerminalCounter = resetTerminalCounter + 1;
+
+if resetTerminalCounter >= 3000
+     tprintf('attitudeLinModel');
+     resetTerminalCounter = 0;
+end
+
+if terminalCounter >= 100
+    tprintf('attitudeLinModel',num2str(t));
+    terminalCounter = 0;
+end
 
 %% Extract config variables
 K = atdConfig.K;

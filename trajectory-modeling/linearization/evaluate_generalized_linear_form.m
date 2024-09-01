@@ -35,6 +35,8 @@ F = [FAxb/m + u3/m + 2*g*x8*x10 - 2*g*x7*x9 - x5*x3 + x2*x6 - x1dot,
      x5*x7/2 - x6*x8/2 + x4*x10/2 - x9dot,
      x6*x7/2 + x5*x8/2 - x4*x9/2 - x10dot];
 
+
+
 %Define what the derivatives are being taken with respect to
 
 xdot = [x1dot, x2dot, x3dot, x4dot, x5dot, x6dot, x7dot, x8dot, x9dot, x10dot];

@@ -1,7 +1,7 @@
 function [XDOT]= PB_rocket_model(x,u)
 %Takes in state (x,u), outputs the xdot
     % Time varying system due to varying thrust and mass
-
+trim_point_time = 1; %Set the second for which you are finding the trim point for
 %% Extract state vector and control input
 % velocity in body frame v_b (m/s)
 x1 = x(1); %u
@@ -19,11 +19,6 @@ x8 = x(8); %q1
 x9 = x(9); %q2
 x10 = x(10); %q3
 
-% position expressed in earth/NED frame (m)
-x11 = x(11); %PN
-x12 = x(12); %PE
-x13 = x(13); %PD
-
 % jet vane deflections (rad/s)
 u1 = u(1); %M_roll
 u2 = u(2); %M_pitch
@@ -32,12 +27,19 @@ u2 = u(2); %M_pitch
 u3 = u(3); %Thrust, N
 
 %% Time/altitude varying values
-rho = 1.225; %air density, kg/m^3
-m = 33; %mass, kg
+if (trim_point_time <= 8)
+    rho = 1.15598;%density at 600 m above sea level
+else
+    rho = 1.06862; %density at 1400 m above sea level
+end
 
-Ib = [297 0 0;
-        0 45844 0;
-        0 0 45844]; %Inertia matrix, assumed to be diagonal
+
+m = get_mass(trim_point_time); %mass, kg
+
+[Ixx, Iyy, Izz] = get_inertias(trim_point_time);
+Ib = [Ixx 0 0;
+        0 Iyy 0;
+        0 0 Izz]; %Inertia matrix, assumed to be diagonal.
 invIb = inv(Ib);
 
 %% Intermediate variables
@@ -69,7 +71,7 @@ FG_b = [FG_b1;FG_b2;FG_b3];
 
 %% Thrust forces and moments
 %thrust force in body frame
-FT_b = [u3;
+FT_b = [0.92*u3;
         0;
         0];
 

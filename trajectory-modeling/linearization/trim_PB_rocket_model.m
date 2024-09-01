@@ -10,7 +10,7 @@ if (initialization == 0)
     Z_guess = zeros(13,1);
 
     %Initial guesses
-    Z_guess(1) = 100; %u
+    Z_guess(1) = 69; %u
     Z_guess(2) = 0; %v
     Z_guess(3) = 0; %w
     Z_guess(4) = 0; %p
@@ -22,7 +22,7 @@ if (initialization == 0)
     Z_guess(10) = 0; %q3
     Z_guess(11) = 0; %M_roll
     Z_guess(12) = 0; %M_pitch
-    Z_guess(13) = 500; %thrust in N
+    Z_guess(13) = 1550; %thrust in N
 
 else
     load trim_values_trimpoint_id

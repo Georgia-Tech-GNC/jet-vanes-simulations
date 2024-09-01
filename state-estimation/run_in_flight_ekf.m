@@ -1,7 +1,4 @@
-if ~exist('GLOBAL_FLAG_SETUP','var')
-    fprintf('ERROR: Jet vanes sims not setup correctly, run setup.m first!\n');
-    return;
-end
+%% NOT WORKING RIGHT NOW
 
 %% Load simulation inputs%%
 

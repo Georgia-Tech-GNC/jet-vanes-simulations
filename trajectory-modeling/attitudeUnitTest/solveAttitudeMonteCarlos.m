@@ -27,9 +27,7 @@ function log = solveAttitudeMonteCarlos(mcConfig,numRuns,calcXdots)
         atdConfig.Ixx = random(makedist(xlsxFile.Distribution{1},'mu',xlsxFile.Mean(1),'sigma',xlsxFile.ThreeSigma(1)/3));
         atdConfig.Iyy = random(makedist(xlsxFile.Distribution{2},'mu',xlsxFile.Mean(2),'sigma',xlsxFile.ThreeSigma(2)/3));
         atdConfig.Izz = random(makedist(xlsxFile.Distribution{3},'mu',xlsxFile.Mean(3),'sigma',xlsxFile.ThreeSigma(3)/3));
-%         atdConfig.Ixx = 0.00077421;
-%         atdConfig.Iyy = 0.0626;
-%         atdConfig.Izz = 0.0626;
+
         atdConfig.K = loadAttitudeLQR(atdConfig.Ixx, atdConfig.Iyy, atdConfig.Izz,0,0,0);
         
         initRoll = random(makedist(xlsxFile.Distribution{4},'mu',xlsxFile.Mean(4),'sigma',xlsxFile.ThreeSigma(4)/3)); % xlsx RPY is in DEGREES
@@ -90,7 +88,7 @@ function log = solveAttitudeMonteCarlos(mcConfig,numRuns,calcXdots)
 
     end
 
-    fprinf("Finished Monte Carlo runs for linearized attitude trajectory!\n")
+    fprintf("Finished Monte Carlo runs for linearized attitude trajectory!\n")
     toc
 
 end

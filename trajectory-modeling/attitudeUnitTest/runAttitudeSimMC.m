@@ -15,5 +15,5 @@ mcConfig.xlsxFile = 'dummyAttitudeParams.xlsx';
 
 %% RUN MONTE CARLOS
 
-numRuns = 50;
+numRuns = 10;
 mcLog = solveAttitudeMonteCarlos(mcConfig,numRuns,0);

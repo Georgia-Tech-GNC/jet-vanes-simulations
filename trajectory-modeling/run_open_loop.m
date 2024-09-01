@@ -1,8 +1,6 @@
 clear;clc;close all
 
 %%%%%%%%%% Setup %%%%%%%%%
-fprintf('Loading LQR gains')
-loadLQR;
 
 fprintf('Defining rocket parameters...\n');
 rkt.nx = 13; % number of states
@@ -57,8 +55,6 @@ rkt_options = odeset('Events',@rocket_events);
 % ie (indices into the vector returned by the event fn)
 fprintf('Solving rocket ode...\n')
 
-% Select dynamics (xdot) ode function to propagate
-dynamicsFnName = 'xDotPseudoAero';
 
 % [traj.t, traj.x, traj.te, traj.ye, traj.ie] = ode45(@(t,x) rocket_ode(t,x,impulse,rkt_time_span,rkt), ...
 %                                                            rkt_time_span, ...

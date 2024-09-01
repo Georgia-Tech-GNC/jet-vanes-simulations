@@ -5,7 +5,7 @@ t
 m = rkt.m;
 baseIb = rkt.baseIb;
 invBaseIb = rkt.invBaseIb;
-rho = rkt.airDensity;
+airDensity = rkt.airDensity;
 R = rkt.R;
 g = rkt.g;
 
@@ -56,10 +56,9 @@ cg = cg * 0.305; % ft to m
 cg = rkt.length - cg; % dist from nozzle to cg
 
 %% Intermediate variables
-Va = sqrt(vx^2 + vy^2 + vz^2); % airspeed (m/s)
-alpha = -atan2(vz,vx); % angle of attack (rad)
-beta = atan2(vy,vx); % angle of sideslip (rad) asin(vy/Va)?
-Q = 0.5*rho*Va^2;  % dynamic pressure (Pa)
+alpha = atan2(vy,vx); % angle of attack (rad)
+% beta = atan2(vy,vx); % angle of sideslip (rad) asin(vy/Va)?
+Q = 0.5*airDensity*norm(v_b)^2;  % dynamic pressure (Pa)
 
 %% Gravity force
 FG_v = -m*g*[1;0;0]; % gravity force in vehicle carried frame (aligned with earth frame)
@@ -77,9 +76,28 @@ MT_b = [(T/4)*(R/4)*(-u1+u2+u3-u4);
         (T/4)*cg*(u2+u4);
         -(T/4)*cg*(u1+u3)];
 
-%% Aerodynamic forces and moments in body frame
-FA_b = [0;0;0];
-MA_b = [0;0;0];
+%% Aerodynamics
+
+[FA_b  MA_b] = calcAeroBody(alpha,norm(v_b),airDensity);
+
+% Aerodynamics anonymous functions (British units)
+CM = @(a, v) a .* ((4.12421 ./ (27.81553 + 16.83430 .* sqrt(1 - (v./1097.40).^2))) + -0.00014 .* a + 0.01273);
+CD = @(a) 0.00253 * a.^2 + 0.13932;
+CL = @(a, v) 0.64181 .* a .* (0.64181 ./ (3.59306 + sqrt(1 - (v./1097.40).^2)));
+
+Mo = @(a, v, rho) CM(a, v) .* 0.5 .* rho .* v.^2 .* 0.9375; % note Mo always about CG0 = CG at time 0
+D = @(a, v, rho) CD(a) .* 0.5 .* rho .* v.^2 .* 0.9375;
+L = @(a, v, rho) CL(a,v) .* 0.5 .* rho .* v.^2 .* 0.9375;
+
+rho = @(h) 0.0023769 .* (1 - 6.877e-6 .* h).^4.25588;
+
+% Aero force in body frame
+L_b = L(alpha,norm(v_b),rho) .* [sin(alpha);-cos(alpha);0];
+D_b = D(alpha,norm(v_b),rho) .* [-cos(alpha);-sin(alpha);0];
+FA_b = L_b + D_b;
+
+% Aero moment in body frame about current CG
+MA_b = [0;0;Mo(alpha,norm(v_b),rho)];
 
 %% State derivatives
 Ib = m.*baseIb;

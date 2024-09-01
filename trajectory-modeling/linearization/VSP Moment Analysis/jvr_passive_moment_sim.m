@@ -33,7 +33,6 @@ M = v/a;
 
 q = 0.5*rho*v^2; %lb/ft^2
 
-
 % CALCULATIONS
 
 % Fin incompressible CL and CDi (from VSP)

@@ -13,6 +13,7 @@ data = data.iloc[16:]
 time = data['Time(s)'].values
 vert_vel = data['Vertical Velocity (m/s)'].values
 thrust = data['Thrust (N)'].values
+print(time)
 
 # Get the path of linearization folder.
 path = os.path.join(os.getcwd(), '..')

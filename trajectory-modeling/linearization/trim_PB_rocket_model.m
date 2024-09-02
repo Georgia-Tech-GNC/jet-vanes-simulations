@@ -11,7 +11,7 @@ function [XStar, UStar, f0] = trim_PB_rocket_model()
         Z_guess = zeros(13,1);
 
         %Initial guesses
-        Z_guess(1) = 176.8638881; %u
+        Z_guess(1) = 171.2299; %u
         Z_guess(2) = 0; %v
         Z_guess(3) = 0; %w
         Z_guess(4) = 0; %p
@@ -23,7 +23,7 @@ function [XStar, UStar, f0] = trim_PB_rocket_model()
         Z_guess(10) = 0; %q3
         Z_guess(11) = 0; %M_roll
         Z_guess(12) = 0; %M_pitch
-        Z_guess(13) = 1262.944265; %thrust in N
+        Z_guess(13) = 1283.1909; %thrust in N
 
     else
         load trim_values_trimpoint_id

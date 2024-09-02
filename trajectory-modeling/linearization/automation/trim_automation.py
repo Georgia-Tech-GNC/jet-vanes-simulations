@@ -27,7 +27,7 @@ ZStarDict = {}
 
 for second in tqdm.tqdm(range(1, 7)):
     # Get the first index of the second.
-    idx = np.where(time >= second)[0][0]
+    idx = np.where(time-0.15 >= second)[0][0] #offset by 0.15s, as the flight starts on row 16 at t = 0.15s.
 
     # Update the matlab files with the corresponding values.
     with open(os.path.join(path, 'PB_rocket_model.m'), 'w') as f:
@@ -205,13 +205,13 @@ function [XStar, UStar, f0] = trim_PB_rocket_model()
     end
 
     [ZStar, f0] = fminsearch('cost_PB_rocket_model',Z_guess,...
-        optimset('TolX',1e-10,'MaxFunEvals',10000,'MaxIter',10000))
+        optimset('TolX',1e-10,'MaxFunEvals',10000,'MaxIter',10000));
 
     XStar = ZStar(1:10);
     UStar = ZStar(11:13);
 
     %Verify that this satisfies constraints
-    XdotStar = PB_rocket_model(XStar, UStar)
+    XdotStar = PB_rocket_model(XStar, UStar);
     %Other constraints
 
     save trim_values_trimpoint_id XStar UStar
@@ -292,14 +292,15 @@ end"""
         f.write(out)
 
     # Call matlab to trim the data.
-    print('Input:', second, vert_vel[idx], thrust[idx])
+    print('\nInput:', second, vert_vel[idx], thrust[idx])
     XStar, UStar, f0 = eng.trim_PB_rocket_model(nargout=3)
     ZStar = np.concatenate((XStar, UStar)).T
-    ZStarDict[second] = ZStar[0].tolist() + [f0] # Added f0 to the end of the list to check the quality of the optimization result.
+    ZStarDict[second] = [vert_vel[idx]*0.95] + [thrust[idx]] + ZStar[0].tolist() + [f0] # Added f0 to the end of the list to check the quality of the optimization result.
+    print('actual u', XStar[0][0])
     print(f'Trimmed data for {second} seconds.\n\n\n')
 
 # Save the trimmed data.
 out_data = pd.DataFrame(ZStarDict).T
-col_names = ['u', 'v', 'w', 'p', 'q', 'r', 'q0', 'q1', 'q2', 'q3', 'M_roll', 'M_pitch', 'Thrust', 'Cost']
+col_names = ['guess u','guess thrust','actual u', 'actual v', 'actual w', 'actual p', 'actual q', 'actual r', 'actual q0', 'actual q1', 'actual q2', 'actual q3', 'actual M_roll', 'actual M_pitch', 'actual Thrust', 'Cost']
 out_data.columns = col_names
 out_data.to_csv('trimmed_data.csv', index=True)

@@ -2,14 +2,14 @@ function [Ixx, Iyy, Izz]= get_inertias(t)
 
 burn_time = 13.1; %seconds
 
-Ixx_0 = 0.2657; %all inertias in kg*m^2 units
-Ixx_f = 0.2573;
+Ixx_0 = 0.2109; %all inertias in kg*m^2 units
+Ixx_f = 0.2036;
 
-Iyy_0 = 64.947;
-Iyy_f = 54.27;
+Iyy_0 = 21.12;
+Iyy_f = 18.99;
 
-Izz_0 = 64.947;
-Izz_f = 54.27;
+Izz_0 = 21.12;
+Izz_f = 18.99;
 
 frac_burn_time = t/burn_time;
 

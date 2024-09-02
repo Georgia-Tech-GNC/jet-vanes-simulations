@@ -5,7 +5,7 @@ import numpy as np
 import os
 import tqdm
 
-open_rocket_u_data = np.array([40.10438,69.81063,98.16049,124.565,148.1868,168.0207])
+open_rocket_u_data = np.array([40.10438,69.81063,98.16049,124.565,148.1868,168.0207]) # in m/s
 open_rocket_u_data = open_rocket_u_data*3.28024 # Conversion in ft/s
 
 # Get the path of linearization folder.
@@ -20,30 +20,49 @@ print('Matlab engine started.')
 # Angle of attack is assumed to be 0
 aoa = 0
 
-print(open_rocket_u_data[0])
+data = []
+index = 3
 
-for second in tqdm.tqdm(range(0, 6)):
-    open_rocket_u = open_rocket_u_data[0]
-    print(open_rocket_u)
+for second in range(0, 6):
+    print(f'\nCalculating for second: {second+1}')
 
-    for i in range(1):
+    temp_list = np.zeros(7)
+    open_rocket_u = open_rocket_u_data[second]
+    temp_list[3] = open_rocket_u
+    upper_u, lower_u = open_rocket_u, open_rocket_u
+
+    for i in range(1,4):
         # Calculating drag for velocity we are starting from (we don't care about moment or lift as they are 0 for aoa = 0)
-        original_moment, original_drag, original_lift = eng.get_aero(aoa,open_rocket_u,nargout=3)
-        variation_u = open_rocket_u
-        percent_drag = 0
+        moment, upper_drag, lift = eng.get_aero(float(aoa),float(upper_u),nargout=3)
+        moment, lower_drag, lift = eng.get_aero(float(aoa),float(lower_u),nargout=3)
+        upper_percent_drag = 0
+        lower_percent_drag = 0
+
+        upper_index = index + i
+        lower_index = index - i
 
         # Incrementing u by 0.5 until variations in aero forces exceed 8%
-        while percent_drag < 0.08:
-            variation_u += 0.5
-            variation_moment, variation_drag, variation_lift = eng.get_aero(aoa,variation_u,nargout=3)
-            percent_drag = abs((original_drag - variation_drag)/original_drag)
-            print(percent_drag)
+        while upper_percent_drag < 0.08:
+            upper_u += 0.1
+            variation_moment, variation_drag, variation_lift = eng.get_aero(float(aoa),float(upper_u),nargout=3)
+            upper_percent_drag = abs((variation_drag - upper_drag)/upper_drag)
 
-        print('variation u =', variation_u)
-        
-        
+        print('upper_percent_drag = ', upper_percent_drag)    
+        temp_list[upper_index] = upper_u
 
+        while lower_percent_drag < 0.08:
+            lower_u -= 0.1
+            variation_moment, variation_drag, variation_lift = eng.get_aero(float(aoa),float(lower_u),nargout=3)
+            lower_percent_drag = abs((variation_drag - lower_drag)/lower_drag)
 
+        print('lower_percent_drag = ', lower_percent_drag)
+        temp_list[lower_index] = lower_u
 
+    temp_list = temp_list/3.28024
+    data.append(temp_list)
+
+out_data = pd.DataFrame(data)
+out_data.columns = [f'{i}th variation' for i in range(1,8)]
+out_data.to_csv('u_variations_data.csv', index=True)
     
     

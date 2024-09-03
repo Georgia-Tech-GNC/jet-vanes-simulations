@@ -1,3 +1,4 @@
+
 function [f0]= cost_PB_rocket_model(Z)
 
 %% Sort Z vector into respective elements
@@ -47,7 +48,7 @@ Q(6) = q0 - 1;
 Q(7) = q1;
 Q(8) = q2;
 Q(9) = q3;
-Q(10) = u - 100;
+Q(10) = u - 188.6289482;
 Q(11) = v;
 Q(12) = w;
 Q(13) = p;
@@ -57,13 +58,12 @@ Q(16) = q0dot;
 Q(17) = q1dot;
 Q(18) = q2dot;
 Q(19) = q3dot;
-Q(20) = T - 1500;
+Q(20) = T - 1283.1909;
 
 H = diag(ones(1,length(num_constraints))); %Should be dimensions of the number of constraints
 H(20, 20) = 5; %Increase cost scalar for particular constraint if needed
 H(16, 16) = 3;
 
 f0 = Q'*H*Q; %Computer the cost function
-
 
 end

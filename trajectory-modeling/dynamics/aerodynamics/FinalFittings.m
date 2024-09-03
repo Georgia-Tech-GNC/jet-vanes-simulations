@@ -1,6 +1,6 @@
 % Final planar aero model for jet vanes sims - courtesy of Rusheer Shegandi
 
-clc; clear; close all
+% clc; clear; close all
 
 %% Aerodynamics anonymous functions (British units)
 % only valid for a = 10
@@ -71,12 +71,12 @@ grid on
 %% Visualize aero with varying velocity over AoA span
 
 vList = 0:25:700;
-aSpan = 0:0.01:20;
+aSpan = -10:0.01:10;
 
 numColors = length(vList); % number of colors in the gradient
 colorMap = winter(numColors); % map of RGB colors
 
-figure(4)
+figure(11)
 for v = vList
     MoSpan = Mo(aSpan,v,airDensity);
     plot(aSpan,MoSpan,'LineWidth',2,'Color',colorMap(find(vList==v),:))
@@ -89,7 +89,7 @@ ylabel('Mo (lbf-ft)')
 legend(arrayfun(@num2str,vList,'UniformOutput',false))
 grid on
 
-figure(5)
+figure(12)
 for v = vList
     Lspan = L(aSpan,v,airDensity);
     plot(aSpan,Lspan,'LineWidth',2,'Color',colorMap(find(vList==v),:))
@@ -102,7 +102,7 @@ xlabel('AoA (deg)')
 ylabel('Lift (lbf)')
 grid on
 
-figure(6)
+figure(13)
 for v = vList
     Dspan = D(v,aSpan,airDensity);
     plot(aSpan,Dspan,'LineWidth',2,'Color',colorMap(find(vList==v),:))

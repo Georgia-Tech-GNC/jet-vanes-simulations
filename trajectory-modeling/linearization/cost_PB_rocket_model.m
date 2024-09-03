@@ -61,6 +61,7 @@ Q(20) = T - 800;
 
 H = diag(ones(1,length(num_constraints))); %Should be dimensions of the number of constraints
 H(20, 20) = 5; %Increase cost scalar for particular constraint if needed
+H(16, 16) = 10;
 
 f0 = Q'*H*Q; %Computer the cost function
 

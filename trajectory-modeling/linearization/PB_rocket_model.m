@@ -1,4 +1,5 @@
 
+
 function [XDOT]= PB_rocket_model(x,u)
 %Takes in state (x,u), outputs the xdot
     % Time varying system due to varying thrust and mass
@@ -43,6 +44,14 @@ Ib = [Ixx 0 0;
         0 0 Izz]; %Inertia matrix, assumed to be diagonal.
 invIb = inv(Ib);
 
+CG0 = 2.433;
+finalCG = 2.34;
+burn_time = 13.1;
+CG = CG0 - ((CG0 - finalCG)/burn_time) * trim_point_time;
+
+alpha = atan2(x2,x1); % angle of attack (rad)
+beta = atan2(x3,(x1^2 + x2^2)^0.5); % angle of sideslip (rad)
+
 %% Intermediate variables
 
 g = 9.81; %gravity, m/s^2
@@ -66,9 +75,11 @@ CD = 0.31; % coefficient of drag
 %CN = a2*beta; % coefficient of yawing moment
 
 %% Gravity force
-FG_v = m*g*[0;0;1]; % gravity force in vehicle carried NED frame
-[~, FG_b1, FG_b2, FG_b3] = parts(quatconj(q_obj)*quaternion([0;FG_v]')*q_obj); % q'*FG_v*q
-FG_b = [FG_b1;FG_b2;FG_b3];
+FG_v = -m*g*[1;0;0]; % gravity force in vehicle carried frame (aligned with flat earth frame)
+q_bf = [x7 x8 x9 x10];
+q_bf = quatnormalize(q_bf);
+FG_b = quat_rotate(q_bf,FG_v'); % parts(quatconj(q_obj)*quaternion([0;FG_v]')*q_obj);
+FG_b = FG_b';
 
 %% Thrust forces and moments
 %thrust force in body frame
@@ -83,19 +94,7 @@ MT_b = [0;
 
 %% Aerodynamic forces and moments
 
-CD = 0.04; %rocket drag coefficient, dimensionless
-Sx = 0.1; %rocket reference aerodynamic area in yz plane, m^2
-Syz = 0.35; %rocket reference aerodynamic area in xy or xz plane, m^2
-
-% aerodynamic force in body frame
-FA_b = [-CD*(x1^2)*rho*Sx;
-        -CD*(x2^2)*rho*Syz;
-        -CD*(x3^2)*rho*Syz]; %(0.5*CD*rho*0.00487) in 3rd ele
-
-% aerodynamic moment about CG in body frame
-MA_b = [0;
-        0;
-        0];
+[FA_b, MA_b] = calcAeroBody(alpha,norm(V_b),rho,CG);
 
 %% Control input moments
 
@@ -126,12 +125,7 @@ omega = [0 -x4 -x5 -x6;
          x6 x5 -x4 0];
 q_dot = 0.5 .* omega * q;
 
-% position eqns of motion
-[~, P_v_dot1, P_v_dot2, P_v_dot3] = parts(q_obj*quaternion([0;V_b]')*quatconj(q_obj)); % P_V_dot = q_bv*V_b*q_bv'
-P_v_dot = [P_v_dot1;P_v_dot2;P_v_dot3];
-
 % stack components
-%XDOT = [V_b_dot; wbe_b_dot; q_dot; P_v_dot];
 XDOT = [V_b_dot; wbe_b_dot; q_dot];
 end
 

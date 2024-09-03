@@ -17,7 +17,7 @@ function log = solveOpenLoop(mcConfig,numRuns,calcXdots)
     for runIndex = 1:numRuns
 
         fprintf('Simulating open loop trajectory: Run %d out of %d...\n',runIndex,numRuns)
-        
+        %
 
         %% Generate a model configuration for the current run
         config = mcConfig;

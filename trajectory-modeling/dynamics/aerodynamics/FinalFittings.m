@@ -4,7 +4,6 @@ clc; clear; close all
 
 %% Aerodynamics anonymous functions (British units)
 % only valid for a = 10
-% add comment
 CM = @(a, v) a .* ((4.12421 ./ (27.81553 + 16.83430 .* sqrt(1 - (v./1097.40).^2))) + -0.00014 .* a + 0.01273);
 CD = @(a) 0.00253 * a.^2 + 0.13932;
 CL = @(a, v) 0.64181 .* a .* (0.64181 ./ (3.59306 + sqrt(1 - (v./1097.40).^2)));
@@ -18,7 +17,6 @@ rho = @(h) 0.0023769 .* (1 - 6.877e-6 .* h).^4.25588;
 %% Visualize (assume ground level air density)
 hSpan = 0:0.1:11000; % altitude span (ft)
 airDensity = rho(0); % density span (slug/ft^3)
-
 
 %% Visualize aero with varying AoA over complete velocity span
 aList = 0:1:20;

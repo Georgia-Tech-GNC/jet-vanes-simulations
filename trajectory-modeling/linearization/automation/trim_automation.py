@@ -13,7 +13,6 @@ data = data.iloc[16:]
 time = data['Time(s)'].values
 vert_vel = data['Vertical Velocity (m/s)'].values
 thrust = data['Thrust (N)'].values
-print(time)
 
 # Get the path of linearization folder.
 path = os.path.join(os.getcwd(), '..')
@@ -26,7 +25,7 @@ print('Matlab engine started.')
 
 ZStarDict = {}
 
-for second in tqdm.tqdm(range(1, 7)):
+for second in tqdm.tqdm(range(1, 13)):
     # Get the first index of the second.
     idx = np.where(time-0.15 >= second)[0][0] #offset by 0.15s, as the flight starts on row 16 at t = 0.15s.
 
@@ -296,7 +295,7 @@ end"""
     print('\nInput:', second, vert_vel[idx], thrust[idx])
     XStar, UStar, f0 = eng.trim_PB_rocket_model(nargout=3)
     ZStar = np.concatenate((XStar, UStar)).T
-    ZStarDict[second] = [vert_vel[idx]*0.95] + [thrust[idx]] + ZStar[0].tolist() + [f0] # Added f0 to the end of the list to check the quality of the optimization result.
+    ZStarDict[second] = [vert_vel[idx]*0.95] + [thrust[idx]] + ZStar[0].tolist() + [f0] # Added f0 to the end of the list to check the quality of the optimization result. 0.95 times velocity to account for Open Rocket overshooting.
     print('actual u', XStar[0][0])
     print(f'Trimmed data for {second} seconds.\n\n\n')
 

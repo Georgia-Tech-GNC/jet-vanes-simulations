@@ -48,7 +48,7 @@ Q(6) = q0dot;
 Q(7) = q1dot;
 Q(8) = q2dot;
 Q(9) = q3dot;
-Q(10) = u - 171.2299;
+Q(10) = u - 183.7157;
 Q(11) = v;
 Q(12) = w;
 Q(13) = p;
@@ -58,7 +58,7 @@ Q(16) = q0dot - 0.7071;
 Q(17) = q1dot;
 Q(18) = q2dot - 0.7071;
 Q(19) = q3dot;
-Q(20) = T - 1283.1909;
+Q(20) = T - 278.4253;
 
 H = diag(ones(1,length(num_constraints))); %Should be dimensions of the number of constraints
 H(20, 20) = 5; %Increase cost scalar for particular constraint if needed

@@ -5,7 +5,21 @@ import numpy as np
 import os
 import tqdm
 
-open_rocket_u_data = np.array([40.10438,69.81063,98.16049,124.565,148.1868,168.0207]) # in m/s
+open_rocket_u_data = np.array([
+                                34.85265,
+                                64.518395,
+                                92.51062,
+                                118.858965,
+                                142.482235,
+                                162.668405,
+                                177.93177,
+                                187.39377,
+                                191.08737,
+                                189.594635,
+                                183.51644,
+                                174.529915]) # in m/s
+
+
 open_rocket_u_data = open_rocket_u_data*3.28024 # Conversion in ft/s
 
 # Get the path of linearization folder.
@@ -23,7 +37,7 @@ aoa = 0
 data = []
 index = 3
 
-for second in range(0, 6):
+for second in range(0, 12):
     print(f'\nCalculating for second: {second+1}')
 
     temp_list = np.zeros(7)
@@ -50,6 +64,7 @@ for second in range(0, 6):
         print('upper_percent_drag = ', upper_percent_drag)    
         temp_list[upper_index] = upper_u
 
+        #same thing on the lower end (we decrease speed this time)
         while lower_percent_drag < 0.08:
             lower_u -= 0.1
             variation_moment, variation_drag, variation_lift = eng.get_aero(float(aoa),float(lower_u),nargout=3)
@@ -58,7 +73,7 @@ for second in range(0, 6):
         print('lower_percent_drag = ', lower_percent_drag)
         temp_list[lower_index] = lower_u
 
-    temp_list = temp_list/3.28024
+    temp_list = temp_list/3.28024 #back to m/s
     data.append(temp_list)
 
 out_data = pd.DataFrame(data)

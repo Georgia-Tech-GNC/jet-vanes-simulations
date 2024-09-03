@@ -14,7 +14,7 @@ D_imperial = CD * 0.5 * rho * v.^2 * 0.9375;
 L_imperial = CL * 0.5 * rho * v.^2 * 0.9375;
 
 M = M_imperial/0.737562; %Nm
-D = D_imperial*4.448 %N
+D = D_imperial*4.448; %N
 L = L_imperial*4.448; %N
 
 end

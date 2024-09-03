@@ -7,7 +7,6 @@ fprintf('Current nonlinear attitude model time %f\n',t);
 
 %% Extract config variables
 tSpan = atdConfig.tSpan;
-tSpan = atdConfig.tSpan;
 uSpan = atdConfig.uSpan;
 Ixx = atdConfig.Ixx;
 Iyy = atdConfig.Iyy;

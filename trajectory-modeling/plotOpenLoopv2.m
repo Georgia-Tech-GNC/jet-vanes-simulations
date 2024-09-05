@@ -28,8 +28,9 @@ end
 title('Angle of Attack Trajectory')
 xlabel('Time (s)')
 ylabel('Alpha (deg)')
-legend('1 deg','3 deg','6 deg', '9 deg')
+% legend('1 deg','3 deg','6 deg', '9 deg')
 grid on
+hold off
 
 %%
 figure(4)
@@ -50,8 +51,9 @@ end
 title('Body Angular Velocity')
 ylabel('wbi_b (deg/s)')
 xlabel('time (s)')
-legend('1 deg','3 deg','6 deg', '9 deg')
+% legend('1 deg','3 deg','6 deg', '9 deg')
 grid on
+hold off
 
 %%
 figure(6)
@@ -67,30 +69,10 @@ figure(8)
 eul = quat2eul(log.loggedData.q_bf);
 plot(log.loggedData.time,rad2deg(eul(:,3:-1:1)))
 legend('x','y','z')
-title('euler angles')
-
-%% Linearized Attitude - Quaternion
-figure(2)
-
-for plotIndex = 1:4
-    subplot(4,1,plotIndex)
-    for runIndex = 1:numRuns
-        plot(mcLog(1).loggedData.time,mcLog(runIndex).loggedData.q_bf(:,plotIndex))
-        hold on
-    end
-
-    grid on
-    title('q'+string(plotIndex-1))
-
-end
-
-h = axes(gcf, 'Visible', 'off');
-h.XLabel.Visible = 'on';
-h.YLabel.Visible = 'on';
-xlabel(h, 'Time (s)');
-ylabel(h, 'Attitude');
-
-sgtitle('Linearized Attitude - Quaternion')
+title('Euler Angles')
+ylabel('Angle (deg)')
+xlabel('Time (s)')
+grid on
 
 %%
 figure(9)
@@ -113,7 +95,7 @@ legend('x','y','z')
 %%
 figure(11)
 plot(log.loggedData.angleOfAttack,log.loggedData.MA_b)
-title('Aero Moment vs Angle of Attack')
+title('Net Aero Moment vs Angle of Attack')
 xlabel('alpha (deg)')
 ylabel('MA_b (Nm')
 
@@ -122,3 +104,73 @@ figure(12)
 plot(log.loggedData.time,log.loggedData.posFlat)
 title('posFlat')
 legend('x','y','z')
+
+%%
+figure(13)
+
+for runIndex = 1:numRuns
+    plot(log(1).loggedData.time,log(runIndex).loggedData.M_corr);
+    hold on
+end
+title('Aerodynamic Corrective Moment')
+ylabel('M_corr (Nm)')
+xlabel('time (s)')
+% legend('1 deg','3 deg','6 deg', '9 deg')
+grid on
+hold off
+
+%%
+figure(14)
+
+for runIndex = 1:numRuns
+    plot(log(1).loggedData.time,log(runIndex).loggedData.M_damp);
+    hold on
+end
+title('Aerodynamic Damping Moment')
+ylabel('M_damp (Nm)')
+xlabel('time (s)')
+% legend('1 deg','3 deg','6 deg', '9 deg')
+grid on
+hold off
+
+%%
+figure(15)
+
+for runIndex = 1:numRuns
+    plot(log(runIndex).loggedData.M_corr,log(runIndex).loggedData.M_damp);
+    hold on
+end
+title('Aerodynamic Damping Moment vs Aerodynamic Corrective Moment')
+ylabel('M_damp (Nm)')
+xlabel('M_corr (s)')
+% legend('1 deg','3 deg','6 deg', '9 deg')
+grid on
+hold off
+
+%%
+figure(16)
+
+for runIndex = 1:numRuns
+    plot(log(runIndex).alphaDot,log(runIndex).loggedData.M_damp);
+    hold on
+end
+title('Aerodynamic Damping Moment vs Angle of Attack Rate')
+ylabel('M_damp (Nm)')
+xlabel('Alpha Dot (rad/s)')
+% legend('1 deg','3 deg','6 deg', '9 deg')
+grid on
+hold off
+
+%%
+figure(17)
+
+for runIndex = 1:numRuns
+    plot(log(1).loggedData.time,rad2deg(log(runIndex).loggedData.alphaDot));
+    hold on
+end
+title('Angle of Attack Rate')
+xlabel('Time (s)')
+ylabel('Alpha Dot (deg/s)')
+% legend('1 deg','3 deg','6 deg', '9 deg')
+grid on
+hold off

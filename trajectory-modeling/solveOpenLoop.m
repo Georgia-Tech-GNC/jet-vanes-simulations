@@ -41,7 +41,7 @@ function log = solveOpenLoop(mcConfig,numRuns,calcXdots)
         init_vx = init_vy / tan(deg2rad(initAlpha));
         config.initState(4) = init_vx;
         config.initState(5) = init_vy;
-        fprintf('%d %d %d\n',initAlpha,init_vx,init_vy)
+%         fprintf('%d %d %d\n',initAlpha,init_vx,init_vy)
 
         %% Solve for continuous time closed loop linearized trajectory
         [traj.t, traj.x, traj.te, traj.ye, traj.ie] = ode45(@(t,x) rocketModel2(t,x,config), ...

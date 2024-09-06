@@ -1,3 +1,5 @@
+% Test validity of linearized A and B matrices
+
 clear;clc;close all
 
 %% DEFINE CONFIG

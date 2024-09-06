@@ -15,7 +15,7 @@ function [FA_b MA_b M_a_out M_ad_out alphaDot] = calcAeroBody2(v_b,wbf_b,FT_b,FG
 % FA_b - aero force in body frame (N)
 % MA_b - aero moment in body frame about current CG (Nm)
 % M_a_out - corrective aero moment (Nm)
-% M_ad_out - damping moment (Nm0
+% M_ad_out - damping moment (Nm)
 
     %% Convert from metric to english for aero fittings
     v_b_ft = v_b .* 3.281; % m/s to ft/s

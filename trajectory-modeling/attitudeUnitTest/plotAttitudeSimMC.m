@@ -14,7 +14,6 @@ for runIndex = 1:numRuns
     
     plot(mcLog(1).time, eul(:,3:-1:1));
     hold on
-
 end
 
 %% Linearized Attitude - Quaternion

@@ -6,7 +6,7 @@ theta = pi/2;
 psi = 0;
 q = angle2quat(psi,theta,phi); % assumes a ZYX rotn sequence
 % hence initial quaternion state is: q =[0 0.7071 0 0.7071]
-% q = unit quat from v to b = q_bv
+% q = unit quat from v to b = q_bv. q = q_bv
 
 %% Test out quaternion rotation on gravity
 m = 10;

@@ -68,7 +68,7 @@ q_obj = quaternion(q'); % quaternion in quat object form
 %% Aerodynamic coefficients
 %CL = a1*alpha; % coefficient of lift
 %CY = a1*beta;  % coefficient of sideforce
-%CD = 0.31; % coefficient of drag
+CD = 0.31; % coefficient of drag
 
 %CR = 0; % coefficient of rolling moment
 %CM = a2*alpha; % coefficient of pitching moment

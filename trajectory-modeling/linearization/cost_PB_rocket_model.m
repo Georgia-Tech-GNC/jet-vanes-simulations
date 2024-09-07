@@ -44,11 +44,11 @@ Q(2) = wdot;
 Q(3) = pdot;
 Q(4) = qdot;
 Q(5) = rdot;
-Q(6) = q0 - 1;
+Q(6) = q0 - 0.9962;
 Q(7) = q1;
-Q(8) = q2;
+Q(8) = q2 - 0.0872;
 Q(9) = q3;
-Q(10) = u - 188.6289482;
+Q(10) = u - 186.13426;
 Q(11) = v;
 Q(12) = w;
 Q(13) = p;
@@ -61,9 +61,5 @@ Q(19) = q3dot;
 Q(20) = T - 278.4253;
 
 H = diag(ones(1,length(num_constraints))); %Should be dimensions of the number of constraints
-H(20, 20) = 5; %Increase cost scalar for particular constraint if needed
-H(16, 16) = 3;
-
 f0 = Q'*H*Q; %Computer the cost function
-
 end

@@ -18,8 +18,8 @@ mcConfig.tSpan = 0:mcConfig.tStep:mcConfig.endTime;
 mcConfig.initState = [0; % px
                       0; % py
                       0; % pz
-                      5.729; % vx
-                      0.1; % vy
+                      0.05729; % vx
+                      0.001; % vy
                       0; % vz
                       1; % q0
                       0; % q1
@@ -79,6 +79,6 @@ mcConfig.xlsxFile = 'openLoopParams.xlsx';
 %% RUN MONTE CARLOS
 
 % Set to 1 if running singular simulation
-numRuns = 4;
+numRuns = 1;
 calcXdots = 0; % speeds up sims if turned off, but loses some plotting ability
 log = solveOpenLoop(mcConfig,numRuns,calcXdots);

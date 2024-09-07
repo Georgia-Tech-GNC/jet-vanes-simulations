@@ -17,7 +17,7 @@ open_rocket_u_data = np.array([
                                 191.08737,
                                 189.594635,
                                 183.51644,
-                                174.529915]) # in m/s
+                                174.529915]) # in m/s, already scaled 95%
 
 
 open_rocket_u_data = open_rocket_u_data*3.28024 # Conversion in ft/s

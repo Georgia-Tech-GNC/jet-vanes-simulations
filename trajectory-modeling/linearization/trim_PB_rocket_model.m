@@ -24,7 +24,7 @@ if (initialization == 0)
     Z_guess(10) = 0; %q3
     Z_guess(11) = 0; %M_roll
     Z_guess(12) = 0; %M_pitch
-    Z_guess(13) = 1283.1909; %thrust in N
+    Z_guess(13) = 1000; %thrust in N
 
 else
     load trim_values_trimpoint_id

@@ -15,14 +15,13 @@ data = data.iloc[16:]
 time = data['Time(s)'].values
 vert_vel = 0.95*data['Vertical Velocity (m/s)'].values
 thrust = data['Thrust (N)'].values
-print(time)
 
 # Get the path of linearization folder.
 path = os.path.join(os.getcwd(), '..')
 
 ZStarDict = {}
 
-for second in tqdm.tqdm(range(1, 7)):
+for second in tqdm.tqdm(range(1, 13)):
     # Get the first index of the second.
     idx = np.where(time-0.15 >= second)[0][0] #offset by 0.15s, as the flight starts on row 16 at t = 0.15s.
 

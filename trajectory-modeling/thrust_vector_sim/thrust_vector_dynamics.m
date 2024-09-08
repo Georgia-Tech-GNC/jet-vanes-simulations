@@ -8,6 +8,8 @@ function [xdot,log] = thrust_vector(t,x,uSpan,tSpan,rkt)
 % Returns change in state with respect to time as well as a log of other
 % relevant parameters.
 
+% x through nose cone with respect to body
+% Model control inputs as moment wrt rocket cg
 
 %% extract states
 
@@ -42,14 +44,14 @@ if uSpan == 0
     u2 = 0;
     u3 = 0;
     u4 = 0;
-    u = quatnormalize([u1 u2 u3 u4]);
+
 else
     % May have to change inputs
     u1 = interp1(tSpan,uSpan(:,1),t);
     u2 = interp1(tSpan,uSpan(:,2),t);
     u3 = interp1(tSpan,uSpan(:,3),t);
     u4 = interp1(tSpan,uSpan(:,4),t);
-    u = quatnormalize([u1 u2 u3 u4]);
+    u = quatnormalize([u1 u2 u3 u4]); % Should be normalized already
 end
 
 %% Get intermediate values

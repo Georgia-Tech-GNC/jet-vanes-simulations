@@ -50,12 +50,12 @@ function [FA_b, MA_b] = calcAeroBody(alpha,vel,rho,CG)
     
     % Moment about SolidWorks CG0
     % r points from CG0_corr to CG0
-    MA_b_CG0_corr = MA_b_CG0 + cross(FA_b,-1.*[(CG+CG0diff);0;0]);
+    %MA_b_CG0_corr = MA_b_CG0 + cross(FA_b,-1.*[(CG+CG0diff);0;0]);
 
     % Moment about current CG
-    MA_b = MA_b_CG0_corr + cross(FA_b,-1*[CG;0;0]);
+    % MA_b = MA_b_CG0 + cross(FA_b,-1*[CG;0;0]);
 
-    MA_b = MA_b .* 1.36; % lbf-ft to Nm
+    MA_b = MA_b_CG0 .* 1.36; % lbf-ft to Nm
     
 
 end

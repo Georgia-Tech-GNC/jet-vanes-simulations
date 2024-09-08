@@ -10,7 +10,7 @@ The following software tools are required for contributing to the jet vanes simu
 
 ## How to Run
 
-Always run `setup.m` in the root directory first before running any other simulation files in order to properly set up paths and the global simulation environment.
+Always run `Jetvanessimulations.prj` in the root directory first before running any other simulation files in order to properly set up the development environment.
 
 Current simulations:
 - `run_in_flight_ekf.m`: Runs the in flight ekf
@@ -18,13 +18,14 @@ Current simulations:
 - `run_open_loop.m`: Runs the open loop 6DOF truth trajectory 
 
 ## Contributing
-
-First, fork the jet-vanes-simulations repo so that you can make changes independently. 
-
-Clone your fork locally, do not directly clone the repo.
+First, clone the repo:
 
 ```
 git clone https://github.gatech.edu/<your-github-username>/jet-vanes-simulations.git
+```
+Make a new branch off of main, do NOT push to main:
+```
+git checkout -b myBranchName
 ```
 
 Whenever updates are made to the upstream repo (the official [jet-vanes-simulations](https://github.gatech.edu/gnc/jet-vanes-simulations) repo), you will want to update your local fork to the most recent changes. Make sure your local fork is fully up to date before making any pushes:

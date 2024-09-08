@@ -68,9 +68,9 @@ impulse_y = generateImpulse(0.0,0.00,10,200,mcConfig.tSpan);
 impulse_z = generateImpulse(5,0.00,10,2,mcConfig.tSpan);
 impulse_z(1) = 0;
 impulse = [impulse_x impulse_y impulse_z];
-% mcConfig.uSpan = impulse;
+mcConfig.uSpan = impulse;
 
-mcConfig.uSpan = zeros(length(mcConfig.tSpan),3);
+% mcConfig.uSpan = zeros(length(mcConfig.tSpan),3);
 
 mcConfig.options = odeset('Events',@rocket_events);
 

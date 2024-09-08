@@ -141,7 +141,7 @@ function [xDot,log] = rocketModel(t,x,config)
     
     % position qns of motion
     p_f_dot = quat_rotate(quatconj(q_bf),v_b'); %  parts(q_obj*quaternion([0;V_b]')*quatconj(q_obj));
-    p_f_dot = p_f_dot';
+    p_f_dot = p_f_dot'; % [3x1]
     
     % velocity eqns of motion
     F_b = FG_b + FT_b + FA_b;
@@ -182,5 +182,7 @@ function [xDot,log] = rocketModel(t,x,config)
     % log.F_b = F_b';
     log.MA_b = MA_b';
     log.MT_b = MT_b';
+    log.velFlat = p_f_dot'; % should be [1x3]
+    log.accelFlat = quat_rotate(quatconj(q_bf),v_b_dot');
     
     end

@@ -61,8 +61,8 @@ function [FA_b MA_b M_a_out M_ad_out alphaDot] = calcAeroBody2(v_b,wbf_b,FT_b,FG
     % calculate body acceleration
     F_b = FG_b + FT_b + FA_b; % N
     a_b = (1/m)*F_b - cross(wbf_b, v_b); % m/s^2
-
-    alphaDot = (a_b(2)*v_b(1) - v_b(2)*a_b(1)) / (v_b(1)^2 + v_b(2)^2); % rad
+    alphaDot = (a_b(2)*v_b(1) - v_b(2)*a_b(1)) / (v_b(1)^2 + v_b(2)^2);
+%     alphaDot = (a_b(1)*v_b(2) - v_b(1)*a_b(2)) / (v_b(1)^2 + v_b(2)^2); % WRONG
 
     %% Aero moment in body frame about current CG
 

@@ -1,4 +1,4 @@
-function [xDot,log] = rocketModel(t,x,config)
+function [xDot,log] = rocketModel2(t,x,config)
 % rocketModel Open loop model for jet vanes rocket dynamics
 %
 % t = current time

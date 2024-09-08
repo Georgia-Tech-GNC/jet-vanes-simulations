@@ -80,5 +80,7 @@ mcConfig.xlsxFile = 'openLoopParams.xlsx';
 
 % Set to 1 if running singular simulation
 numRuns = 1;
-calcXdots = 0; % speeds up sims if turned off, but loses some plotting ability
+calcXdots = 1; % speeds up sims if turned off, but loses some plotting ability
 log = solveOpenLoop(mcConfig,numRuns,calcXdots);
+
+% save('6dof_traj.mat','log')

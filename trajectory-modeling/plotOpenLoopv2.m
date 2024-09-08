@@ -174,3 +174,18 @@ ylabel('Alpha Dot (deg/s)')
 % legend('1 deg','3 deg','6 deg', '9 deg')
 grid on
 hold off
+
+%%
+figure(18)
+
+for runIndex = 1:numRuns
+    plot(log(1).loggedData.time,rad2deg(log(runIndex).loggedData.FG_b));
+    hold on
+end
+title('Gravity Force in Body')
+xlabel('Time (s)')
+ylabel('FG_b (N)')
+legend('x','y','z')
+grid on
+hold off
+

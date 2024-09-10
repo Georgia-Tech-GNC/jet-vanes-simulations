@@ -37,12 +37,12 @@ aoa = 0
 data = []
 index = 3
 
-for second in range(0, 12):
+for second in range(0, 6):
     print(f'\nCalculating for second: {second+1}')
 
     temp_list = np.zeros(7)
     open_rocket_u = open_rocket_u_data[second]
-    temp_list[3] = open_rocket_u
+    temp_list[index] = open_rocket_u
     upper_u, lower_u = open_rocket_u, open_rocket_u
 
     for i in range(1,4):

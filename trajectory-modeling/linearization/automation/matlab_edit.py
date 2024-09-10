@@ -60,8 +60,8 @@ beta = atan2(x3,(x1^2 + x2^2)^0.5); % angle of sideslip (rad)
 
 g = 9.81; %gravity, m/s^2
 Va = sqrt(x1^2 + x2^2 + x3^2); % airspeed (m/s)
-alpha = atan2(x3,x1); % angle of attack (rad)
-beta = asin(x2/Va); % angle of sideslip (rad)
+%alpha = atan2(x3,x1); % angle of attack (rad)
+%beta = asin(x2/Va); % angle of sideslip (rad)
 Q = 0.5*rho*Va^2;  % dynamic pressure (Pa)
 
 V_b = [x1;x2;x3]; % velocity in body frame (m/s)

@@ -58,3 +58,4 @@ out_data.columns = ['Trim Point ID','Cost Function','Actual xdot','Actual u', 'A
 out_data.to_csv('trimmed_data.csv', index=False)
 
 
+  

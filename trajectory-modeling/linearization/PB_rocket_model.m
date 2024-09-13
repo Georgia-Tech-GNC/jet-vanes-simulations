@@ -128,4 +128,3 @@ q_dot = 0.5 .* omega * q;
 % stack components
 XDOT = [V_b_dot; wbe_b_dot; q_dot];
 end
-

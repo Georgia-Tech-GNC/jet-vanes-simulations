@@ -27,7 +27,7 @@ x10 = x(10); %q3
 
 % jet vane deflections (rad/s)
 u1 = u(1); %M_roll
-u2 = u(2); %M_pitch
+u2 = u(2); %M_yaw
 
 % thrust (considered a control input)
 u3 = u(3); %Thrust, N
@@ -60,9 +60,6 @@ beta = atan2(x3,(x1^2 + x2^2)^0.5); % angle of sideslip (rad)
 
 g = 9.81; %gravity, m/s^2
 Va = sqrt(x1^2 + x2^2 + x3^2); % airspeed (m/s)
-%alpha = atan2(x3,x1); % angle of attack (rad)
-%beta = asin(x2/Va); % angle of sideslip (rad)
-Q = 0.5*rho*Va^2;  % dynamic pressure (Pa)
 
 V_b = [x1;x2;x3]; % velocity in body frame (m/s)
 wbe_b = [x4;x5;x6]; % angular velocity wrt earth frame expressed in body frame (rad/s)
@@ -72,7 +69,7 @@ q_obj = quaternion(q'); % quaternion in quat object form
 %% Aerodynamic coefficients
 %CL = a1*alpha; % coefficient of lift
 %CY = a1*beta;  % coefficient of sideforce
-CD = 0.31; % coefficient of drag
+% CD = 0.31; % coefficient of drag
 
 %CR = 0; % coefficient of rolling moment
 %CM = a2*alpha; % coefficient of pitching moment
@@ -105,12 +102,12 @@ MT_b = [0;
 M_roll = u1; %Nm
 % F_roll = M_roll/r_vane_to_rocket_x_axis
 
-M_pitch = u2; %Nm
+M_yaw = u2; %Nm
 % F_pitch = M_roll/r_vane_to_CG
 
 M_u = [M_roll;
-       M_pitch;
-       0];
+       0;
+       M_yaw];
 
 %% State derivatives
 
@@ -132,13 +129,13 @@ q_dot = 0.5 .* omega * q;
 % stack components
 XDOT = [V_b_dot; wbe_b_dot; q_dot];
 end
-
 """
         f.write(out)
 
-def edit_trim_PB_rocket_model(path, second, variation, u, q, q0, q2, pitch_moment, thrust):
+def edit_trim_PB_rocket_model(path, second, variation, u, r, q0, q3, yaw_moment, thrust):
     with open(os.path.join(path, 'trim_PB_rocket_model.m'), 'w') as f:
         out = f"""
+
 % trim_PB_rocket_model
 
 clear
@@ -155,14 +152,14 @@ if (initialization == 0)
     Z_guess(2) = 0; %v
     Z_guess(3) = 0; %w
     Z_guess(4) = 0; %p
-    Z_guess(5) = {q}; %q
-    Z_guess(6) = 0; %r
+    Z_guess(5) = 0; %q
+    Z_guess(6) = {r}; %r
     Z_guess(7) = {q0}; %q0
     Z_guess(8) = 0; %q1
-    Z_guess(9) = {q2}; %q2
-    Z_guess(10) = 0; %q3
+    Z_guess(9) = 0; %q2
+    Z_guess(10) = {q3}; %q3
     Z_guess(11) = 0; %M_roll
-    Z_guess(12) = {pitch_moment}; %M_pitch
+    Z_guess(12) = {yaw_moment}; %M_yaw
     Z_guess(13) = {thrust}; %thrust in N
 
 else
@@ -180,11 +177,11 @@ UStar = ZStar(11:13);
 XdotStar = PB_rocket_model(XStar, UStar);
 %Other constraints
 
-save trim_values_trimpoint_id XStar UStar
+save trim_values_8_22 XStar UStar
 """
         f.write(out)
 
-def edit_cost_PB_rocket_model(path, second, variation, u , q0, q2, q, thrust):
+def edit_cost_PB_rocket_model(path, second, variation, u , q0, q3, r, thrust):
     if (second == 7 or second == 8) and ((variation >= 8 and variation <= 14) or (variation >= 22 and variation <= 28)):
         with open(os.path.join(path, 'cost_PB_rocket_model.m'), 'w') as f:
             out = f"""
@@ -207,7 +204,7 @@ q2 = Z(9);
 q3 = Z(10);
 
 M_roll = Z(11);
-M_pitch = Z(12);
+M_yaw = Z(12);
 T = Z(13);
 
 xdot = PB_rocket_model(X,U); %Find rate of change of states with dynamic model
@@ -225,28 +222,31 @@ q3dot = xdot(10);
 
 %% Set up the cost function
 
-num_constraints = 16; %Let the number of constraints happen here
-
+num_constraints = 18; %Let the number of constraints happen here
 Q = ones(num_constraints, 1);
-Q(1) = vdot;
-Q(2) = wdot;
-Q(3) = pdot;
-Q(4) = rdot;
-Q(5) = q0 - {q0};
-Q(6) = q1;
-Q(7) = q2 - {q2};
-Q(8) = q3;
-Q(9) = u - {u};
-Q(10) = v;
-Q(11) = w;
-Q(12) = p;
-Q(13) = q - {q};
-Q(14) = r;
-Q(15) = T - {thrust};
-Q(16) = M_roll;
+Q(1) = u - {u};
+Q(2) = v;
+Q(3) = w;
+Q(4) = p;
+Q(5) = q;
+Q(6) = r - {r};
+Q(7) = q0 - {q0};
+Q(8) = q1;
+Q(9) = q2;
+Q(10) = q3 - {q3};
+Q(11) = M_roll;
+Q(12) = M_yaw;
+Q(13) = T - {thrust};
+Q(14) = vdot;
+Q(15) = wdot;
+Q(16) = pdot;
+Q(17) = rdot;
+Q(18) = sqrt(q0^2 + q1^2 + q2^2 + q3^2) - 1;
 
-H = diag(ones(1,length(num_constraints))); %Should be dimensions of the number of constraints
-f0 = Q'*H*Q; %Computer the cost function
+one_vec = ones(1, num_constraints);
+H = diag(one_vec); %Should be dimensions of the number of constraints
+
+f0 = Q'*H*Q; %Compute the cost function
 
 end
 """
@@ -274,7 +274,7 @@ q2 = Z(9);
 q3 = Z(10);
 
 M_roll = Z(11);
-M_pitch = Z(12);
+M_yaw = Z(12);
 T = Z(13);
 
 xdot = PB_rocket_model(X,U); %Find rate of change of states with dynamic model
@@ -292,32 +292,32 @@ q3dot = xdot(10);
 
 %% Set up the cost function
 
-num_constraints = 20; %Let the number of constraints happen here
-
+num_constraints = 18; %Let the number of constraints happen here
 Q = ones(num_constraints, 1);
-Q(1) = vdot;
-Q(2) = wdot;
-Q(3) = pdot;
-Q(4) = qdot;
-Q(5) = rdot;
-Q(6) = q0 - {q0};
-Q(7) = q1;
-Q(8) = q2 - {q2};
-Q(9) = q3;
-Q(10) = u - {u};
-Q(11) = v;
-Q(12) = w;
-Q(13) = p;
-Q(14) = q;
-Q(15) = r;
-Q(16) = q0dot;
-Q(17) = q1dot;
-Q(18) = q2dot;
-Q(19) = q3dot;
-Q(20) = T - {thrust};
+Q(1) = u - {u};
+Q(2) = v;
+Q(3) = w;
+Q(4) = p;
+Q(5) = q;
+Q(6) = r - {r};
+Q(7) = q0 - {q0};
+Q(8) = q1;
+Q(9) = q2;
+Q(10) = q3 - {q3};
+Q(11) = M_roll;
+Q(12) = M_yaw;
+Q(13) = T - {thrust};
+Q(14) = vdot;
+Q(15) = wdot;
+Q(16) = pdot;
+Q(17) = rdot;
+Q(18) = sqrt(q0^2 + q1^2 + q2^2 + q3^2) - 1;
 
-H = diag(ones(1,length(num_constraints))); %Should be dimensions of the number of constraints
-f0 = Q'*H*Q; %Computer the cost function
+one_vec = ones(1, num_constraints);
+H = diag(one_vec); %Should be dimensions of the number of constraints
+
+f0 = Q'*H*Q; %Compute the cost function
+
 end
 """
             f.write(out)

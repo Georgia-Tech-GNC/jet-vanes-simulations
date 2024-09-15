@@ -48,25 +48,13 @@ Q(5) = q;
 Q(6) = r;
 Q(7) = q0 - 1;
 Q(8) = q1;
-Q(9) = q2;
 Q(10) = q3;
 Q(11) = M_roll;
 Q(12) = M_yaw;
 Q(13) = T - 1500;
-Q(14) = vdot;
-Q(15) = wdot;
-Q(16) = pdot;
-Q(17) = rdot;
-Q(18) = sqrt(q0^2 + q1^2 + q2^2 + q3^2) - 1;
-
-one_vec = ones(1, num_constraints);
-H = diag(one_vec); %Should be dimensions of the number of constraints
-one_vec = ones(1, num_constraints);
-H = diag(one_vec); %Should be dimensions of the number of constraints
-
+=======
 f0 = Q'*H*Q; %Compute the cost function
 f0 = Q'*H*Q; %Compute the cost function
-
 
 end
 

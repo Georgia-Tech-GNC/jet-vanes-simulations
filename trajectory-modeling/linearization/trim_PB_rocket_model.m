@@ -1,3 +1,5 @@
+
+
 % trim_PB_rocket_model
 
 clear
@@ -19,7 +21,7 @@ if (initialization == 0)
     Z_guess(7) = 0; %q0
     Z_guess(8) = 0; %q1
     Z_guess(9) = 0; %q2
-    Z_guess(10) = 0; %q3
+    Z_guess(10) = 0.0872; %q3
     Z_guess(11) = 0; %M_roll
     Z_guess(12) = 0; %M_yaw
     Z_guess(13) = 1500; %thrust in N
@@ -30,13 +32,15 @@ else
 end
 
 [ZStar, f0] = fminsearch('cost_PB_rocket_model',Z_guess,...
-    optimset('TolX',1e-10,'MaxFunEvals',10000,'MaxIter',10000))
+    optimset('TolX',1e-10,'MaxFunEvals',10000,'MaxIter',10000));
 
 XStar = ZStar(1:10);
 UStar = ZStar(11:13);
 
 %Verify that this satisfies constraints
-XdotStar = PB_rocket_model(XStar, UStar)
+XdotStar = PB_rocket_model(XStar, UStar);
 %Other constraints
+
+save trim_values_8_22 XStar UStar
 
 save trim_values_8_22 XStar UStar

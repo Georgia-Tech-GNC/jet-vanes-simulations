@@ -1,3 +1,4 @@
+
 function [f0]= cost_PB_rocket_model(Z)
 
 %% Sort Z vector into respective elements
@@ -18,6 +19,7 @@ q3 = Z(10);
 
 M_roll = Z(11);
 M_yaw = Z(12);
+M_yaw = Z(12);
 T = Z(13);
 
 xdot = PB_rocket_model(X,U); %Find rate of change of states with dynamic model
@@ -35,6 +37,7 @@ q3dot = xdot(10);
 
 %% Set up the cost function
 
+num_constraints = 18; %Let the number of constraints happen here
 num_constraints = 18; %Let the number of constraints happen here
 Q = ones(num_constraints, 1);
 Q(1) = u - 200;
@@ -58,8 +61,12 @@ Q(18) = sqrt(q0^2 + q1^2 + q2^2 + q3^2) - 1;
 
 one_vec = ones(1, num_constraints);
 H = diag(one_vec); %Should be dimensions of the number of constraints
+one_vec = ones(1, num_constraints);
+H = diag(one_vec); %Should be dimensions of the number of constraints
 
+f0 = Q'*H*Q; %Compute the cost function
 f0 = Q'*H*Q; %Compute the cost function
 
 
 end
+

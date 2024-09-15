@@ -1,7 +1,7 @@
 function log = solveOpenLoop(mcConfig,numRuns,calcXdots)
 % solveOpenLoop Solve open loop rocket model for a number of specified runs
 %
-% config - xlsx file containing open loop configs
+% mcConfig - open loop configs
 % numRuns - number of runs to perform Monte Carlo
 % calcXdots - Flag that enables relooping thru the ode solver to obtain
 % xdot (state derivative) data in addition to the default x (state) 
@@ -36,6 +36,13 @@ function log = solveOpenLoop(mcConfig,numRuns,calcXdots)
         tempQuat = eul2quat([initYaw, initPitch, initRoll],"ZYX"); %  takes the form [zAngle yAngle xAngle] if ZYX
         config.initState(7:10) = [tempQuat(1);tempQuat(2);tempQuat(3);tempQuat(4)];
 
+        initAlpha = random(makedist(xlsxFile.Distribution{1},'mu',xlsxFile.Mean(runIndex+3),'sigma',xlsxFile.ThreeSigma(runIndex+3)/3));
+        init_vy = 0.01;
+        init_vx = init_vy / tan(deg2rad(initAlpha));
+        config.initState(4) = init_vx;
+        config.initState(5) = init_vy;
+%         fprintf('%d %d %d\n',initAlpha,init_vx,init_vy)
+
         %% Solve for continuous time closed loop linearized trajectory
         [traj.t, traj.x, traj.te, traj.ye, traj.ie] = ode45(@(t,x) rocketModel(t,x,config), ...
                                                             config.tSpan, ...
@@ -56,8 +63,14 @@ function log = solveOpenLoop(mcConfig,numRuns,calcXdots)
         % tempLog.F_b = zeros([length(traj.t),3]);
         tempLog.angAccel = zeros(length(traj.t),3);
         tempLog.MA_b = zeros(length(traj.t),3);
-        
-        if calcXdots == 0
+        tempLog.MT_b = zeros(length(traj.t),3);
+%         tempLog.M_corr = zeros([length(traj.t),1]);
+%         tempLog.M_damp = zeros([length(traj.t),1]);
+%         tempLog.alphaDot = zeros([length(traj.t),1]);
+        tempLog.velFlat = zeros(length(traj.t),3);
+        tempLog.accelFlat = zeros(length(traj.t),3);
+
+        if calcXdots == 1
             for i = 1:length(traj.t)
                 [xdot,modelLog] = rocketModel(traj.t(i),traj.x(i,:)',config);
                 tempLog.angleOfAttack(i) = modelLog.alpha;
@@ -65,6 +78,13 @@ function log = solveOpenLoop(mcConfig,numRuns,calcXdots)
                 tempLog.CG(i) = modelLog.CG;
                 tempLog.angAccel(i,:) = xdot(11:13);
                 tempLog.MA_b(i,:) = modelLog.MA_b;
+                tempLog.MT_b(i,:) = modelLog.MT_b;
+%                 tempLog.M_corr(i,:) = modelLog.M_corr;
+%                 tempLog.M_damp(i,:) = modelLog.M_damp;
+%                 tempLog.alphaDot(i,:) = modelLog.alphaDot;
+                tempLog.velFlat(i,:) = modelLog.velFlat;
+                tempLog.accelFlat(i,:) = modelLog.accelFlat;
+                
             end
         end
         

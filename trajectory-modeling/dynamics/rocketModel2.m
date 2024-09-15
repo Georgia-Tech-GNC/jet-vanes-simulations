@@ -1,4 +1,4 @@
-function [xDot,log] = rocketModel(t,x,config)
+function [xDot,log] = rocketModel2(t,x,config)
 % rocketModel Open loop model for jet vanes rocket dynamics
 %
 % t = current time
@@ -9,7 +9,6 @@ function [xDot,log] = rocketModel(t,x,config)
 % log = stuff to log
 
     %% Print time to 2ndary terminal
-    fprintf('rocketModel time %f\n',t);
     persistent terminalCounter resetTerminalCounter;
     
     if isempty(terminalCounter)
@@ -59,16 +58,16 @@ function [xDot,log] = rocketModel(t,x,config)
     p_f = [px;py;pz];
 
     % velocity in body frame f (m/s)
-    vx = x(4);
-    vy = x(5);
-    vz = x(6);
+    vx = real(x(4));
+    vy = real(x(5));
+    vz = real(x(6));
     v_b = [vx;vy;vz];
     
     % unit quat that rotates from flat earth to Body
-    q0 = x(7);
-    q1 = x(8);
-    q2 = x(9);
-    q3 = x(10);
+    q0 = real(x(7));
+    q1 = real(x(8));
+    q2 = real(x(9));
+    q3 = real(x(10));
     q_bf = quatnormalize([q0 q1 q2 q3]);
     
     % angular velocity wrt flat earth frame expressed in body frame (rad/s)
@@ -77,22 +76,10 @@ function [xDot,log] = rocketModel(t,x,config)
     wz = x(13);
     wbf_b = [wx;wy;wz];
     
-    % jet vane deflections (rad/s)
-    if uSpan == 0 % interp1 strong effect on sim perf
-            u1 = 0;
-            u2 = 0;
-            u3 = 0;
-            u4 = 0;
-    else
-            u1 = interp1(tSpan,uSpan(:,1),t);
-            u2 = interp1(tSpan,uSpan(:,2),t);
-            u3 = interp1(tSpan,uSpan(:,3),t);
-            u4 = interp1(tSpan,uSpan(:,4),t);
-    end
-    
     %% Get intermediate values
     % getRho = @(h) 0.0023769 .* (1 - 6.877e-6 .* h).^4.25588;
     rho = 0.0023769 .* (1 - 6.877e-6 .* px).^4.25588; % air density
+    rho = rho * 515.379;
     T = get_thrust(thrustCurve, t,burnTime); %get thrust based on thrust curve, elapsed time, and motor burn time
 
     if t < burnTime
@@ -104,11 +91,9 @@ function [xDot,log] = rocketModel(t,x,config)
         CG = finalCG;
         Ib = dryMOI;
     end
-    
 
-
-    alpha = atan2(vy,vx); % angle of attack (rad)
-    beta = atan2(vz,()^05); % angle of sideslip (rad) asin(vy/Va)?
+    alpha = atan2(real(vy),real(vx)); % angle of attack (rad)
+    beta = atan2(vz,(vx^2 + vy^2)^0.5); % angle of sideslip (rad) asin(vy/Va)?
     
     %% GRAVITY
     FG_v = -m*g*[1;0;0]; % gravity force in vehicle carried frame (aligned with flat earth frame)
@@ -116,18 +101,35 @@ function [xDot,log] = rocketModel(t,x,config)
     FG_b = FG_b';
     
     %% THRUST
-    %thrust force in body frame
-    FT_b = [T;
-            0.25*T*(u1+u3);
-            0.25*T*(u2+u4)];
-    
-    %thrust moment in body frame
-    MT_b = [(T/4)*(radius/4)*(-u1+u2+u3-u4);
-            (T/4)*CG*(u2+u4);
-            -(T/4)*CG*(u1+u3)];
+    %     %thrust force in body frame
+    %     FT_b = [T;
+    %             0.25*T*(u1+u3);
+    %             0.25*T*(u2+u4)];
+    %     
+    %     %thrust moment in body frame
+    %     MT_b = [(T/4)*(radius/4)*(-u1+u2+u3-u4);
+    %             (T/4)*CG*(u2+u4);
+    %             -(T/4)*CG*(u1+u3)];
+    FT_b = [T;0;0]; % 0.98
+
+    if uSpan == 0 % interp1 strong effect on sim perf
+            MT_bx = 0;
+            MT_by = 0;
+            MT_bz = 0;
+    else
+            MT_bx = interp1(tSpan,uSpan(:,1),t);
+            MT_by = interp1(tSpan,uSpan(:,2),t);
+            MT_bz = interp1(tSpan,uSpan(:,3),t);
+
+            % NOTE: for f(x,u) do this instead
+            % MT_bx = u(1);
+            % MT_by = u(2);
+            % MT_bz = u(3);
+    end
+    MT_b = [MT_bx;MT_by;MT_bz];
 
     %% AERODYNAMICS
-    [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),rho,CG);
+    [FA_b, MA_b, M_corr, M_damp, alphaDot] = calcAeroBody2(v_b,wbf_b,FT_b,FG_b,CG,alpha,rho,m);
     
     %% State derivatives
     % Currently we are unable to factor out m(t) from the MOI. Factoring
@@ -143,7 +145,7 @@ function [xDot,log] = rocketModel(t,x,config)
     
     % velocity eqns of motion
     F_b = FG_b + FT_b + FA_b;
-    v_b_dot = (1/m)*F_b;% - cross(wbe_b, V_b);
+    v_b_dot = (1/m)*F_b - cross(wbf_b, v_b);
     
     % quaternion eqns of motion
     q0_dot = 0.5 * (-wx*q1 - wy*q2 - wz*q3);
@@ -154,8 +156,14 @@ function [xDot,log] = rocketModel(t,x,config)
     
     % angular rate eqns of motion
     M_b = MT_b + MA_b;
+    
+    %     wbf_b_dot = [0;0;0];
+    %     wbf_b_dot(1) = 0;
+    %     wbf_b_dot(2) = 0;
+    %     wbf_b_dot(3) = M_b(3)/Ib(3,3);
+
     wbf_b_dot = Ib\(M_b - cross(wbf_b, Ib*wbf_b)); % inv(A)*b == A\b
-    % wbf_b_dot = inv(Ib) * (M_b - cross(wbf_b, Ib*wbf_b)); % slower
+%     wbf_b_dot = inv(Ib) * (M_b - cross(wbf_b, Ib*wbf_b)); % slower
     
     % stack components
     xDot = [p_f_dot; v_b_dot; q_bf_dot; wbf_b_dot];
@@ -172,5 +180,10 @@ function [xDot,log] = rocketModel(t,x,config)
     log.CG = CG;
     % log.FT_b = FT_b';
     % log.F_b = F_b';
+    log.MA_b = MA_b';
+    log.MT_b = MT_b';
+    log.M_corr = M_corr;
+    log.M_damp = M_damp;
+    log.alphaDot = alphaDot;
     
     end

@@ -1,10 +1,9 @@
-%% NOT WORKING RIGHT NOW
+clear;clc;close all
 
-%% Load simulation inputs%%
+%% Load simulation inputs
 
 % True trajectory
-trajectory_file = '../data/altitude_traj.csv';
-trajectory = readmatrix(trajectory_file); % use csv file
+trajectory = open('6dof_traj.mat')
 
 % Generate sensor data
 define_sensor_specs;
@@ -57,11 +56,11 @@ for i = 1:tekf.loop_size
     tekf.t = trajectory(i,1);
     atdf.t = trajectory(i,1);
     if i > 1
-        tekf.dt = tekf.t - tekf_t_prev;
+        tekf.dt = tekf.t - tekf.t_prev;
         atdf.dt = atdf.t - atdf.t_prev;
 
     end
-    tekf_t_prev = tekf.t;
+    tekf.t_prev = tekf.t;
     atdf.t_prev = atdf.t;
     % Read sensor data (simulates calling driver fns)
     tekf.gps = position_reading(i,:)

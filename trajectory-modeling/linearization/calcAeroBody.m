@@ -16,7 +16,7 @@ function [FA_b, MA_b] = calcAeroBody(alpha,vel,rho,CG)
     alphaRad = alpha;
     alphaDeg = alphaRad * (180/pi) ; % rad to deg
     vel = vel * 3.281; % m/s to ft/s
-    rho = rho * 0.00194;% kg/m^3 to lbm/ft^3
+    rho = rho * 0.00194;% kg/m^3 to slug/ft^3
     CG = CG * 3.281; % m/s to ft/s
 
     %% Aero fittings (in British units)

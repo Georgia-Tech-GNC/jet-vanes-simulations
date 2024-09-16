@@ -17,7 +17,7 @@ function [FA_b MA_b] = calcAeroBody(alpha,vel,rho,CG)
     alphaDeg = alphaRad * (180/pi) ; % rad to deg
     vel = vel * 3.281; % m/s to ft/s
     rho = rho * 0.00194;% kg/m^3 to slug/ft^3
-    CG = CG * 3.281; % m/s to ft/s
+    CG = CG * 3.281; % m to ft
 
     %% Aero fittings (in British units)
     CM = @(a, v) a .* ((4.12421 ./ (27.81553 + 16.83430 .* sqrt(1 - (v./1097.40).^2))) + -0.00014 .* a + 0.01273);
@@ -52,10 +52,14 @@ function [FA_b MA_b] = calcAeroBody(alpha,vel,rho,CG)
     % r points from CG0_corr to CG0
 %     MA_b_CG0_corr = MA_b_CG0 + cross(FA_b,-1.*[(CG+CG0diff);0;0]);
 
-    % Moment about current CG
-%     MA_b = MA_b_CG0_corr + cross(FA_b,-1*[CG;0;0]);
+    % Moment about current CG (WE ARE NOT USING THIS ANYMORE)
+    MA_b_temp = MA_b_CG0 + cross(FA_b*0.225,-1*[CG;0;0])
+    MA_b_temp = MA_b_temp .* 1.36;
 
     MA_b = MA_b_CG0 .* 1.36; % lbf-ft to Nm
+
+    % get error from not assuming moment transfer
+    temp = MA_b_temp - MA_b;
     
 
 end

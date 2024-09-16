@@ -179,7 +179,7 @@ hold off
 figure(18)
 
 for runIndex = 1:numRuns
-    plot(log(1).loggedData.time,rad2deg(log(runIndex).loggedData.FG_b));
+    plot(log(1).loggedData.time,log(runIndex).loggedData.FG_b);
     hold on
 end
 title('Gravity Force in Body')
@@ -189,3 +189,30 @@ legend('x','y','z')
 grid on
 hold off
 
+%%
+figure(19)
+
+for runIndex = 1:numRuns
+    plot(log(1).loggedData.time,log(runIndex).loggedData.FA_b);
+    hold on
+end
+title('Aero Force in Body')
+xlabel('Time (s)')
+ylabel('FA_b (N)')
+legend('x','y','z')
+grid on
+hold off
+
+%%
+figure(20)
+
+for runIndex = 1:numRuns
+    plot(log(1).loggedData.time,log(runIndex).loggedData.FT_b);
+    hold on
+end
+title('Thrust Force in Body')
+xlabel('Time (s)')
+ylabel('FA_b (N)')
+legend('x','y','z')
+grid on
+hold off

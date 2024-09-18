@@ -1,5 +1,3 @@
-
-
 function [XDOT]= PB_rocket_model(x,u)
 %Takes in state (x,u), outputs the xdot
     % Time varying system due to varying thrust and mass

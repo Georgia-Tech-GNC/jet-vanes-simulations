@@ -34,6 +34,8 @@ for i = 1:1:r
     current_tp_row = tps(i, :);
     trimpoint_struct_arr(i).tp_id = current_tp_row{1, 1};
 
+    trimpoint_struct_arr(i).t = floor(trimpoint_struct_arr(i).tp_id);
+
     u = current_tp_row{1, 4};
     v = current_tp_row{1, 5};
     w = current_tp_row{1, 6};
@@ -46,8 +48,9 @@ for i = 1:1:r
     q3 = current_tp_row{1, 13};
 
     u1 = current_tp_row{1, 14};
-    u2 = current_tp_row{1, 15};
-    u3 = current_tp_row{1, 16};
+    u2 = 0;
+    u3 = current_tp_row{1, 15};
+    u4 = current_tp_row{1, 16};
 
     curr_t = floor(trimpoint_struct_arr(i).tp_id);
     frac_burn_time = curr_t/burn_time;
@@ -86,38 +89,14 @@ trimpoint_struct_arr(i).B = [    0,     0,     0, 0.9200/m;
     0,     0,     0,        0;
     0,     0,     0,        0];
 
-
-% trimpoint_struct_arr(i).A = [                   0, (r*(Iyy - Izz))/Ixx,  (q*(Iyy - Izz))/Ixx,        0,         0,         0,         0;
-% -(r*(Ixx - Izz))/Iyy,                   0, -(p*(Ixx - Izz))/Iyy,        0,         0,         0,         0;
-%  (q*(Ixx - Iyy))/Izz, (p*(Ixx - Iyy))/Izz,                    0,        0,         0,         0,         0;
-%           -0.5000*q1,          -0.5000*q2,           -0.5000*q3,        0, -0.5000*p, -0.5000*q, -0.5000*r;
-%            0.5000*q0,          -0.5000*q3,            0.5000*q2, 0.5000*p,         0,  0.5000*r, -0.5000*q;
-%            0.5000*q3,           0.5000*q0,           -0.5000*q1, 0.5000*q, -0.5000*r,         0,  0.5000*p;
-%           -0.5000*q2,           0.5000*q1,            0.5000*q0, 0.5000*r,  0.5000*q, -0.5000*p,         0];
-%Don't put anything on this line
-% trimpoint_struct_arr(i).B = [1/Ixx,     0;
-%     0,     0;
-%     0, 1/Izz;
-%     0,     0;
-%     0,     0;
-%     0,     0;
-%     0,     0];
-
-    trimpoint_struct_arr(i).Q = diag(ones(9, 1));
-    trimpoint_struct_arr(i).R = diag(ones(4,1));
+    trimpoint_struct_arr(i).Q = diag(ones(9, 1)); % TODO: Formulate Q weights for use in finding gain matrix K
+    trimpoint_struct_arr(i).R = diag(ones(4,1)); % TODO: Formulate R weights for use in finding gain matrix K
 
     trimpoint_struct_arr(i).K = lqr(trimpoint_struct_arr(i).A, trimpoint_struct_arr(i).B, trimpoint_struct_arr(i).Q, trimpoint_struct_arr(i).R);
 
-    %[X, trimpoint_struct_arr(i).K, L] = icare(trimpoint_struct_arr(i).A, trimpoint_struct_arr(i).B, trimpoint_struct_arr(i).Q, trimpoint_struct_arr(i).R);
-    
-    %icare returns [] for K when the associated Hamiltonian matrix has eigenvalues on the imaginary axis.
-    %icare returns [] when pencil is singular, that is, [B;S;R] is rank deficient.
-
     trimpoint_struct_arr(i).x0 = [u, v, w, p, q, r, q1, q2, q3];
-    trimpoint_struct_arr(i).u0 = [u1, u2, u3]; %M_roll, M_yaw, thrust
+    trimpoint_struct_arr(i).u0 = [u1, u2, u3, u4]; %M_roll, M_pitch, M_yaw, thrust
 
-    trimpoint_struct_arr(i).xdot0 = PB_rocket_model([u v w p q r q0 q1 q2 q3], [u1 u2 u3]); %Need to modify this
-
-    % TODO: Need xdot0
+    trimpoint_struct_arr(i).xdot0 = PB_rocket_model_2([u v w p q r q0 q1 q2 q3], [u1 u3 u4], trimpoint_struct_arr(i).t); %Need to modify this
 
 end

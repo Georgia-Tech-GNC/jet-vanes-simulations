@@ -84,7 +84,7 @@ end
 title('Aerodynamic Body Moment About CG')
 ylabel('MA_b (Nm)')
 xlabel('time (s)')
-legend('1 deg','3 deg','6 deg', '9 deg')
+legend('a','b','c','d')
 grid on
 
 %%
@@ -172,5 +172,20 @@ title('Angle of Attack Rate')
 xlabel('Time (s)')
 ylabel('Alpha Dot (deg/s)')
 % legend('1 deg','3 deg','6 deg', '9 deg')
+grid on
+hold off
+
+%%
+figure(18)
+
+for runIndex = 1:numRuns
+    plot(log(1).loggedData.time,log(runIndex).loggedData.MT_b(:,3));
+    hold on
+end
+title('Impulses')
+xlabel('Time (s)')
+ylabel('Impulse (Nm)')
+% legend('1 deg','3 deg','6 deg', '9 deg')
+legend('a','b','c','d')
 grid on
 hold off

@@ -5,7 +5,7 @@ import os
 import matlab_edit
 
 # Read the data.
-data = pd.read_csv('trim_point_data.csv').dropna()
+data = pd.read_csv('trim_point_data_no_yaw.csv').dropna()
 
 # Assign columns to arrays 
 second = data['Second'].values

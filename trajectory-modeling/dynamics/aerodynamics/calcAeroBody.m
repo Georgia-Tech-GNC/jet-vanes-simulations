@@ -53,7 +53,7 @@ function [FA_b MA_b] = calcAeroBody(alpha,vel,rho,CG)
 %     MA_b_CG0_corr = MA_b_CG0 + cross(FA_b,-1.*[(CG+CG0diff);0;0]);
 
     % Moment about current CG (WE ARE NOT USING THIS ANYMORE)
-    MA_b_temp = MA_b_CG0 + cross(FA_b*0.225,-1*[CG;0;0])
+    MA_b_temp = MA_b_CG0 + cross(FA_b*0.225,-1*[CG;0;0]);
     MA_b_temp = MA_b_temp .* 1.36;
 
     MA_b = MA_b_CG0 .* 1.36; % lbf-ft to Nm

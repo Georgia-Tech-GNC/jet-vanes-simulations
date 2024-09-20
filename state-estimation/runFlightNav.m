@@ -55,16 +55,16 @@ mcConfig.sensedData = sensedData;
 % Tune EKF params
 mcConfig.x_n0 = [0;0;0;0;0;0];
 mcConfig.P_n0 = 10*eye(6); % error covariance
-q = [10 10];
+q = [0.1 1];
 mcConfig.Q = [q(1) 0 0 0 0 0; % process noise
               0 q(1) 0 0 0 0;
               0 0 q(1) 0 0 0;
               0 0 0 q(2) 0 0;
               0 0 0 0 q(2) 0;
               0 0 0 0 0 q(2)];
-mcConfig.R = [0.01 0.01 0.01; % measurment covariance
-              0.01 0.0001 0.01;
-              0.01 0.01 0.01];
+mcConfig.R = [0.1 0 0; % measurment covariance
+              0 0.1 0;
+              0 0 0.1];
 
 % Initialize EKF variables
 mcConfig.tekf = makeTEKFstruct(6,3,mcConfig.x_n0,mcConfig.P_n0,mcConfig.Q,mcConfig.R);

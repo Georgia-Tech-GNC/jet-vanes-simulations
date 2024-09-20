@@ -57,7 +57,7 @@ function [xDot,log] = rocketModel(t,x,config)
     pz = x(3);
     p_f = [px;py;pz];
 
-    % velocity in body frame f (m/s)
+    % velocity in body frame b (m/s)
     vx = real(x(4));
     vy = real(x(5));
     vz = real(x(6));

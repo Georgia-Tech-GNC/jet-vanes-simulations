@@ -1,0 +1,43 @@
+
+table = readtable('trimmed_data_no_yaw.csv');
+
+time_table = table(1:end,1);
+xdot0_table = table(1:end,5);
+u_table = table(1:end,6);
+q3_table = table(1:end,15);
+K_table = table(1:end,end);
+
+function [K, xdot0, x0, u0] = LQR_gain_selector(x, t)
+
+u = x(1);
+v = x(2);
+w = x(3);
+q3 = x(9);
+
+t = round(t);
+
+ind = time_table == t;
+
+if ~ any(ind)
+    K = [0,0,0,0;0,0,0,0];
+    xdot0 = [];
+    x0 = [];
+    u0 = [];
+end
+
+minDistance = inf;
+closestIndex = 1;
+
+speedDiff = abs(u_table(ind) - u);
+attitudeDiff = abs(q_table(ind) - q);
+distance = sqrt(speedDiff^2 + attitudeDiff^2);
+[min_value, min_index] = min(distance);
+
+    
+    % Return the LQR gain for the closest matching trim point
+    LQR_gain = trimData(closestIndex).LQR_gain;
+end
+
+
+
+

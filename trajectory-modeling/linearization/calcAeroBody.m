@@ -16,7 +16,7 @@ function [FA_b, MA_b] = calcAeroBody(alpha,vel,rho,CG)
     alphaRad = alpha;
     alphaDeg = alphaRad * (180/pi) ; % rad to deg
     vel = vel * 3.281; % m/s to ft/s
-    rho = rho * 0.062;% kg/m^3 to lbm/ft^3
+    rho = rho * 0.00194;% kg/m^3 to slug/ft^3
     CG = CG * 3.281; % m/s to ft/s
 
     %% Aero fittings (in British units)
@@ -32,7 +32,7 @@ function [FA_b, MA_b] = calcAeroBody(alpha,vel,rho,CG)
     L_b = Lmag(alphaDeg,vel,rho) .* [sin(alphaRad);-cos(alphaRad);0];
     D_b = Dmag(alphaDeg,vel,rho) .* [-cos(alphaRad);-sin(alphaRad);0];
     FA_b = L_b + D_b; % lbf
-    FA_b = FA_b .* 0.225; % lbf to N
+    FA_b = FA_b .* (1/0.225); % lbf to N
 
     %% Aero moment in body frame about current CG
 
@@ -50,12 +50,12 @@ function [FA_b, MA_b] = calcAeroBody(alpha,vel,rho,CG)
     
     % Moment about SolidWorks CG0
     % r points from CG0_corr to CG0
-    MA_b_CG0_corr = MA_b_CG0 + cross(FA_b,-1.*[(CG+CG0diff);0;0]);
+    %MA_b_CG0_corr = MA_b_CG0 + cross(FA_b,-1.*[(CG+CG0diff);0;0]);
 
     % Moment about current CG
-    MA_b = MA_b_CG0_corr + cross(FA_b,-1*[CG;0;0]);
+    % MA_b = MA_b_CG0 + cross(FA_b,-1*[CG;0;0]);
 
-    MA_b = MA_b .* 1.36; % lbf-ft to Nm
+    MA_b = MA_b_CG0 .* 1.36; % lbf-ft to Nm
     
 
 end

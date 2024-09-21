@@ -84,7 +84,7 @@ end
 title('Aerodynamic Body Moment About CG')
 ylabel('MA_b (Nm)')
 xlabel('time (s)')
-legend('1 deg','3 deg','6 deg', '9 deg')
+legend('a','b','c','d')
 grid on
 
 %%

@@ -3,13 +3,19 @@ clear;clc;close all
 
 %% DEFINE CONFIG
 
+%% GET LINEARIZATION MODEL
+you_know_what_it_is; % Script that generates array of structs
+trimConfig = trimpoint_struct_arr;
+numRuns = length(trimpoint_struct_arr);
+
 testConfig.numStates = 13;
 testConfig.numInputs = 3;
 
 testConfig.tStep = 0.01; % ode solver t step
-testConfig.linTimeStep = 1; % linear model propagation time
-testConfig.simTime = 20; % over simulation end time
+testConfig.linSimTime = 5; % linear model propagation time
+testConfig.simTime = 5; % noninear model simulation end time
 testConfig.simHz = 1/testConfig.tStep;
+testConfig.tSpan = 0:testConfig.tStep:testConfig.simTime;
 
 testConfig.initState = [0; % px
                       0; % py
@@ -44,18 +50,9 @@ testConfig.peakThrust = 2262; % N
 testConfig.burnTime = 13.1;
 testConfig.thrustCurve = generate_thrust_curve(testConfig.peakThrust, testConfig.burnTime); %2000 N T_max, 13 seconds burn time
 
-
-% Use impulses
-impulse_x = generateImpulse(0,0.0,20,2,testConfig.tSpan);
-impulse_x(1) = 0; % if impulse at t-0.0, huge discontinuity occurs
-impulse_y = generateImpulse(0.0,0.00,10,200,testConfig.tSpan);
-impulse_z = generateImpulse(5,0.00,10,2,testConfig.tSpan);
-impulse_z(1) = 0;
-impulse = [impulse_x impulse_y impulse_z];
-% testConfig.uSpan = impulse;
-
 testConfig.uSpan = zeros(length(testConfig.tSpan),3);
 
-%% RUN MONTE CARLOS
+testConfig.options = odeset('Events',@rocket_events);
 
-log = solveLinearizedOpenLoop(testConfig,linearModels,0);
+%% RUN MONTE CARLOS
+log = solveLinearizedOpenLoop(testConfig,trimConfig,1);

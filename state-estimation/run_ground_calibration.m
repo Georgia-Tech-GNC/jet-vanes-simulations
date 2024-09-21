@@ -29,7 +29,7 @@ R(4:6,4:6) = 0.01*ones(3);
 R(4:6,1:3) = 0*ones(3);
 R(1:3,4:6) = 0*ones(3);
 [gekf, gekf_log] = make_ekf_struct(6,6,x_n0,P_n0,Q,R,num_samples);
-          
+
 % Add EKF sensors
 gekf.accelerometer = 0; % current accelerometerometer measurement
 gekf.gyro = 0;

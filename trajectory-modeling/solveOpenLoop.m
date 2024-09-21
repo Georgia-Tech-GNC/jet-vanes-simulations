@@ -69,6 +69,9 @@ function log = solveOpenLoop(mcConfig,numRuns,calcXdots)
 %         tempLog.alphaDot = zeros([length(traj.t),1]);
         tempLog.velFlat = zeros(length(traj.t),3);
         tempLog.accelFlat = zeros(length(traj.t),3);
+        tempLog.FG_b = zeros(length(traj.t),3);
+        tempLog.FT_b = zeros(length(traj.t),3);
+        tempLog.FA_b = zeros(length(traj.t),3);
 
         if calcXdots == 1
             for i = 1:length(traj.t)
@@ -84,6 +87,9 @@ function log = solveOpenLoop(mcConfig,numRuns,calcXdots)
 %                 tempLog.alphaDot(i,:) = modelLog.alphaDot;
                 tempLog.velFlat(i,:) = modelLog.velFlat;
                 tempLog.accelFlat(i,:) = modelLog.accelFlat;
+                tempLog.FG_b(i,:) = modelLog.FG_b;
+                tempLog.FT_b(i,:) = modelLog.FT_b;
+                tempLog.FA_b(i,:) = modelLog.FA_b;
                 
             end
         end

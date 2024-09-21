@@ -89,10 +89,40 @@ trimpoint_struct_arr(i).B = [    0,     0,     0, 0.9200/m;
     0,     0,     0,        0;
     0,     0,     0,        0];
 
-    trimpoint_struct_arr(i).Q = diag(ones(9, 1)); % TODO: Formulate Q weights for use in finding gain matrix K
-    trimpoint_struct_arr(i).R = diag(ones(4,1)); % TODO: Formulate R weights for use in finding gain matrix K
+% want to make controlled M_pitch and thrust inputs output
+    % negligible values. Aka all the gains for rows 2 and 4 are 
+    % really small
+    % set Q for u, q, q2 really high (i guess v and w too)
+    % set R for M_pitch and Thrust really high
+    % both of these are relative to all the other Q's and R's
+
+    trimpoint_struct_arr(i).Q = diag(ones(9, 1));
+    % increase Q -> drive to zero faster
+    trimpoint_struct_arr(i).Q(1,1) = 0.01;%1; % u
+    trimpoint_struct_arr(i).Q(2,2) = 0.01;%1;% v
+    trimpoint_struct_arr(i).Q(3,3) = 0.01;%1; % w
+    trimpoint_struct_arr(i).Q(4,4) = 1000;%1; % p
+    trimpoint_struct_arr(i).Q(5,5) = 0.01;%0.1; % q
+    trimpoint_struct_arr(i).Q(6,6) = 1000;%1; % r
+    trimpoint_struct_arr(i).Q(7,7) = 1000;%1; % q1
+    trimpoint_struct_arr(i).Q(8,8) = 0.01;%1; % q2
+    trimpoint_struct_arr(i).Q(9,9) = 1000;%1; % q3
+
+    Q_scaleFactor = 0.01;
+    trimpoint_struct_arr(i).Q = trimpoint_struct_arr(i).Q .* Q_scaleFactor;
+
+    % increase R -> drive to zero slower/minimizes use of control
+    trimpoint_struct_arr(i).R = diag(ones(4,1));
+    trimpoint_struct_arr(i).R(1,1) = 0.01;%0.0001; % M_roll
+    trimpoint_struct_arr(i).R(2,2) = 1000;%1000;% M_pitch
+    trimpoint_struct_arr(i).R(3,3) = 0.01;%0.0001; % M_yaw
+    trimpoint_struct_arr(i).R(4,4) = 100;%100; % Thrust
+
+    R_scaleFactor = 1;
+    trimpoint_struct_arr(i).R = trimpoint_struct_arr(i).R .* R_scaleFactor;
 
     trimpoint_struct_arr(i).K = lqr(trimpoint_struct_arr(i).A, trimpoint_struct_arr(i).B, trimpoint_struct_arr(i).Q, trimpoint_struct_arr(i).R);
+    trimpoint_struct_arr(i).relativeInput = trimpoint_struct_arr(i).K * ones(9,1);
 
     trimpoint_struct_arr(i).x0 = [u, v, w, p, q, r, q1, q2, q3];
     trimpoint_struct_arr(i).u0 = [u1, u2, u3, u4]; %M_roll, M_pitch, M_yaw, thrust
@@ -100,3 +130,5 @@ trimpoint_struct_arr(i).B = [    0,     0,     0, 0.9200/m;
     trimpoint_struct_arr(i).xdot0 = PB_rocket_model_2([u v w p q r q0 q1 q2 q3], [u1 u3 u4], trimpoint_struct_arr(i).t); %Need to modify this
 
 end
+
+

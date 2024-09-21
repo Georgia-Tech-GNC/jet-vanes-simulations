@@ -47,7 +47,6 @@ function log = solveLinearizedOpenLoop(testConfig,trimConfig,calcXdots)
         % manually do it: xDot0, initState
 
         linConfig = trimConfig(runIndex);
-        linConfig.nonlinConfig = config;
 
 %         linConfig.xDot0 = trimConfig(runIndex).xDot0 % reference x do
 

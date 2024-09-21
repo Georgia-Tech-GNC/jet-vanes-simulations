@@ -43,8 +43,14 @@ end
 %% Extract config variables
 A = config.A;
 B = config.B;
+K = config.K;
 x0 = config.x0;
 u0 = config.u0;
+xRefSpan = config.xRefSpan;
+tSpan = config.tSpan;
+uSpan = config.uSpan;
+runClosedLoop = config.runClosedLoop;
+
 
 %% Define stuff
 del_x = x; % specify ode state as delta x
@@ -58,26 +64,22 @@ u2_0 = u0(2);
 u3_0 = u0(3);
 u4_0 = u0(4);
 
-% thrustCurve = config.nonlinConfig.thrustCurve;
-% burnTime = config.nonlinConfig.burnTime;
-
-% if runClosedLoop
-%     r = interp1(tSpan,refAtd,t);
-%     uExt = interp1(tSpan,uSpan,t);
-%     u = r' - K*x + uExt';
-% else
-%     Mx = interp1(tSpan,uSpan(:,1),t);
-%     My = interp1(tSpan,uSpan(:,2),t);
-%     Mz = interp1(tSpan,uSpan(:,3),t);
-%     u = [Mx;My;Mz];
-
-
-% Get control inputs (TODO replace with runClosedLoop)
-del_u1 = 0;
-del_u2 = 0;
-del_u3 = 0;
-del_u4 = 0; %get_thrust(thrustCurve, t,burnTime);
-del_u = [del_u1;del_u2;del_u3;del_u4]; % [Mroll Mpitch Myaw T]
+if runClosedLoop
+    xRef = interp1(tSpan,xRefSpan,t);
+    del_uExt = interp1(tSpan,uSpan,t);
+    del_u = r' - K*del_x + del_uExt';
+else
+%     del_u1 = interp1(tSpan,uSpan(:,1),t);
+%     del_u2 = interp1(tSpan,uSpan(:,2),t);
+%     del_u3 = interp1(tSpan,uSpan(:,3),t);
+%     del_u4 = interp1(tSpan,uSpan(:,4),t);
+    
+    % Get control inputs (TODO replace with runClosedLoop)
+    del_u1 = 0;
+    del_u2 = 0;
+    del_u3 = 0;
+    del_u4 = 0; %get_thrust(thrustCurve, t,burnTime);
+    del_u = [del_u1;del_u2;del_u3;del_u4]; % [Mroll Mpitch Myaw T]
 
 del_vx = x(1);
 del_vy = x(2);

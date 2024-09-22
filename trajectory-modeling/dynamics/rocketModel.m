@@ -130,7 +130,7 @@ function [xDot,log] = rocketModel(t,x,config)
         lin_x = [vx;vy;vz;wx;wy;wz;q1;q2;q3];
         [~, ~, K, xDot0, x0, u0] = LQR_gain_selector_v2(lin_x,t,trimpoint_struct_arr);
         % del_u = r' - K*del_x;
-        del_x = lin_x - x0';
+        del_x = lin_x - x0;
         del_u = -K*del_x;
 
         MT_bx = del_u(1) + u0(1); % M_roll

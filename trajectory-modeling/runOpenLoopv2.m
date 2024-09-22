@@ -1,5 +1,6 @@
 % Better version of run open loop, includes final fitted aero model, monte carlos, etc.
 % run_open_loop.m to be deleted soon
+% To be deleted soon - runIterativeLQR handles both open and closed loop
 
 clear;clc;close all
 
@@ -7,11 +8,13 @@ clear;clc;close all
 
 fprintf("Configuring open loop simulation...\n");
 
+mcConfig.runClosedLoop = 0;
+
 mcConfig.numStates = 13;
 mcConfig.numInputs = 3;
 
 mcConfig.tStep = 0.01;
-mcConfig.endTime = 20;
+mcConfig.endTime = 12;
 mcConfig.simHz = 1/mcConfig.tStep;
 mcConfig.tSpan = 0:mcConfig.tStep:mcConfig.endTime;
 
@@ -65,7 +68,7 @@ mcConfig.thrustCurve = generate_thrust_curve(mcConfig.peakThrust, mcConfig.burnT
 impulse_x = generateImpulse(0,0.0,20,2,mcConfig.tSpan);
 impulse_x(1) = 0; % if impulse at t-0.0, huge discontinuity occurs
 impulse_y = generateImpulse(0.0,0.00,10,200,mcConfig.tSpan);
-impulse_z = generateImpulse(5,0.00,10,2,mcConfig.tSpan);
+impulse_z = generateImpulse(5,0.00,1,2,mcConfig.tSpan);
 impulse_z(1) = 0;
 impulse = [impulse_x impulse_y impulse_z];
 mcConfig.uSpan = impulse;

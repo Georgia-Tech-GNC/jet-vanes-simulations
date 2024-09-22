@@ -21,7 +21,9 @@ function log = solveIterativeLQR(testConfig)
 
         % Allocate log memory for current MC run
         tempMClog(numIntervals) = struct();
-        tempMClinLog(numIntervals) = struct();
+        if testConfig.runLinearModel
+            tempMClinLog(numIntervals) = struct();
+        end
 
         for lqrIndex = 1:numIntervals
 
@@ -65,11 +67,6 @@ function log = solveIterativeLQR(testConfig)
             
             prevFinalState = traj.x(end,:)';
 
-            %% Solve linear trajectory for the current time interval
-            [linTraj.t, linTraj.x] = ode45(@(t,x) linearRocketModel(t,x,linConfig), ...
-                                        local_tSpan, ...
-                                        linConfig.initState);
-
             %% Log nonlinear traj data for current LQR interval to the log for the current MC run
             tempMClog(lqrIndex).config = config;
             tempMClog(lqrIndex).time =  traj.t;
@@ -99,31 +96,39 @@ function log = solveIterativeLQR(testConfig)
                 end
             end
 
-            %% Log linear traj data for current LQR interval to the log for the current MC run
-            tempMClinLog(lqrIndex).config = linConfig;
-            tempMClinLog(lqrIndex).time = linTraj.t;
-            tempMClinLog(lqrIndex).velBody = linTraj.x(:,1:3);
-            tempMClinLog(lqrIndex).q_bf = [ones(length(tempMClinLog(lqrIndex).time),1) linTraj.x(:,7:9)];
-            tempMClinLog(lqrIndex).angVel = linTraj.x(:,4:6);
+            if testConfig.runLinearModel
+                %% Solve linear trajectory for the current time interval
+                [linTraj.t, linTraj.x] = ode45(@(t,x) linearRocketModel(t,x,linConfig), ...
+                                            local_tSpan, ...
+                                            linConfig.initState);
+
+                %% Log linear traj data for current LQR interval to the log for the current MC run
+                tempMClinLog(lqrIndex).config = linConfig;
+                tempMClinLog(lqrIndex).time = linTraj.t;
+                tempMClinLog(lqrIndex).velBody = linTraj.x(:,1:3);
+                tempMClinLog(lqrIndex).q_bf = [ones(length(tempMClinLog(lqrIndex).time),1) linTraj.x(:,7:9)];
+                tempMClinLog(lqrIndex).angVel = linTraj.x(:,4:6);
 
 
-            if config.calcXdots == 1
+                if config.calcXdots == 1
 
-                tempMClinLog(lqrIndex).v_f = zeros(length(tempMClinLog(lqrIndex).time),3);
-                tempMClinLog(lqrIndex).rollMoment = zeros(length(tempMClinLog(lqrIndex).time));
-                tempMClinLog(lqrIndex).pitchMoment = zeros(length(tempMClinLog(lqrIndex).time));
-                tempMClinLog(lqrIndex).yawMoment = zeros(length(tempMClinLog(lqrIndex).time));
-                tempMClinLog(lqrIndex).thrust = zeros(length(tempMClinLog(lqrIndex).time));
+                    tempMClinLog(lqrIndex).v_f = zeros(length(tempMClinLog(lqrIndex).time),3);
+                    tempMClinLog(lqrIndex).rollMoment = zeros(length(tempMClinLog(lqrIndex).time));
+                    tempMClinLog(lqrIndex).pitchMoment = zeros(length(tempMClinLog(lqrIndex).time));
+                    tempMClinLog(lqrIndex).yawMoment = zeros(length(tempMClinLog(lqrIndex).time));
+                    tempMClinLog(lqrIndex).thrust = zeros(length(tempMClinLog(lqrIndex).time));
 
-                for i = 1:length(linTraj.t)
-                    [xdot,modelLog] = linearRocketModel(linTraj.t(i),linTraj.x(i,:)',linConfig);
-                    tempMClinLog(lqrIndex).v_f(i,:) = modelLog.v_f;
-                    tempMClinLog(lqrIndex).rollMoment(i) = modelLog.rollMoment;
-                    tempMClinLog(lqrIndex).pitchMoment(i) = modelLog.pitchMoment;
-                    tempMClinLog(lqrIndex).yawMoment(i) = modelLog.yawMoment;
-                    tempMClinLog(lqrIndex).thrust(i) = modelLog.thrust;
+                    for i = 1:length(linTraj.t)
+                        [xdot,modelLog] = linearRocketModel(linTraj.t(i),linTraj.x(i,:)',linConfig);
+                        tempMClinLog(lqrIndex).v_f(i,:) = modelLog.v_f;
+                        tempMClinLog(lqrIndex).rollMoment(i) = modelLog.rollMoment;
+                        tempMClinLog(lqrIndex).pitchMoment(i) = modelLog.pitchMoment;
+                        tempMClinLog(lqrIndex).yawMoment(i) = modelLog.yawMoment;
+                        tempMClinLog(lqrIndex).thrust(i) = modelLog.thrust;
 
+                    end
                 end
+
             end
 
             %% Log linearization errors
@@ -151,21 +156,26 @@ function log = solveIterativeLQR(testConfig)
             tempLoggedData.MT_b = vertcat(tempMClog.MT_b);
         end
 
-        tempLinLoggedData.time = vertcat(tempMClinLog.time);
-        tempLinLoggedData.velBody = vertcat(tempMClinLog.velBody);
-        tempLinLoggedData.q_bf = vertcat(tempMClinLog.q_bf);
-        tempLinLoggedData.angVel = vertcat(tempMClinLog.angVel);
+        if testConfig.runLinearModel
+            tempLinLoggedData.time = vertcat(tempMClinLog.time);
+            tempLinLoggedData.velBody = vertcat(tempMClinLog.velBody);
+            tempLinLoggedData.q_bf = vertcat(tempMClinLog.q_bf);
+            tempLinLoggedData.angVel = vertcat(tempMClinLog.angVel);
 
-        if config.calcXdots == 1
-            tempLinLoggedData.v_f = vertcat(tempMClinLog.v_f);
-            tempLinLoggedData.rollMoment = vertcat(tempMClinLog.rollMoment);
-            tempLinLoggedData.pitchMoment = vertcat(tempMClinLog.pitchMoment);
-            tempLinLoggedData.yawMoment = vertcat(tempMClinLog.yawMoment);
-            tempLinLoggedData.thrust = vertcat(tempMClinLog.thrust);
+            if config.calcXdots == 1
+                tempLinLoggedData.v_f = vertcat(tempMClinLog.v_f);
+                tempLinLoggedData.rollMoment = vertcat(tempMClinLog.rollMoment);
+                tempLinLoggedData.pitchMoment = vertcat(tempMClinLog.pitchMoment);
+                tempLinLoggedData.yawMoment = vertcat(tempMClinLog.yawMoment);
+                tempLinLoggedData.thrust = vertcat(tempMClinLog.thrust);
+            end
         end
 
+
         log(runIndex).loggedData = tempLoggedData;
-        log(runIndex).linLoggedData = tempLinLoggedData;
+        if testConfig.runLinearModel
+            log(runIndex).linLoggedData = tempLinLoggedData;
+        end
 
         %% End of current MC run (reset curr MC variables for safety?)
         fprintf('--------------------------------------\n')

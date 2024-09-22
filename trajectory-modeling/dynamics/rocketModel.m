@@ -127,32 +127,28 @@ function [xDot,log] = rocketModel(t,x,config)
     if runClosedLoop
         % xRef = interp1(tSpan,xRefSpan,t);
 
-        % Execute at controller rate
-        if rem(t,control_tStep) == 0
+        lin_x = [vx;vy;vz;wx;wy;wz;q1;q2;q3];
+        [~, ~, K, xDot0, x0, u0] = LQR_gain_selector_v2(lin_x,t,trimpoint_struct_arr);
+        % del_u = r' - K*del_x;
+        del_x = lin_x - x0';
+        del_u = -K*del_x;
 
-            lin_x = [vx;vy;vz;wx;wy;wz;q1;q2;q3];
-            [~, ~, K, xDot0, x0, u0] = LQR_gain_selector_v2(lin_x,t,trimpoint_struct_arr);
-            % del_u = r' - K*del_x;
-            del_x = lin_x - x0';
-            del_u = -K*del_x;
+        MT_bx = del_u(1) + u0(1); % M_roll
 
-            MT_bx = del_u(1) + u0(1); % M_roll
+        % Forcefully turning off pitch control in the FSW? In that case 
+        % M_pitch would be zero in the nonlinear (truth) model
+        % MT_by = del_u(2) + u0(2); % M_pitch
+        MT_by = 0;
 
-            % Forcefully turning off pitch control in the FSW? In that case 
-            % M_pitch would be zero in the nonlinear (truth) model
-            % MT_by = del_u(2) + u0(2); % M_pitch
-            MT_by = 0;
+        MT_bz = del_u(3) + u0(3); % M_yaw
 
-            MT_bz = del_u(3) + u0(3); % M_yaw
-
-        end
         
     else
         MT_bx = 0;
         MT_by = 0;
         MT_bz = 0;
     end
-    persistent MT_b = [MT_bx;MT_by;MT_bz];
+    MT_b = [MT_bx;MT_by;MT_bz];
 
     %% AERODYNAMICS
     [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),rho,CG);

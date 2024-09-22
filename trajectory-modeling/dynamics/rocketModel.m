@@ -48,6 +48,11 @@ function [xDot,log] = rocketModel(t,x,config)
     CG0 = config.CG0;
     finalCG = config.finalCG;
     radius = config.radius;
+    % xRefSpan = config.xRefSpan;
+    tSpan = config.tSpan;
+    uSpan = config.uSpan;
+    runClosedLoop = config.runClosedLoop;
+    trimpoint_struct_arr = config.trimpoint_struct_arr;
 
     %% Extract states
     
@@ -100,7 +105,9 @@ function [xDot,log] = rocketModel(t,x,config)
     FG_b = quat_rotate(q_bf,FG_v'); % parts(quatconj(q_obj)*quaternion([0;FG_v]')*q_obj);
     FG_b = FG_b';
     
-    %% THRUST
+    %% THRUST/CONTROl
+
+    % old thrust model
     %     %thrust force in body frame
     %     FT_b = [T;
     %             0.25*T*(u1+u3);
@@ -110,28 +117,58 @@ function [xDot,log] = rocketModel(t,x,config)
     %     MT_b = [(T/4)*(radius/4)*(-u1+u2+u3-u4);
     %             (T/4)*CG*(u2+u4);
     %             -(T/4)*CG*(u1+u3)];
-    FT_b = [T;0;0]; % 0.98
+    
+    FT_b = [0.92.*T;0;0]; % 0.98
 
-    if uSpan == 0 % interp1 strong effect on sim perf
-            MT_bx = 0;
-            MT_by = 0;
-            MT_bz = 0;
+    % Note: Controls in the loop for nonlinear sims has typically had extreme performance 
+    % issues. 
+    if runClosedLoop
+        % xRef = interp1(tSpan,xRefSpan,t);
+
+        lin_x = [vx;vy;vz;wx;wy;wz;q1;q2;q3];
+        [~, ~, K, xDot0, x0, u0] = LQR_gain_selector_v2(lin_x,t,trim_point_struct_arr);
+        % del_u = r' - K*del_x;
+        del_x = lin_x - x0';
+        del_u = -K*del_x;
+
+        MT_bx = del_u(1) + u0(1); % M_roll
+
+        % Forcefully turning off pitch control in the FSW? In that case 
+        % M_pitch would be zero in the nonlinear (truth) model
+        % MT_by = del_u(2) + u0(2); % M_pitch
+        MT_by = 0;
+
+        MT_bz = del_u(3) + u0(3); % M_yaw
+        
     else
-            MT_bx = interp1(tSpan,uSpan(:,1),t);
-            MT_by = interp1(tSpan,uSpan(:,2),t);
-            MT_bz = interp1(tSpan,uSpan(:,3),t);
-
-            % NOTE: for f(x,u) do this instead
-            % MT_bx = u(1);
-            % MT_by = u(2);
-            % MT_bz = u(3);
+        MT_bx = 0;
+        MT_by = 0;
+        MT_bz = 0;
     end
     MT_b = [MT_bx;MT_by;MT_bz];
 
     %% AERODYNAMICS
     [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),rho,CG);
     
-    %% State derivatives
+    %% EXTERNAL MOMENTS
+    % Note: similar performance issues as controls
+    if uSpan == 0 % interp1 strong effect on sim perf
+        ME_bx = 0;
+        ME_by = 0;
+        ME_bz = 0;
+    else
+        ME_bx = interp1(tSpan,uSpan(:,1),t);
+        ME_by = interp1(tSpan,uSpan(:,2),t);
+        ME_bz = interp1(tSpan,uSpan(:,3),t);
+
+        % NOTE: for f(x,u) do this instead
+        % MT_bx = u(1);
+        % MT_by = u(2);
+        % MT_bz = u(3);
+    end
+    ME_b = [ME_bx;ME_by;ME_bz];
+
+    %% STATE DERIVATIVES
     % Currently we are unable to factor out m(t) from the MOI. Factoring
     % out an m(t) is beneficial bc it allows the base MOI to be constant,
     % which speeds up sims. If we ever are able to in the future, use 
@@ -155,7 +192,7 @@ function [xDot,log] = rocketModel(t,x,config)
     q_bf_dot = [q0_dot;q1_dot;q2_dot;q3_dot];
     
     % angular rate eqns of motion
-    M_b = MT_b + MA_b;
+    M_b = MT_b + MA_b + ME_b;
     
     %     wbf_b_dot = [0;0;0];
     %     wbf_b_dot(1) = 0;
@@ -163,7 +200,7 @@ function [xDot,log] = rocketModel(t,x,config)
     %     wbf_b_dot(3) = M_b(3)/Ib(3,3);
 
     wbf_b_dot = Ib\(M_b - cross(wbf_b, Ib*wbf_b)); % inv(A)*b == A\b
-%     wbf_b_dot = inv(Ib) * (M_b - cross(wbf_b, Ib*wbf_b)); % slower
+    %wbf_b_dot = inv(Ib) * (M_b - cross(wbf_b, Ib*wbf_b)); % slower
     
     % stack components
     xDot = [p_f_dot; v_b_dot; q_bf_dot; wbf_b_dot];

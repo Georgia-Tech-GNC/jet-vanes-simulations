@@ -1,19 +1,36 @@
-% Simulation to test validity of linearized open loop model 
+% Simulation to test validity of iterative LQR
+%% runIterativeLQR MC simulation of iterative LQR model
+
 clear;clc;close all
 
 %% DEFINE CONFIG
 
-%% GET LINEARIZATION MODEL
-you_know_what_it_is; % Script that generates array of structs
-trimConfig = trimpoint_struct_arr;
-numRuns = length(trimpoint_struct_arr);
+testConfig.runClosedLoop = 0; % 1 - run closed loop
+                              % 0 - run open loop
 
+% Flag that enables relooping thru the ode solver to obtain
+% xdot (state derivative) data in addition to the default x (state) 
+% data. Disabling speeds up sims by a decent amount.
+testConfig.calcXdots = 1; % 1 - reloop thru xdots
+                          % 0 - don't reloop
+
+% Num of Monte Carlo runs
+numRuns = 1;
+testConfig.numRuns = numRuns;
+
+% Get LQR configs
+you_know_what_it_is;
+testConfig.trimpoint_struct_arr = trimpoint_struct_arr;
+
+% Get nonlinear model config
 testConfig.numStates = 13;
 testConfig.numInputs = 3;
 
 testConfig.tStep = 0.01; % ode solver t step
-testConfig.linSimTime = 5; % linear model propagation time
-testConfig.simTime = 5; % noninear model simulation end time
+testConfig.localSimTime = 1; % linear model propagation time
+% note: cannot increase more than 12 sec right now bc the the LQR gain selector is only
+% valid for up to 12 sec
+testConfig.simTime = 12; % overall simulation end time
 testConfig.simHz = 1/testConfig.tStep;
 testConfig.tSpan = 0:testConfig.tStep:testConfig.simTime;
 
@@ -55,4 +72,4 @@ testConfig.uSpan = zeros(length(testConfig.tSpan),3);
 testConfig.options = odeset('Events',@rocket_events);
 
 %% RUN MONTE CARLOS
-log = solveLinearizedOpenLoop(testConfig,trimConfig,1);
+log = solveIterativeLQR(testConfig);

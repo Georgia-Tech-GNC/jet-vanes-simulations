@@ -1,3 +1,5 @@
+% OUTDATED - use rocketModel
+
 function [xDot,log] = rocketModel2(t,x,config)
 % rocketModel Open loop model for jet vanes rocket dynamics
 %

@@ -1,6 +1,7 @@
 function [xdot,log] = thrust_vector(t,x,uSpan,tSpan,rkt)
 %Simulates the trajectory of a thrust vectored rocket over a time
-%step using flat earth assumptions.
+%step using flat earth assumptions. X is defined to point up through the
+%nose cone.
 % 
 % Takes in current time, state, control inputs over time, the time
 %space, and the rocket object to be simulated. 
@@ -8,14 +9,25 @@ function [xdot,log] = thrust_vector(t,x,uSpan,tSpan,rkt)
 % Returns change in state with respect to time as well as a log of other
 % relevant parameters.
 
-% x through nose cone with respect to body
 % Model control inputs as moment wrt rocket cg
+
+
+% Todo: Get attitude of rocket, calculate moments caused by rocket -> this
+% will be the control inputs. So potentially UKF?
+
+m = rkt.m;
+baseIb = rkt.baseIb;
+invBaseIb = rkt.invBaseIb;
+airDensity = rkt.airDensity;
+R = rkt.R;
+g = rkt.g;
+
 
 %% extract states
 
 % Position in flat earth frame f (m)
 px = x(1);
-py = x(2):
+py = x(2);
 pz = x(3);
 p_f = [px;py;pz]
 
@@ -36,15 +48,15 @@ q_bf = quatnormalize([q0 q1 q2 q3]);
 wx = x(11);
 wy = x(12);
 wz = x(13);
-wbf_b = [wx;wy;wz]
+wbf_b = [wx;wy;wz];
 
 % Control input in the form of quaternion describing gimbal (rad)
+% Control input in terms of input moment (N/m)
 if uSpan == 0
     u1 = 0;
     u2 = 0;
     u3 = 0;
     u4 = 0;
-
 else
     % May have to change inputs
     u1 = interp1(tSpan,uSpan(:,1),t);
@@ -68,10 +80,12 @@ FG_b = FG_b';
 % Thrust force in body frame
 % Assuming calculated thrust is acting in body z axis, we rotate the
 % thrust vector by the input quaternion
+
+% Make sure u is either transcribed into quat if not given in quat
 FT_b = quatrotate(u,T);
 
-% Thrust moment in body frame
-MT_b = rkt.R*FT_b
+% Thrust moment in body frame - assuming gimbal placed at [-R,0,0]
+MT_b = cross(rkt.R,FT_b);
 
 %% Aerodynamics
 [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),airDensity,CG);

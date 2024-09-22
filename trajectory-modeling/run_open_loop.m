@@ -9,12 +9,13 @@ rkt.nu = 3; % number of control inputs
 rkt_time_step = 0.01;
 rkt_end_time = 10;
 rkt_time_span = 0:rkt_time_step:rkt_end_time;
-
-impulse1 = generateImpulse(0,0.0,20,100,rkt_time_span); % causes moment abt z
-impulse2 = generateImpulse(0,0.0,100,25,rkt_time_span); % causes moment abt y
-impulse3 = impulse1;
-impulse4 = impulse2;
-impulse = [impulse1 impulse2 impulse3 impulse4];
+% 
+% impulse1 = generateImpulse(0,0.0,20,100,rkt_time_span); % causes moment abt z
+% impulse2 = generateImpulse(0,0.0,100,25,rkt_time_span); % causes moment abt y
+% impulse3 = impulse1;
+% impulse4 = impulse2;
+% impulse = [impulse1 impulse2 impulse3 impulse4];
+impulse = [1 0 0 0]
 impulse(1:20,:) = zeros(20,4);
 
 rkt.thrust_curve = generate_thrust_curve(2000, 15.571); %2000 N T_max, 13 seconds burn time
@@ -60,7 +61,15 @@ fprintf('Solving rocket ode...\n')
 %                                                            rkt_time_span, ...
 %                                                            rktIC, ...
 %                                                            rkt_options);
-[traj.t, traj.x, traj.te, traj.ye, traj.ie] = ode45(@(t,x) xDotPrimitive(t,x,impulse,rkt_time_span,rkt), ...
+% [traj.t, traj.x, traj.te, traj.ye, traj.ie] = ode45(@(t,x) xDotPrimitive(t,x,impulse,rkt_time_span,rkt), ...
+%                                                            rkt_time_span, ...
+%                                                            rktIC, ...
+%                                                            rkt_options);
+
+u = [1 0 0 0]
+u(1:20,:) = zeros(20,4);
+
+[traj.t, traj.x, traj.te, traj.ye, traj.ie] = ode45(@(t,x) thrust_vector(t,x,u,rkt_time_span,rkt), ...
                                                            rkt_time_span, ...
                                                            rktIC, ...
                                                            rkt_options);

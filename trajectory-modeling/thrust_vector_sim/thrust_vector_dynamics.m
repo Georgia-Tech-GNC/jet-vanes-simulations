@@ -1,6 +1,7 @@
 function [xdot,log] = thrust_vector(t,x,uSpan,tSpan,rkt)
 %Simulates the trajectory of a thrust vectored rocket over a time
-%step using flat earth assumptions.
+%step using flat earth assumptions. X is defined to point up through the
+%nose cone.
 % 
 % Takes in current time, state, control inputs over time, the time
 %space, and the rocket object to be simulated. 
@@ -8,7 +9,6 @@ function [xdot,log] = thrust_vector(t,x,uSpan,tSpan,rkt)
 % Returns change in state with respect to time as well as a log of other
 % relevant parameters.
 
-% x through nose cone with respect to body
 % Model control inputs as moment wrt rocket cg
 
 %% extract states
@@ -71,7 +71,7 @@ FG_b = FG_b';
 FT_b = quatrotate(u,T);
 
 % Thrust moment in body frame
-MT_b = rkt.*FT_b
+MT_b = rkt.R*FT_b
 
 %% Aerodynamics
 [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),airDensity,CG);

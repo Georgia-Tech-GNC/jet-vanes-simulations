@@ -35,11 +35,12 @@ for i = 1:1:r
     current_tp_row = tps(i, :);
     trimpoint_struct_arr(i).tp_id = current_tp_row{1, 1};
 
-    xDot = current_tp_row{1,3};
-    xDot = xDot{1};
-    xDot = strrep(xDot, '[', '');
-    xDot = strrep(xDot, ']', '');
-    xDot = str2double(split(xDot, ',')); % 9x1
+    xDot0 = current_tp_row{1,3};
+    xDot0 = xDot0{1};
+    xDot0 = strrep(xDot0, '[', '');
+    xDot0 = strrep(xDot0, ']', '');
+    xDot0 = str2double(split(xDot0, ',')); % 9x1
+    xDot0 = xDot0([1 2 3 4 5 6 8 9 10]);
 
 
     u = current_tp_row{1, 4};
@@ -112,7 +113,7 @@ trimpoint_struct_arr(i).B = [    0,     0,     0, 0.9200/m;
 %     0,     0;
 %     0,     0];
 
-    trimpoint_struct_arr(i).xDot = xDot;
+    trimpoint_struct_arr(i).xdot0 = xDot0;
 
     % want to make controlled M_pitch and thrust inputs output
     % negligible values. Aka all the gains for rows 2 and 4 are 
@@ -157,10 +158,12 @@ trimpoint_struct_arr(i).B = [    0,     0,     0, 0.9200/m;
     trimpoint_struct_arr(i).x0 = [u, v, w, p, q, r, q1, q2, q3]';
     trimpoint_struct_arr(i).u0 = [u1, u2, u3, u4]'; %M_roll, M_pitch, M_yaw, thrust
     
-    trimpoint_struct_arr(i).initState = [0.05729;0.001;0;0;0;0;0;0;0];
+    % trimpoint_struct_arr(i).initState = [0.05729;0.001;0;0;0;0;0;0;0];
 
-    trimpoint_struct_arr(i).startTime = floor(trimpoint_struct_arr(i).tp_id);
+    % trimpoint_struct_arr(i).startTime = floor(trimpoint_struct_arr(i).tp_id);
+
+    trimpoint_struct_arr(i).t = floor(trimpoint_struct_arr(i).tp_id);
 
 end
 
-trimpoint_struct_arr
+trimpoint_struct_arr;

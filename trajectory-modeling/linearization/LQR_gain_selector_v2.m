@@ -1,5 +1,10 @@
 % Define the LQR_gain_selector function
-function [K, xdot0, x0, u0] = LQR_gain_selector_v2(x, t, trimpoint_struct_arr)
+function [A, B, K, xdot0, x0, u0] = LQR_gain_selector_v2(x, t, trimpoint_struct_arr)
+% LQR_gain_selector Gets the current LQR config based on the current state and time
+%
+% x - current state (9x1)
+% t - current time
+% trimpoint_struct_arr - list of all LQR configs to reference
 
     % % Load data (assuming the file is in the current directory)
     % table = readtable('trimmed_data_no_yaw.csv');
@@ -53,6 +58,9 @@ function [K, xdot0, x0, u0] = LQR_gain_selector_v2(x, t, trimpoint_struct_arr)
         xdot0 = zeros(size(trimpoint_struct_arr(1).xdot0));
         x0 = zeros(size(trimpoint_struct_arr(1).x0));
         u0 = zeros(size(trimpoint_struct_arr(1).u0));
+        A = zeros(size(trimpoint_struct_arr(1).A));
+        B = zeros(size(trimpoint_struct_arr(1).B));
+        fprintf('ERROR: No matching time found in the LQR config array')
         return;
     end
 
@@ -80,4 +88,13 @@ function [K, xdot0, x0, u0] = LQR_gain_selector_v2(x, t, trimpoint_struct_arr)
     % Extract u0 (control input vector)
     u0_sublist = {trimpoint_struct_arr(ind).u0};  % Create a cell array
     u0 = u0_sublist{min_index};  % Get the element corresponding to min_index
+
+    % Extract A
+    A_sublist = {trimpoint_struct_arr(ind).A};  % Create a cell array
+    B = B_sublist{min_index};  % Get the element corresponding to min_index
+
+    % Extract B
+    B_sublist = {trimpoint_struct_arr(ind).B};  % Create a cell array
+    B = B_sublist{min_index};  % Get the element corresponding to min_index
+
 end

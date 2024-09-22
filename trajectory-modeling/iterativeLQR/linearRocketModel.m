@@ -102,27 +102,27 @@ if runClosedLoop
     % xRef = interp1(tSpan,xRefSpan,t);
     % del_u = r' - K*del_x + del_uExt';
 
+    % Get reference state
+    v_b_0 = x0(1:3);
+    angVel_0 = x0(4:6);
+    q_bf_0 = [1;x0(7:9)];
+
+    % Get delta state
+    del_v_b = v_b - v_b_0;
+
+    del_angVel = angVel - angVel_0;
+
+    del_q_bf = q_bf - q_bf_0; % 4x1
+    del_q_bf = del_q_bf(2:4); %3x1
+
+    del_x = [del_v_b;del_angVel;del_q_bf];
+
     % Get delta input
     del_u = -K*del_x + del_uExt;
 else
     del_u = [del_uExt;0]; % [Mroll Mpitch Myaw T]
 
 end
-
-% Get reference state
-v_b_0 = x0(1:3);
-angVel_0 = x0(4:6);
-q_bf_0 = [1;x0(7:9)];
-
-% Get delta state
-del_v_b = v_b - v_b_0;
-
-del_angVel = angVel - angVel_0;
-
-del_q_bf = q_bf - q_bf_0; % 4x1
-del_q_bf = del_q_bf(2:4); %3x1
-
-del_x = [del_v_b;del_angVel;del_q_bf];
 
 %% Calc XDOT
 del_xDot = A*del_x + B*del_u;

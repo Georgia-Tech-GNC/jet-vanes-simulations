@@ -11,7 +11,7 @@ xlabel('x')
 ylabel('y')
 zlabel('z')
 title('Open Loop Trajectory')
-% axis equal
+axis equal
 
 %%
 figure(2)
@@ -75,3 +75,19 @@ xlabel('Time (s)')
 grid on
 
 %%
+figure(9)
+plot(log.loggedData.time, log.loggedData.MT_b)
+legend('Roll', 'Pitch', 'Yaw')
+title('Thrust Moment')
+ylabel('Thrust Moment (Nm)')
+xlabel('Time (s)')
+grid on
+
+%%
+figure(10)
+plot(log.loggedData.time, log.loggedData.MA_b)
+legend('x','y','z')
+title('Aero Moment')
+ylabel('Aero Moment (Nm)')
+xlabel('Time (s)')
+grid on

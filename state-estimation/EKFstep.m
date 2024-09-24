@@ -20,10 +20,6 @@ sensor.gps = sensedData.posFlat(ekfIndex,:);
 sensor.accelerometer = sensedData.accelerometer(ekfIndex,:);
 sensor.gyro = sensedData.gyro(ekfIndex,:);
 
-% Pre compensation for sensors
-% TODO currently just reading 
-% tekf.accel = reading2accel(tekf)
-
 %% Translational EKF step
 
 % Measurement
@@ -37,7 +33,7 @@ tekf.x_n = update_state(tekf);
 tekf.P_n = update_covariance(tekf);
 
 % Predict
-tekf.f = state_transition_fn(tekf,sensor);
+tekf.f = state_transition_fn(tekf,atdf,sensor);
 tekf.dfdx = state_transition_jacob(tekf);
 tekf.x_next = predict_state(tekf);
 tekf.P_next = predict_covariance(tekf);
@@ -64,16 +60,18 @@ end
 
 %% Local functions
 
-function f = state_transition_fn(ekf,sensor)
+function f = state_transition_fn(ekf,atdf,sensor)
     % Calculates next state for translational EKF
     a_b = sensor.accelerometer;
 
-    f1 = ekf.x_n(1) + ekf.x_n(2)*ekf.dt + 0.5*ekf.dt^2*a_b(1); % 3rd term negligible
-    f2 = ekf.x_n(2) + ekf.dt*a_b(1);
-    f3 = ekf.x_n(3) + ekf.x_n(4) + 0.5*ekf.dt^2*a_b(2);
-    f4 = ekf.x_n(4) + ekf.dt*a_b(2);
-    f5 = ekf.x_n(5) + ekf.x_n(6)*ekf.dt + 0.5*ekf.dt^2*a_b(3);
-    f6 = ekf.x_n(6) + ekf.dt*a_b(3);
+    a_f = quat_rotate(atdf.q_current',a_b);
+
+    f1 = ekf.x_n(1) + ekf.x_n(2)*ekf.dt + 0.5*ekf.dt^2*a_f(1); % 3rd term negligible
+    f2 = ekf.x_n(2) + ekf.dt*a_f(1);
+    f3 = ekf.x_n(3) + ekf.x_n(4) + 0.5*ekf.dt^2*a_f(2);
+    f4 = ekf.x_n(4) + ekf.dt*a_f(2);
+    f5 = ekf.x_n(5) + ekf.x_n(6)*ekf.dt + 0.5*ekf.dt^2*a_f(3);
+    f6 = ekf.x_n(6) + ekf.dt*a_f(3);
 
     f = [f1;f2;f3;f4;f5;f6];
 end
@@ -86,6 +84,7 @@ function dfdx = state_transition_jacob(ekf)
             0 0 0 1 0 0;
             0 0 0 0 1 ekf.dt;
             0 0 0 0 0 1];
+
 
 end
 

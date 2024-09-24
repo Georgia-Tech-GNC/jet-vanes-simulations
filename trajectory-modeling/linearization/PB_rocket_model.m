@@ -3,7 +3,7 @@
 function [XDOT]= PB_rocket_model(x,u)
 %Takes in state (x,u), outputs the xdot
     % Time varying system due to varying thrust and mass
-trim_point_time = 12; %Set the second for which you are finding the trim point for
+trim_point_time = 4; %Set the second for which you are finding the trim point for
 %% Extract state vector and control input
 % velocity in body frame v_b (m/s)
 x1 = x(1); %u

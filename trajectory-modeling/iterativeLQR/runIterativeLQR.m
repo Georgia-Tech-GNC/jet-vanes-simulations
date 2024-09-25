@@ -75,7 +75,11 @@ impulse_x = generateImpulse(0,0.0,20,2,testConfig.tSpan);
 impulse_x(1) = 0; % if impulse at t-0.0, huge discontinuity occurs
 impulse_y = generateImpulse(0.0,0.00,10,200,testConfig.tSpan);
 impulse_z = generateImpulse(5,0.00,1,2,testConfig.tSpan);
-impulse_z(1) = 0;
+impulse_z(100:200:end) = -impulse_z(100:200:end);
+impulse_z(101:200:end) = -impulse_z(101:200:end);
+impulse_z(102:200:end) = -impulse_z(102:200:end);
+impulse_z(1:102) = 0;
+
 impulse = [impulse_x impulse_y impulse_z];
 testConfig.uSpan = impulse;
 

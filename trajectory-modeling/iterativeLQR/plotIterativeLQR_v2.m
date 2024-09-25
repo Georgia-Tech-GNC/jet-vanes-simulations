@@ -10,7 +10,6 @@ grid on
 xlabel('x')
 ylabel('y')
 zlabel('z')
-axis equal
 title('Open Loop Trajectory')
 
 %%

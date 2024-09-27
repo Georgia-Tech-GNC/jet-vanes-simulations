@@ -18,7 +18,7 @@ m_0 = 38.87; % kg
 m_f = 30.96;
 
 %%
-tps = readtable("trimmed_data_true.xlsx"); % Will need to rewrite trim point ID's to replace the . with a _ to avoid 1.1 being the same as 1.10
+tps = readtable("trimmed_data_true_5s.csv"); % Will need to rewrite trim point ID's to replace the . with a _ to avoid 1.1 being the same as 1.10
 
 [r,c] = size(tps);
 
@@ -58,6 +58,17 @@ for i = 1:1:r
     u2 = current_tp_row{1, 15}; % M_pitch
     u3 = current_tp_row{1, 16}; % M_yaw
     u4 = current_tp_row{1, 17}; % Thrust
+
+    u_true = current_tp_row{1, 19};
+    v_true = current_tp_row{1, 20};
+    w_true = current_tp_row{1, 21};
+    p_true = current_tp_row{1, 22};
+    q_true = current_tp_row{1, 23};
+    r_true = current_tp_row{1, 24};
+    q0_true = current_tp_row{1, 25};
+    q1_true = current_tp_row{1, 26};
+    q2_true = current_tp_row{1, 27};
+    q3_true = current_tp_row{1, 28};
 
     curr_t = floor(trimpoint_struct_arr(i).tp_id);
     frac_burn_time = curr_t/burn_time;
@@ -127,14 +138,14 @@ trimpoint_struct_arr(i).B = [    0,     0,     0, 0.9200/m;
     trimpoint_struct_arr(i).Q(1,1) = 0.01;%1; % u
     trimpoint_struct_arr(i).Q(2,2) = 0.01;%1;% v
     trimpoint_struct_arr(i).Q(3,3) = 0.01;%1; % w
-    trimpoint_struct_arr(i).Q(4,4) = 1000;%1; % p
+    trimpoint_struct_arr(i).Q(4,4) = 10000;%1; % p
     trimpoint_struct_arr(i).Q(5,5) = 0.01;%0.1; % q
-    trimpoint_struct_arr(i).Q(6,6) = 1000;%1; % r
-    trimpoint_struct_arr(i).Q(7,7) = 1000;%1; % q1
+    trimpoint_struct_arr(i).Q(6,6) = 10000;%1; % r
+    trimpoint_struct_arr(i).Q(7,7) = 10000;%1; % q1
     trimpoint_struct_arr(i).Q(8,8) = 0.01;%1; % q2
-    trimpoint_struct_arr(i).Q(9,9) = 1000;%1; % q3
+    trimpoint_struct_arr(i).Q(9,9) = 10000;%1; % q3
 
-    Q_scaleFactor = 0.01;
+    Q_scaleFactor = 0.1;
     trimpoint_struct_arr(i).Q = trimpoint_struct_arr(i).Q .* Q_scaleFactor;
 
     % increase R -> drive to zero slower/minimizes use of control
@@ -163,6 +174,8 @@ trimpoint_struct_arr(i).B = [    0,     0,     0, 0.9200/m;
     % trimpoint_struct_arr(i).startTime = floor(trimpoint_struct_arr(i).tp_id);
 
     trimpoint_struct_arr(i).t = floor(trimpoint_struct_arr(i).tp_id);
+
+    trimpoint_struct_arr(i).x0_true = [u_true, v_true, w_true, p_true, q_true, r_true, q1_true, q2_true, q3_true]';
 
 end
 

@@ -85,7 +85,7 @@ function [A, B, K, xdot0, x0, u0] = LQR_gain_selector_v2(x, t, trimpoint_struct_
     xdot0 = xdot0_sublist{min_index};  % Get the element corresponding to min_index
     
     % Construct x0 (state vector)
-    x0_sublist = {trimpoint_struct_arr(ind).x0};  % Create a cell array
+    x0_sublist = {trimpoint_struct_arr(ind).x0_true};  % THIS IS X0 TRUE, not trim point!!!
     x0 = x0_sublist{min_index};  % Get the element corresponding to min_index
     
     % Extract u0 (control input vector)

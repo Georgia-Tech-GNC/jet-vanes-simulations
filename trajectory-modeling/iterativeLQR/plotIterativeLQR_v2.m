@@ -11,7 +11,7 @@ xlabel('x')
 ylabel('y')
 zlabel('z')
 title('Open Loop Trajectory')
-axis equal
+%axis equal
 
 %%
 figure(2)
@@ -62,7 +62,7 @@ legend('q0','q1','q2','q3')
 
 %%
 figure(7)
-plot(log.loggedData.time,log.rad2deg(loggedData.angAccel))
+plot(log.loggedData.time,rad2deg(log.loggedData.angAccel))
 legend('x','y','z')
 %%
 figure(8)

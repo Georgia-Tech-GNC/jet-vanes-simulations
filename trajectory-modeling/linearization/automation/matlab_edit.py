@@ -181,8 +181,8 @@ save trim_values_8_22 XStar UStar
 """
         f.write(out)
 
-def edit_cost_PB_rocket_model(path, second, variation, u , q0, q3, r, thrust):
-    if (second == 7 or second == 8) and ((variation >= 8 and variation <= 14) or (variation >= 22 and variation <= 28)):
+def edit_cost_PB_rocket_model(path, second, variation, u , q0, q3, r, thrust, yaw):
+    if (second == 5 or second == 6 or second == 10 or second == 11) and (variation >= 15 and variation <= 28):
         with open(os.path.join(path, 'cost_PB_rocket_model.m'), 'w') as f:
             out = f"""
 function [f0]= cost_PB_rocket_model(Z)
@@ -222,10 +222,10 @@ q3dot = xdot(10);
 
 %% Set up the cost function
 
-num_constraints = 18; %Let the number of constraints happen here
+num_constraints = 18; % Let the number of constraints happen here
 Q = ones(num_constraints, 1);
 Q(1) = u - {u};
-Q(2) = v;
+Q(2) = 0; % v;
 Q(3) = w;
 Q(4) = p;
 Q(5) = q;
@@ -235,18 +235,24 @@ Q(8) = q1;
 Q(9) = q2;
 Q(10) = q3 - {q3};
 Q(11) = M_roll;
-Q(12) = M_yaw;
+Q(12) = M_yaw - {yaw};
 Q(13) = T - {thrust};
-Q(14) = vdot;
+Q(14) = 0; % vdot;
 Q(15) = wdot;
 Q(16) = pdot;
-Q(17) = rdot;
+Q(17) = qdot;
 Q(18) = sqrt(q0^2 + q1^2 + q2^2 + q3^2) - 1;
 
 one_vec = ones(1, num_constraints);
-H = diag(one_vec); %Should be dimensions of the number of constraints
+H = diag(one_vec); % Should be dimensions of the number of constraints
+H(4,4) = 1000;
+H(6,6) = 1000;
+H(7,7) = 1000;
+H(8,8) = 1000;
+H(9,9) = 1000;
+H(10,10) = 1000;
 
-f0 = Q'*H*Q; %Compute the cost function
+f0 = Q' * H * Q; % Compute the cost function
 
 end
 """

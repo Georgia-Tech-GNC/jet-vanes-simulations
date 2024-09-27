@@ -11,7 +11,19 @@ xlabel('x')
 ylabel('y')
 zlabel('z')
 title('Open Loop Trajectory')
-axis equal
+% axis equal
+
+%%
+
+figure(2)
+plot(log(1).loggedData.time,log.loggedData.posFlat);
+title('Position Trajectory')
+xlabel('Time (s)')
+ylabel('Position (m)')
+legend('x','y','z')
+grid on
+hold off
+
 
 %%
 figure(2)
@@ -59,6 +71,12 @@ hold off
 figure(6)
 plot(log.loggedData.time,log.loggedData.q_bf)
 legend('q0','q1','q2','q3')
+
+title('Quaternion Trajectory')
+ylabel('q')
+xlabel('time (s)')
+grid on
+hold off
 
 %%
 figure(7)

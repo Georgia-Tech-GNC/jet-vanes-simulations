@@ -130,6 +130,9 @@ function [xDot,log] = rocketModel(t,x,config)
         lin_x = [vx;vy;vz;wx;wy;wz;q1;q2;q3];
         [~, ~, K, xDot0, x0, u0] = LQR_gain_selector_v2(lin_x,t,trimpoint_struct_arr);
         % del_u = r' - K*del_x;
+
+        % Old bug: used to be x0'  instead. Quite a devious bug, bc it doesnt error and del_u is just
+        % a matrix that can still be referenced
         del_x = lin_x - x0;
         del_u = -K*del_x;
 
@@ -228,4 +231,4 @@ function [xDot,log] = rocketModel(t,x,config)
     log.velFlat = p_f_dot'; % should be [1x3]
     log.accelFlat = quat_rotate(quatconj(q_bf),v_b_dot');
     
-    end
+end

@@ -11,6 +11,7 @@ xlabel('x')
 ylabel('y')
 zlabel('z')
 title('Open Loop Trajectory')
+%axis equal
 
 %%
 figure(2)

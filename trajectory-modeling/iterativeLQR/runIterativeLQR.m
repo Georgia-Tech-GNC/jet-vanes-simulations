@@ -41,7 +41,7 @@ testConfig.initState = [0; % px
                       0; % py
                       0; % pz
                       0.05729; % vx
-                      0.001; % vy
+                      0; % vy
                       0; % vz
                       1; % q0
                       0; % q1

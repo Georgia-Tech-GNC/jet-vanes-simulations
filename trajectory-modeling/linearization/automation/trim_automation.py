@@ -5,7 +5,7 @@ import os
 import matlab_edit
 
 # Read the data.
-data = pd.read_csv('trim_point_data_no_yaw.csv').dropna()
+data = pd.read_csv('trim_point_data.csv').dropna()
 
 # Assign columns to arrays 
 second = data['Second'].values
@@ -34,7 +34,7 @@ for i in range(len(second)):
     # Update the matlab files with the corresponding values.
     matlab_edit.edit_PB_rocket_model(path, second[i])
     matlab_edit.edit_trim_PB_rocket_model(path, second[i], variation[i], u[i], r[i], q0[i], q3[i], yaw_moment[i], thrust[i])
-    matlab_edit.edit_cost_PB_rocket_model(path, second[i], variation[i], u[i], q0[i], q3[i], r[i], thrust[i])
+    matlab_edit.edit_cost_PB_rocket_model(path, second[i], variation[i], u[i], q0[i], q3[i], r[i], thrust[i], yaw_moment[i])
 
     # Call matlab to trim the data and retrieving trimmed values
     print(f'\nTrimming {second[i]}.{variation[i]}')

@@ -17,7 +17,7 @@ m_0 = 38.87; % kg
 m_f = 30.96;
 
 %%
-tps = readtable("trimmed_data_true.xlsx"); % Will need to rewrite trim point ID's to replace the . with a _ to avoid 1.1 being the same as 1.10
+tps = readtable("trimmed_data_true_5s.xlsx"); % Will need to rewrite trim point ID's to replace the . with a _ to avoid 1.1 being the same as 1.10
 
 [r,c] = size(tps);
 
@@ -34,7 +34,13 @@ for i = 1:1:r
     current_tp_row = tps(i, :);
     trimpoint_struct_arr(i).tp_id = current_tp_row{1, 1};
 
-    trimpoint_struct_arr(i).t = floor(trimpoint_struct_arr(i).tp_id);
+    xDot0 = current_tp_row{1,3};
+    xDot0 = xDot0{1};
+    xDot0 = strrep(xDot0, '[', '');
+    xDot0 = strrep(xDot0, ']', '');
+    xDot0 = str2double(split(xDot0, ',')); % 9x1
+    xDot0 = xDot0([1 2 3 4 5 6 8 9 10]);
+
 
     u = current_tp_row{1, 4};
     v = current_tp_row{1, 5};
@@ -47,10 +53,21 @@ for i = 1:1:r
     q2 = current_tp_row{1, 12};
     q3 = current_tp_row{1, 13};
 
-    u1 = current_tp_row{1, 14};
-    u2 = 0;
-    u3 = current_tp_row{1, 15};
-    u4 = current_tp_row{1, 16};
+    u1 = current_tp_row{1, 14}; % M_roll
+    u2 = current_tp_row{1, 15}; % M_pitch
+    u3 = current_tp_row{1, 16}; % M_yaw
+    u4 = current_tp_row{1, 17}; % Thrust
+
+    u_true = current_tp_row{1, 19};
+    v_true = current_tp_row{1, 20};
+    w_true = current_tp_row{1, 21};
+    p_true = current_tp_row{1, 22};
+    q_true = current_tp_row{1, 23};
+    r_true = current_tp_row{1, 24};
+    q0_true = current_tp_row{1, 25};
+    q1_true = current_tp_row{1, 26};
+    q2_true = current_tp_row{1, 27};
+    q3_true = current_tp_row{1, 28};
 
     curr_t = floor(trimpoint_struct_arr(i).tp_id);
     frac_burn_time = curr_t/burn_time;
@@ -83,8 +100,12 @@ trimpoint_struct_arr(i).B = [1/Ixx,     0;
 
     trimpoint_struct_arr(i).K = lqr(trimpoint_struct_arr(i).A, trimpoint_struct_arr(i).B, trimpoint_struct_arr(i).Q, trimpoint_struct_arr(i).R);
 
-    trimpoint_struct_arr(i).x0 = [u, v, w, p, q, r, q1, q2, q3];
-    trimpoint_struct_arr(i).u0 = [u1, u2, u3, u4]; %M_roll, M_pitch, M_yaw, thrust
+    trimpoint_struct_arr(i).x0 = [u, p, r, q1, q3];
+    trimpoint_struct_arr(i).u0 = [u1, u3]; %M_roll, M_yaw
+
+    trimpoint_struct_arr(i).t = floor(trimpoint_struct_arr(i).tp_id);
+
+    trimpoint_struct_arr(i).x0_true = [p_true, r_true, q1_true, q3_true]';
     
     %trimpoint_struct_arr(i).xdot0 = PB_rocket_model_2([u v w p q r q0 q1 q2 q3], [u1 u3 u4], trimpoint_struct_arr(i).t); %Need to modify this
 

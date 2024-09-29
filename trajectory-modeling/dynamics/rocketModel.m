@@ -146,9 +146,28 @@ function [xDot,log] = rocketModel(t,x,config)
     else
         MT_bx = 0;
         MT_by = 0;
-        MT_bz = 0;
+        MT_bz = 0;    
     end
+
+    %Constrain MT_b
+    if MT_bz > 80
+        MT_bz = 80;
+    end
+
+    if MT_bz < -80
+        MT_bz = -80;
+    end
+
+    % if MT_bz > 35 && t >= 10
+    %     MT_bz = 35;
+    % end
+    % 
+    % if MT_bz < -35 && t >= 10
+    %     MT_bz = -35;
+    % end
     MT_b = [MT_bx;MT_by;MT_bz];
+
+    
 
     %% AERODYNAMICS
     [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),rho,CG);

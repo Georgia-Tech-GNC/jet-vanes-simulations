@@ -79,6 +79,7 @@ impulse_z(100:200:end) = -impulse_z(100:200:end);
 impulse_z(101:200:end) = -impulse_z(101:200:end);
 impulse_z(102:200:end) = -impulse_z(102:200:end);
 impulse_z(1:102) = 0;
+impulse_z(:) = 0;
 
 impulse = [impulse_x impulse_y impulse_z];
 testConfig.uSpan = impulse;

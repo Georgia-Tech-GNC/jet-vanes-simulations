@@ -133,30 +133,60 @@ trimpoint_struct_arr(i).B = [    0,     0,     0, 0.9200/m;
     % set R for M_pitch and Thrust really high
     % both of these are relative to all the other Q's and R's
 
+    trimpoint_struct_arr(i).t = floor(trimpoint_struct_arr(i).tp_id);
+
+    if trimpoint_struct_arr(i).t == 5 || trimpoint_struct_arr(i).t == 6 || trimpoint_struct_arr(i).t == 10 || trimpoint_struct_arr(i).t == 11
     trimpoint_struct_arr(i).Q = diag(ones(9, 1));
     % increase Q -> drive to zero faster
     trimpoint_struct_arr(i).Q(1,1) = 0.01;%1; % u
     trimpoint_struct_arr(i).Q(2,2) = 0.01;%1;% v
     trimpoint_struct_arr(i).Q(3,3) = 0.01;%1; % w
-    trimpoint_struct_arr(i).Q(4,4) = 1000;%1; % p
+    trimpoint_struct_arr(i).Q(4,4) = 100;%1; % p
     trimpoint_struct_arr(i).Q(5,5) = 0.01;%0.1; % q
-    trimpoint_struct_arr(i).Q(6,6) = 1000;%1; % r
-    trimpoint_struct_arr(i).Q(7,7) = 1000;%1; % q1
+    trimpoint_struct_arr(i).Q(6,6) = 100000;%1; % r
+    trimpoint_struct_arr(i).Q(7,7) = 10;%1; % q1
     trimpoint_struct_arr(i).Q(8,8) = 0.01;%1; % q2
-    trimpoint_struct_arr(i).Q(9,9) = 1000;%1; % q3
+    trimpoint_struct_arr(i).Q(9,9) = 100000;%1; % q3
 
-    Q_scaleFactor = 0.01;
+    Q_scaleFactor = 0.1;
     trimpoint_struct_arr(i).Q = trimpoint_struct_arr(i).Q .* Q_scaleFactor;
 
     % increase R -> drive to zero slower/minimizes use of control
     trimpoint_struct_arr(i).R = diag(ones(4,1));
-    trimpoint_struct_arr(i).R(1,1) = 0.01;%0.0001; % M_roll
+    trimpoint_struct_arr(i).R(1,1) = 0.001;%0.0001; % M_roll
     trimpoint_struct_arr(i).R(2,2) = 1000;%1000;% M_pitch
     trimpoint_struct_arr(i).R(3,3) = 0.01;%0.0001; % M_yaw
     trimpoint_struct_arr(i).R(4,4) = 100;%100; % Thrust
 
     R_scaleFactor = 1;
     trimpoint_struct_arr(i).R = trimpoint_struct_arr(i).R .* R_scaleFactor;
+
+    else
+        trimpoint_struct_arr(i).Q = diag(ones(9, 1));
+        % increase Q -> drive to zero faster
+        trimpoint_struct_arr(i).Q(1,1) = 0.01;%1; % u
+        trimpoint_struct_arr(i).Q(2,2) = 0.01;%1;% v
+        trimpoint_struct_arr(i).Q(3,3) = 0.01;%1; % w
+        trimpoint_struct_arr(i).Q(4,4) = 1000;%1; % p
+        trimpoint_struct_arr(i).Q(5,5) = 0.01;%0.1; % q
+        trimpoint_struct_arr(i).Q(6,6) = 1000;%1; % r
+        trimpoint_struct_arr(i).Q(7,7) = 1000;%1; % q1
+        trimpoint_struct_arr(i).Q(8,8) = 0.01;%1; % q2
+        trimpoint_struct_arr(i).Q(9,9) = 1000;%1; % q3
+
+        Q_scaleFactor = 0.01;
+        trimpoint_struct_arr(i).Q = trimpoint_struct_arr(i).Q .* Q_scaleFactor;
+
+        % increase R -> drive to zero slower/minimizes use of control
+        trimpoint_struct_arr(i).R = diag(ones(4,1));
+        trimpoint_struct_arr(i).R(1,1) = 0.01;%0.0001; % M_roll
+        trimpoint_struct_arr(i).R(2,2) = 1000;%1000;% M_pitch
+        trimpoint_struct_arr(i).R(3,3) = 0.01;%0.0001; % M_yaw
+        trimpoint_struct_arr(i).R(4,4) = 100;%100; % Thrust
+
+        R_scaleFactor = 1;
+        trimpoint_struct_arr(i).R = trimpoint_struct_arr(i).R .* R_scaleFactor;
+    end
 
     trimpoint_struct_arr(i).K = lqr(trimpoint_struct_arr(i).A, trimpoint_struct_arr(i).B, trimpoint_struct_arr(i).Q, trimpoint_struct_arr(i).R);
     trimpoint_struct_arr(i).relativeInput = trimpoint_struct_arr(i).K * ones(9,1);
@@ -173,7 +203,7 @@ trimpoint_struct_arr(i).B = [    0,     0,     0, 0.9200/m;
 
     % trimpoint_struct_arr(i).startTime = floor(trimpoint_struct_arr(i).tp_id);
 
-    trimpoint_struct_arr(i).t = floor(trimpoint_struct_arr(i).tp_id);
+    
 
     trimpoint_struct_arr(i).x0_true = [u_true, v_true, w_true, p_true, q_true, r_true, q1_true, q2_true, q3_true]';
 

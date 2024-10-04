@@ -129,7 +129,19 @@ function [xDot,log] = rocketModel(t,x,config)
     MT_b = [MT_bx;MT_by;MT_bz];
 
     %% AERODYNAMICS
-    [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),rho,CG);
+
+    % Wind Gust anonymous function
+    WindGustMag = @(Vm,dm,x) (x < 0)*0 + (0 <= x && x <= dm)*(Vm/2)*(1 - cos((pi*x)/dm)) + (x > dm)*Vm;
+    
+    Vm = config.wParam(1);
+    dm = config.wParam(2);
+
+    airspeed = WindGustMag(Vm,dm,norm([px py pz]));
+
+    % wind gust in y and z
+    v_a = v_b + quat_rotate(q_bf,airspeed*[0 1 0])'; % This is to account for wind model.
+
+    [FA_b, MA_b] = calcAeroBody(alpha,norm(v_a),rho,CG);
     
     %% State derivatives
     % Currently we are unable to factor out m(t) from the MOI. Factoring

@@ -3,9 +3,9 @@
 figure(1)
 plot3(0,0,0,'o','MarkerSize',10)
 hold on
-plot3(log.loggedData.posFlat(end,2),log.loggedData.posFlat(end,3),log.loggedData.posFlat(end,1),'x','MarkerSize',10)
+plot3(log(1).loggedData.posFlat(end,2),log.loggedData.posFlat(end,3),log.loggedData.posFlat(end,1),'x','MarkerSize',10)
 hold on
-plot3(log.loggedData.posFlat(:,2),log.loggedData.posFlat(:,3),log.loggedData.posFlat(:,1))
+plot3(log(1).loggedData.posFlat(:,2),log.loggedData.posFlat(:,3),log.loggedData.posFlat(:,1))
 grid on
 xlabel('x')
 ylabel('y')
@@ -28,7 +28,7 @@ end
 title('Angle of Attack Trajectory')
 xlabel('Time (s)')
 ylabel('Alpha (deg)')
-% legend('1 deg','3 deg','6 deg', '9 deg')
+legend('1 deg','3 deg','6 deg', '9 deg')
 grid on
 hold off
 

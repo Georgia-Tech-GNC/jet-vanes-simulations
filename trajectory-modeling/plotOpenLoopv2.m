@@ -22,13 +22,14 @@ legend('u1','u2','u3','u4')
 figure(3)
 
 for runIndex = 1:numRuns
-    plot(log(1).loggedData.time,rad2deg(log(runIndex).loggedData.angleOfAttack));
+    plot(log(1).loggedData.time,rad2deg(log(runIndex).loggedData.angleOfAttack)');
     hold on
 end
+
 title('Angle of Attack Trajectory')
 xlabel('Time (s)')
 ylabel('Alpha (deg)')
-legend('1 deg','3 deg','6 deg', '9 deg')
+legend('Gust 1','Gust 2','Gust 3', 'Gust 4')
 grid on
 hold off
 

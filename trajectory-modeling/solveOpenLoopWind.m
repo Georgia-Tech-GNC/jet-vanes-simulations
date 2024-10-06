@@ -21,7 +21,9 @@ function log = solveOpenLoop(mcConfig,numRuns,calcXdots)
 
         %% Generate a model configuration for the current run
         config = mcConfig;
-
+        
+        %% Impulse Model
+        %{
         % TODO nice to have - remove hardcoded indices to atd config params, autodect
         % param names in the excel file
         xlsxFile = readtable(mcConfig.xlsxFile);
@@ -35,6 +37,16 @@ function log = solveOpenLoop(mcConfig,numRuns,calcXdots)
         impulse_z(1) = 0;
         impulse = [impulse_x impulse_y impulse_z];
         config.uSpan = impulse;
+        %}
+        
+        %% Discrete Wind Gust Model
+
+        xlsxFile = readcell(config.xlsxFile2);
+
+        gustAmplitude = random(makedist(xlsxFile{2*runIndex,4},'mu',xlsxFile{2*runIndex,5},'sigma',xlsxFile{2*runIndex,6}/3));
+        gustLength = random(makedist(xlsxFile{1+2*runIndex,4},'mu',xlsxFile{1+2*runIndex,5},'sigma',xlsxFile{1+2*runIndex,6}/3));
+
+        config.wParam = [gustAmplitude gustLength];
 
         %% Solve for continuous time closed loop linearized trajectory
         [traj.t, traj.x, traj.te, traj.ye, traj.ie] = ode45(@(t,x) rocketModel(t,x,config), ...
@@ -43,6 +55,7 @@ function log = solveOpenLoop(mcConfig,numRuns,calcXdots)
                                                             config.options);
 
         %% Log data for the current run
+        
         tempLog.config = config;
         tempLog.time = traj.t;
         tempLog.posFlat = traj.x(:,1:3);

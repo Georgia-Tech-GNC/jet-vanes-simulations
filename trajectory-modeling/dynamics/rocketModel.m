@@ -98,10 +98,13 @@ function [xDot,log] = rocketModel(t,x,config)
         CG = finalCG;
         Ib = dryMOI;
     end
-
+    
+    % Needs to be calculated later to account for windspeed
+    %{
     alpha = atan2(real(vy),real(vx)); % angle of attack (rad)
     beta = atan2(vz,(vx^2 + vy^2)^0.5); % angle of sideslip (rad) asin(vy/Va)?
-    
+    %}
+  
     %% GRAVITY
     FG_v = -m*g*[1;0;0]; % gravity force in vehicle carried frame (aligned with flat earth frame)
     FG_b = quat_rotate(q_bf,FG_v'); % parts(quatconj(q_obj)*quaternion([0;FG_v]')*q_obj);
@@ -170,7 +173,34 @@ function [xDot,log] = rocketModel(t,x,config)
     
 
     %% AERODYNAMICS
-    [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),rho,CG);
+
+    % Discrete Wind Gust Model
+    WindGustMag = @(Vm,dm,x) (x < 0)*0 + (0 <= x && x <= dm)*(Vm/2)*(1 - cos((pi*x)/dm)) + (x > dm)*Vm;
+    
+    Vm = config.wParam(1);
+    dm = config.wParam(2);
+
+    % Direction of Wind Speed in Flat Earth Frame (Must be unit vector)
+    udir = [0 1 0]; 
+
+    % Distance moved into gust
+    normXu = dot([px py pz]); % This is a dot product since u dir is a row vector
+
+    % Calculating Wind Speed with Discrete Gust Model
+    windspeed = WindGustMag(Vm,dm,norm([px py pz])); % This takes in positon assuming that wind gust happens at the beginning of trajectory.
+
+    % wind gust in y and z
+    v_a = v_b + quat_rotate(q_bf,windspeed*udir)'; % This is to account for wind model.
+
+    % Calculating to velocity to account for wind speed
+    vx = v_a(1);
+    vy = v_a(2);
+    vz = v_a(3);
+
+    alpha = atan2(real(vy),real(vx)); % angle of attack (rad)
+    beta = atan2(vz,(vx^2 + vy^2)^0.5); % angle of sideslip (rad) asin(vy/Va)?
+
+    [FA_b, MA_b] = calcAeroBody(alpha,norm(v_a),rho,CG);
     
     %% EXTERNAL MOMENTS
     % Note: similar performance issues as controls
@@ -222,6 +252,7 @@ function [xDot,log] = rocketModel(t,x,config)
     %     wbf_b_dot(3) = M_b(3)/Ib(3,3);
 
     wbf_b_dot = Ib\(M_b - cross(wbf_b, Ib*wbf_b)); % inv(A)*b == A\b
+%   wbf_b_dot = inv(Ib) * (M_b - cross(wbf_b, Ib*wbf_b)); % slower
     %wbf_b_dot = inv(Ib) * (M_b - cross(wbf_b, Ib*wbf_b)); % slower
     
     % stack components

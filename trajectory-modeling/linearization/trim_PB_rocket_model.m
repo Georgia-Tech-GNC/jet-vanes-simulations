@@ -16,8 +16,8 @@ if (initialization == 0)
     Z_guess(2) = 0; %v
     Z_guess(3) = 0; %w
     Z_guess(4) = 0; %p
-    Z_guess(5) = 0.; %q
-    Z_guess(6) = 0; %r
+    Z_guess(5) = 0; %q
+    Z_guess(6) = 0.0; %r
     Z_guess(7) = 0.9962; %q0
     Z_guess(8) = 0; %q1
     Z_guess(9) = 0; %q2

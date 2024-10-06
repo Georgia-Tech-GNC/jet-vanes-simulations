@@ -325,4 +325,4 @@ han.Title.Visible='on';
 han.XLabel.Visible='on';
 han.YLabel.Visible='on';
 xlabel(han,'time (s)');
-title(han,'Velocity');
+title(han,'Quaternion');

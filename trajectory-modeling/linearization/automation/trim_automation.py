@@ -34,7 +34,7 @@ for i in range(len(second)):
     # Update the matlab files with the corresponding values.
     matlab_edit.edit_PB_rocket_model(path, second[i])
     matlab_edit.edit_trim_PB_rocket_model(path, second[i], variation[i], u[i], r[i], q0[i], q3[i], yaw_moment[i], thrust[i])
-    matlab_edit.edit_cost_PB_rocket_model(path, second[i], variation[i], u[i], q0[i], q3[i], r[i], thrust[i])
+    matlab_edit.edit_cost_PB_rocket_model(path, second[i], variation[i], u[i], q0[i], q3[i], r[i], thrust[i], yaw_moment[i])
 
     # Call matlab to trim the data and retrieving trimmed values
     print(f'\nTrimming {second[i]}.{variation[i]}')
@@ -45,7 +45,7 @@ for i in range(len(second)):
     f0 = eng.workspace['f0']
     XdotStar = eng.workspace['XdotStar']
 
-    temp_results.append([f'{second[i]}.{variation[i]}', f0, XdotStar, *ZStar])
+    temp_results.append([second[i], variation[i], f'{second[i]}.{variation[i]}', f0, XdotStar, *ZStar])
     results += temp_results
 
     # Clear the matlab engine.
@@ -53,7 +53,7 @@ for i in range(len(second)):
 
 # Save the trimmed data.
 out_data = pd.DataFrame(results)
-out_data.columns = ['Trim Point ID','Cost Function','Actual xdot','Actual u', 'Actual v', 'Actual w', 'Actual p', 'Actual q', 'Actual r', 'Actual q0', 'Actual q1', 'Actual q2', 'Actual q3', 'Actual M_roll', 'Actual M_yaw', 'Actual Thrust']
+out_data.columns = ['Second', 'Variation', 'Trim Point ID','Cost Function','Actual xdot','Actual u', 'Actual v', 'Actual w', 'Actual p', 'Actual q', 'Actual r', 'Actual q0', 'Actual q1', 'Actual q2', 'Actual q3', 'Actual M_roll', 'Actual M_yaw', 'Actual Thrust']
 out_data.to_csv('trimmed_data.csv', index=False)
 
 

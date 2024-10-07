@@ -138,12 +138,12 @@ trimpoint_struct_arr(i).B = [    0,     0,     0, 0.9200/m;
     trimpoint_struct_arr(i).Q(1,1) = 0.01;%1; % u
     trimpoint_struct_arr(i).Q(2,2) = 0.01;%1;% v
     trimpoint_struct_arr(i).Q(3,3) = 0.01;%1; % w
-    trimpoint_struct_arr(i).Q(4,4) = 1000;%1; % p
+    trimpoint_struct_arr(i).Q(4,4) = 0.01;%1; % p
     trimpoint_struct_arr(i).Q(5,5) = 0.01;%0.1; % q
-    trimpoint_struct_arr(i).Q(6,6) = 1000;%1; % r
-    trimpoint_struct_arr(i).Q(7,7) = 1000;%1; % q1
+    trimpoint_struct_arr(i).Q(6,6) = 0.01;%1; % r
+    trimpoint_struct_arr(i).Q(7,7) = 100000;%1; % q1
     trimpoint_struct_arr(i).Q(8,8) = 0.01;%1; % q2
-    trimpoint_struct_arr(i).Q(9,9) = 1000;%1; % q3
+    trimpoint_struct_arr(i).Q(9,9) = 100000;%1; % q3
 
     Q_scaleFactor = 0.01;
     trimpoint_struct_arr(i).Q = trimpoint_struct_arr(i).Q .* Q_scaleFactor;
@@ -153,7 +153,7 @@ trimpoint_struct_arr(i).B = [    0,     0,     0, 0.9200/m;
     trimpoint_struct_arr(i).R(1,1) = 0.01;%0.0001; % M_roll
     trimpoint_struct_arr(i).R(2,2) = 1000;%1000;% M_pitch
     trimpoint_struct_arr(i).R(3,3) = 0.01;%0.0001; % M_yaw
-    trimpoint_struct_arr(i).R(4,4) = 100;%100; % Thrust
+    trimpoint_struct_arr(i).R(4,4) = 1000;%100; % Thrust
 
     R_scaleFactor = 1;
     trimpoint_struct_arr(i).R = trimpoint_struct_arr(i).R .* R_scaleFactor;

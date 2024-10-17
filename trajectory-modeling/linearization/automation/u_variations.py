@@ -5,6 +5,7 @@ import numpy as np
 import os
 import tqdm
 
+'''
 open_rocket_u_data = np.array([
                                 34.85265,
                                 64.518395,
@@ -18,8 +19,16 @@ open_rocket_u_data = np.array([
                                 189.594635,
                                 183.51644,
                                 174.529915]) # in m/s, already scaled 95%
-
-
+'''
+open_rocket_u_data = np.array([
+                                107.524,
+                                155.286,
+                                136.754,
+                                120.342,
+                                105.54,
+                                91.976
+])
+open_rocket_u_data *= 0.95
 open_rocket_u_data = open_rocket_u_data*3.28024 # Conversion in ft/s
 
 # Get the path of linearization folder.
@@ -31,7 +40,7 @@ eng = matlab.engine.start_matlab()
 eng.addpath(path)
 print('Matlab engine started.')
 
-# Angle of attack is assumed to be 0
+# Angle of attack is assumed to be 0 
 aoa = 0
 
 data = []
@@ -79,5 +88,5 @@ for second in range(0, 6):
 out_data = pd.DataFrame(data)
 out_data.columns = [f'{i}th variation' for i in range(1,8)]
 out_data.to_csv('u_variations_data.csv', index=True)
-    
+
     

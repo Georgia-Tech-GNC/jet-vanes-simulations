@@ -4,6 +4,7 @@ import pandas as pd
 import numpy as np
 import os
 
+'''
 open_rocket_u_data = np.array([
                                 34.85265,
                                 64.518395,
@@ -17,8 +18,17 @@ open_rocket_u_data = np.array([
                                 189.594635,
                                 183.51644,
                                 174.529915]) # in m/s, already scaled 95%
-
-open_rocket_u_data = open_rocket_u_data * 3.28024 # Conversion in ft/s
+'''
+open_rocket_u_data = np.array([
+                                107.524,
+                                155.286,
+                                136.754,
+                                120.342,
+                                105.54,
+                                91.976
+])
+open_rocket_u_data *= 0.95
+open_rocket_u_data = open_rocket_u_data*3.28024 # Conversion in ft/s
 
 # Get the path of linearization folder.
 path = os.path.join(os.getcwd(), '..')
@@ -29,7 +39,7 @@ eng = matlab.engine.start_matlab()
 eng.addpath(path)
 print('Matlab engine started.')
 
-# Angle of attack is assumed to be 0
+# Angle of attack is assumed to be 0 
 aoa = 0
 
 data = []

@@ -184,10 +184,11 @@ function [xDot,log] = rocketModel(t,x,config)
     udir = [0 1 0]; 
 
     % Distance moved into gust
-    normXu = dot([px py pz]); % This is a dot product since u dir is a row vector
-
+    normXu = norm(dot([px py pz],udir));
+    normXu = normXu + Vm*t; % Assuming wind gust moves at a speed Vm and starts at t = 0. starts at a distance dm away from rocket
+    
     % Calculating Wind Speed with Discrete Gust Model
-    windspeed = WindGustMag(Vm,dm,norm([px py pz])); % This takes in positon assuming that wind gust happens at the beginning of trajectory.
+    windspeed = WindGustMag(Vm,dm,normXu); % This takes in positon assuming that wind gust happens at the beginning of trajectory.
 
     % wind gust in y and z
     v_a = v_b + quat_rotate(q_bf,windspeed*udir)'; % This is to account for wind model.

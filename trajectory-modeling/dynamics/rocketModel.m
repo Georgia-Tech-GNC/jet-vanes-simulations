@@ -179,13 +179,13 @@ function [xDot,log] = rocketModel(t,x,config)
     %% AERODYNAMICS
 
     % Discrete Wind Gust Model
-    % WindGustMag = @(Vm,dm,x) (x < 0)*0 + (0 <= x && x <= dm)*(Vm/2)*(1 - cos((pi*x)/dm)) + (x > dm)*Vm;
+    WindGustMag = @(Vm,dm,x) (x < 0)*0 + (0 <= x && x <= dm)*(Vm/2)*(1 - cos((pi*x)/dm)) + (x > dm)*Vm;
     
     Vm = config.windParam(1);
     dm = config.windParam(2);
 
     % Direction of Wind Speed in Flat Earth Frame (Must be unit vector)
-    % udir = [0 1 0]; 
+    udir = [0 1 0]; 
 
     % Distance moved into gust
     normXu = norm(dot([px py pz],udir));
@@ -195,7 +195,7 @@ function [xDot,log] = rocketModel(t,x,config)
     windspeed = WindGustMag(Vm,dm,normXu); % This takes in positon assuming that wind gust happens at the beginning of trajectory.
 
     % wind gust in y and z
-    % v_a = v_b + quat_rotate(q_bf,windspeed*udir)'; % This is to account for wind model.
+    v_a = v_b + quat_rotate(q_bf,windspeed*udir)'; % This is to account for wind model.
 
     % Calculating to velocity to account for wind speed
     va_x = v_a(1);

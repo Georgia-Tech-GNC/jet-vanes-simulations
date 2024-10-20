@@ -42,8 +42,6 @@ testConfig.tSpan = 0:testConfig.tStep:testConfig.simTime;
 testConfig.initState = [0; % px
                       0; % py
                       0; % pz
-                      0.01; % vx
-                      0.0001746; % vy
                       0; % vx
                       0; % vy
                       0; % vz

@@ -63,9 +63,12 @@ mcConfig.thrustCurve = generate_thrust_curve(mcConfig.peakThrust, mcConfig.burnT
 
 mcConfig.uSpan = zeros(length(mcConfig.tSpan),3);
 
-mcConfig.options = odeset('Events',@rocket_events);
+mcConfig.wParam = zeros(0,2); % For Discrete Wind Gust Model
+
+mcConfig.options = odeset('Events', @rocket_events);
 
 mcConfig.xlsxFile = 'dummyAttitudeParamsWind.xlsx';
+mcConfig.xlsxFile2 = 'dummyAttitudeParamsGustModel.xlsx';
 
 %% RUN MONTE CARLOS
 

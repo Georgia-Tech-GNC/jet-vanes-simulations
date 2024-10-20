@@ -92,25 +92,32 @@ fig = figure(3)
 
 subplot(3,1,1)
 plot(log.loggedData.time,sensedData.accelerometer(:,1));
+hold on
+plot(log.loggedData.time, refTraj.log.loggedData.accelFlat(:,1));
 grid on
 ylabel('sf_x (m/s^2)')
+legend('Accelerometer','AccelFlat')
 
 subplot(3,1,2)
 plot(log.loggedData.time,sensedData.accelerometer(:,2));
+hold on
+plot(log.loggedData.time, refTraj.log.loggedData.accelFlat(:,2));
 grid on
 ylabel('sf_y (m/s^2)')
 
 subplot(3,1,3)
 plot(log.loggedData.time,sensedData.accelerometer(:,3));
+hold on
+plot(log.loggedData.time, refTraj.log.loggedData.accelFlat(:,3));
 grid on
 ylabel('sf_z (m/s^2)')
 
-han=axes(fig,'visible','off'); 
-han.Title.Visible='on';
-han.XLabel.Visible='on';
-han.YLabel.Visible='on';
-xlabel(han,'time (s)');
-title(han,'Accelerometer Readings');
+% han=axes(fig,'visible','off'); 
+% han.Title.Visible='on';
+% han.XLabel.Visible='on';
+% han.YLabel.Visible='on';
+xlabel('time (s)');
+title('Accelerometer Readings');
 
 %% Estimated and referenced position
 fig = figure(4)

@@ -79,9 +79,9 @@ function [xDot,log] = rocketModel(t,x,config)
     q_bf = quatnormalize([q0 q1 q2 q3]);
     
     % angular velocity wrt flat earth frame expressed in body frame (rad/s)
-    wx = x(11);
-    wy = x(12);
-    wz = x(13);
+    wx = real(x(11));
+    wy = real(x(12));
+    wz = real(x(13));
     wbf_b = [wx;wy;wz];
     
     %% Get intermediate values
@@ -134,6 +134,9 @@ function [xDot,log] = rocketModel(t,x,config)
         lin_x = [vx;vy;vz;wx;wy;wz;q1;q2;q3];
         [~, ~, K, xDot0, x0, u0] = LQR_gain_selector_v2(lin_x,t,trimpoint_struct_arr);
         % del_u = r' - K*del_x;
+
+        % Old bug: used to be x0'  instead. Quite a devious bug, bc it doesnt error and del_u is just
+        % a matrix that can still be referenced
         del_x = lin_x - x0;
         del_u = -K*del_x;
 
@@ -176,13 +179,13 @@ function [xDot,log] = rocketModel(t,x,config)
     %% AERODYNAMICS
 
     % Discrete Wind Gust Model
-    WindGustMag = @(Vm,dm,x) (x < 0)*0 + (0 <= x && x <= dm)*(Vm/2)*(1 - cos((pi*x)/dm)) + (x > dm)*Vm;
+    % WindGustMag = @(Vm,dm,x) (x < 0)*0 + (0 <= x && x <= dm)*(Vm/2)*(1 - cos((pi*x)/dm)) + (x > dm)*Vm;
     
     Vm = config.windParam(1);
     dm = config.windParam(2);
 
     % Direction of Wind Speed in Flat Earth Frame (Must be unit vector)
-    udir = [0 1 0]; 
+    % udir = [0 1 0]; 
 
     % Distance moved into gust
     normXu = norm(dot([px py pz],udir));
@@ -192,7 +195,7 @@ function [xDot,log] = rocketModel(t,x,config)
     windspeed = WindGustMag(Vm,dm,normXu); % This takes in positon assuming that wind gust happens at the beginning of trajectory.
 
     % wind gust in y and z
-    v_a = v_b + quat_rotate(q_bf,windspeed*udir)'; % This is to account for wind model.
+    % v_a = v_b + quat_rotate(q_bf,windspeed*udir)'; % This is to account for wind model.
 
     % Calculating to velocity to account for wind speed
     va_x = v_a(1);
@@ -278,10 +281,14 @@ function [xDot,log] = rocketModel(t,x,config)
     % log.F_b = F_b';
     log.MA_b = MA_b';
     log.MT_b = MT_b';
+    log.ME_b = ME_b';
     log.FG_b = FG_b';
     log.FT_b = FT_b';
     log.FA_b = FA_b';
     log.velFlat = p_f_dot'; % should be [1x3]
-    log.accelFlat = quat_rotate(quatconj(q_bf),v_b_dot');
+    log.accelFlat =quat_rotate(quatconj(q_bf),real(v_b_dot)');
+%     log.l_p = l_p;
+%     log.n_a = n_a;
+%     log.n_r = n_r;
     
-    end
+end

@@ -26,7 +26,11 @@ function log = solveIterativeLQR(testConfig)
         end
 
         %% Define Monte Carlo parameters for the current run
-        mcParams = generateMCparams(testConfig.xlsxFile,runIndex);
+        if testConfig.useLatinHyperCubeSampling
+            mcParams = getLatinHyperCubeSample(testConfig.xlsxFile,runIndex);
+        else
+            mcParams = getRandomSample(testConfig.xlsxFile,runIndex);
+        end
 
         for lqrIndex = 1:numIntervals
 
@@ -98,6 +102,12 @@ function log = solveIterativeLQR(testConfig)
                 tempMClog(lqrIndex).angAccel = zeros(length(traj.t),3);
                 tempMClog(lqrIndex).MA_b = zeros(length(traj.t),3);
                 tempMClog(lqrIndex).MT_b = zeros(length(traj.t),3);
+                tempMClog(lqrIndex).ME_b = zeros(length(traj.t),3);
+%                 tempMClog(lqrIndex).l_p = zeros(length(traj.t),1);
+%                 tempMClog(lqrIndex).n_a = zeros(length(traj.t),1);
+%                 tempMClog(lqrIndex).n_r = zeros(length(traj.t),1);
+
+                
 
                 for i = 1:length(traj.t)
                     [xdot,modelLog] = rocketModel(traj.t(i),traj.x(i,:)',config);
@@ -107,6 +117,10 @@ function log = solveIterativeLQR(testConfig)
                     tempMClog(lqrIndex).angAccel(i,:) = xdot(11:13);
                     tempMClog(lqrIndex).MA_b(i,:) = modelLog.MA_b;
                     tempMClog(lqrIndex).MT_b(i,:) = modelLog.MT_b;
+                    tempMClog(lqrIndex).ME_b(i,:) = modelLog.ME_b;
+%                     tempMClog(lqrIndex).l_p(i,:) = modelLog.l_p;
+%                     tempMClog(lqrIndex).n_a(i,:) = modelLog.n_a;
+%                     tempMClog(lqrIndex).n_r(i,:) = modelLog.n_r;
                     
                 end
             end
@@ -169,6 +183,11 @@ function log = solveIterativeLQR(testConfig)
             tempLoggedData.angAccel = vertcat(tempMClog.angAccel);
             tempLoggedData.MA_b = vertcat(tempMClog.MA_b);
             tempLoggedData.MT_b = vertcat(tempMClog.MT_b);
+            tempLoggedData.ME_b = vertcat(tempMClog.ME_b);
+%             tempLoggedData.l_p = vertcat(tempMClog.l_p);
+%             tempLoggedData.n_a = vertcat(tempMClog.n_a);
+%             tempLoggedData.n_r = vertcat(tempMClog.n_r);
+            
         end
 
         if testConfig.runLinearModel

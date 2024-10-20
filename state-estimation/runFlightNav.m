@@ -52,17 +52,25 @@ sensedData.gyro = sensedAngVel;
 sensedData.time = refTraj.log.loggedData.time;
 mcConfig.sensedData = sensedData;
 
+mcConfig.tStep = 0.01;
+
 % Tune EKF params
 mcConfig.x_n0 = [0;0;0;0;0;0];
-mcConfig.P_n0 = 10*eye(6); % error covariance
-q = [0.1 1];
-mcConfig.Q = [q(1) 0 0 0 0 0; % process noise
-              0 q(1) 0 0 0 0;
-              0 0 q(1) 0 0 0;
-              0 0 0 q(2) 0 0;
-              0 0 0 0 q(2) 0;
-              0 0 0 0 0 q(2)];
-mcConfig.R = [0.1 0 0; % measurment covariance
+p = 0.01;
+mcConfig.P_n0 = [p p p 0 0 0;
+                 p p p 0 0 0;
+                 p p p 0 0 0;
+                 0 0 0 p p p;
+                 0 0 0 p p p;
+                 0 0 0 p p p]; % error covariance
+sigma_a = 0.01;
+mcConfig.Q = sigma_a^2 .* [(mcConfig.tStep^4)/4, (mcConfig.tStep^3)/2, (mcConfig.tStep^2)/2,                    0,                    0,                    0;
+                           (mcConfig.tStep^3)/2,     mcConfig.tStep^2,       mcConfig.tStep,                    0,                    0,                    0;
+                           (mcConfig.tStep^2)/2,       mcConfig.tStep,                    1,                    0,                    0,                    0;
+                                              0,                    0,                    0, (mcConfig.tStep^4)/4, (mcConfig.tStep^3)/2, (mcConfig.tStep^2)/2;
+                                              0,                    0,                    0, (mcConfig.tStep^3)/2,     mcConfig.tStep^2,       mcConfig.tStep;
+                                              0,                    0,                    0, (mcConfig.tStep^2)/2,       mcConfig.tStep,                    1];
+mcConfig.R = [0.01 0 0; % measurment covariance
               0 0.1 0;
               0 0 0.1];
 

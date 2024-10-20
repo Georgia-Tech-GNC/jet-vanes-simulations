@@ -15,13 +15,21 @@ grid on
 xlabel('x')
 ylabel('y')
 zlabel('z')
-if testConfig.runClosedLoop
-    title('Closed Loop Trajectory')
-else
-    title('Open Loop Trajectory')
-end
-axis equal
-axis([-200 200 -200 200 0 2000])
+title('Open Loop Trajectory')
+% axis equal
+
+%%
+
+figure(2)
+plot(log(1).loggedData.time,log.loggedData.posFlat);
+title('Position Trajectory')
+xlabel('Time (s)')
+ylabel('Position (m)')
+legend('x','y','z')
+grid on
+hold off
+
+
 %%
 subplot(3,4,2)
 plot(testConfig.tSpan,testConfig.uSpan)
@@ -65,11 +73,14 @@ hold off
 %%
 subplot(3,4,8)
 plot(log.loggedData.time,log.loggedData.q_bf)
-legend('q0','q1','q2','q3','Location', 'best')
-title("Quaternion States over Time")
-xlabel('Time (s)')
-grid
-ylim([-1.2 1.2])
+legend('q0','q1','q2','q3')
+
+title('Quaternion Trajectory')
+ylabel('q')
+xlabel('time (s)')
+grid on
+hold off
+
 %%
 subplot(3,4,10)
 plot(log.loggedData.time,rad2deg(log.loggedData.angAccel))

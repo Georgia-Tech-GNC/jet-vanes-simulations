@@ -23,8 +23,7 @@ figure(3)
 
 for runIndex = 1:numRuns
     plot(log(1).loggedData.time,rad2deg(log(runIndex).loggedData.angleOfAttack), ...
-        'LineWidth', 1.5, ...
-        'Color', 'black');
+        'LineWidth', 1.5);
     hold on
 end
 title('Angle of Attack Trajectory')
@@ -89,27 +88,62 @@ plot(log.loggedData.time,rad2deg(log.loggedData.angAccel))
 legend('x','y','z')
 %%
 figure(8)
-eul = quat2eul(log.loggedData.q_bf);
-eul2 = quat2eul(log.linLoggedData.q_bf);
-plot(log.loggedData.time,rad2deg(eul(:,3:-1:1)), ...
-     'LineWidth', 1.5)
-hold on
-plot(log.loggedData.time,rad2deg(eul2(:,3:-1:1)), ...
-     'LineWidth', 1.5)
-legend('x','y','z')
-title('Euler Angles')
-ylabel('Angle (deg)','FontSize', 12)
-xlabel('Time (s)','FontSize', 12)
-grid on
-% Enable minor tick marks
-ax = gca; % Get current axis
-ax.XMinorTick = 'on'; % Turn on minor ticks for x-axis
-ax.YMinorTick = 'on'; % Turn on minor ticks for y-axis
 
-% Customize the spacing of minor ticks
-ax.MinorGridLineStyle = ':'; % Optional: dotted grid for minor ticks
-ax.XMinorGrid = 'on'; % Turn on minor grid for x-axis
-ax.YMinorGrid = 'on'; % Turn on minor grid for y-axis
+subplot(3,1,1)
+for runIndex = 1:numRuns
+    eul = quat2eul(log(runIndex).loggedData.q_bf);
+    plot(log(runIndex).loggedData.time,rad2deg(eul(:,3)), ...
+         'LineWidth', 1.2)
+    hold on
+end
+hold off
+title('Euler Angles')
+ylabel('Roll (x) (deg)','FontSize', 12)
+grid on
+ax = gca;
+ax.XMinorTick = 'on';
+ax.YMinorTick = 'on';
+ax.MinorGridLineStyle = ':';
+ax.XMinorGrid = 'on';
+ax.YMinorGrid = 'on';
+
+
+subplot(3,1,2)
+for runIndex = 1:numRuns
+    eul = quat2eul(log(runIndex).loggedData.q_bf);
+    plot(log(runIndex).loggedData.time,rad2deg(eul(:,2)), ...
+         'LineWidth', 1.5)
+    hold on
+
+end
+hold off
+ylabel('Pitch (y) (deg)','FontSize', 12)
+grid on
+ax = gca;
+ax.XMinorTick = 'on';
+ax.YMinorTick = 'on';
+ax.MinorGridLineStyle = ':';
+ax.XMinorGrid = 'on';
+ax.YMinorGrid = 'on';
+
+subplot(3,1,3)
+for runIndex = 1:numRuns
+    eul = quat2eul(log(runIndex).loggedData.q_bf);
+    plot(log(runIndex).loggedData.time,rad2deg(eul(:,1)), ...
+         'LineWidth', 1.5)
+    hold on
+end
+hold off
+xlabel('Time (s)','FontSize', 12)
+ylabel('Yaw (z) (deg)','FontSize', 12)
+
+grid on
+ax = gca;
+ax.XMinorTick = 'on';
+ax.YMinorTick = 'on';
+ax.MinorGridLineStyle = ':';
+ax.XMinorGrid = 'on';
+ax.YMinorGrid = 'on';
 
 
 %%

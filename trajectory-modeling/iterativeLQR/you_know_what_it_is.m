@@ -18,7 +18,7 @@ m_0 = 38.87; % kg
 m_f = 30.96;
 
 %%
-tps = readtable("trimmed_data_true_5s.csv"); % Will need to rewrite trim point ID's to replace the . with a _ to avoid 1.1 being the same as 1.10
+tps = readtable("trimmed_data_5s_9s.csv"); % Will need to rewrite trim point ID's to replace the . with a _ to avoid 1.1 being the same as 1.10
 
 [r,c] = size(tps);
 
@@ -36,10 +36,10 @@ for i = 1:1:r
     trimpoint_struct_arr(i).tp_id = current_tp_row{1, 1};
 
     xDot0 = current_tp_row{1,3};
-    xDot0 = xDot0{1};
+    %xDot0 = xDot0{1};
     xDot0 = strrep(xDot0, '[', '');
     xDot0 = strrep(xDot0, ']', '');
-    xDot0 = str2double(split(xDot0, ',')); % 9x1
+    xDot0 = str2double(split(xDot0, ';')); % 9x1
     xDot0 = xDot0([1 2 3 4 5 6 8 9 10]);
 
 
@@ -59,16 +59,16 @@ for i = 1:1:r
     u3 = current_tp_row{1, 16}; % M_yaw
     u4 = current_tp_row{1, 17}; % Thrust
 
-    u_true = current_tp_row{1, 19};
-    v_true = current_tp_row{1, 20};
-    w_true = current_tp_row{1, 21};
-    p_true = current_tp_row{1, 22};
-    q_true = current_tp_row{1, 23};
-    r_true = current_tp_row{1, 24};
-    q0_true = current_tp_row{1, 25};
-    q1_true = current_tp_row{1, 26};
-    q2_true = current_tp_row{1, 27};
-    q3_true = current_tp_row{1, 28};
+    u_true = current_tp_row{1, 18};
+    v_true = current_tp_row{1, 19};
+    w_true = current_tp_row{1, 20};
+    p_true = current_tp_row{1, 21};
+    q_true = current_tp_row{1, 22};
+    r_true = current_tp_row{1, 23};
+    q0_true = current_tp_row{1, 24};
+    q1_true = current_tp_row{1, 25};
+    q2_true = current_tp_row{1, 26};
+    q3_true = current_tp_row{1, 27};
 
     curr_t = floor(trimpoint_struct_arr(i).tp_id);
     frac_burn_time = curr_t/burn_time;
@@ -156,7 +156,7 @@ trimpoint_struct_arr(i).B = [    0,     0,     0, 0.9200/m;
     trimpoint_struct_arr(i).R(1,1) = 0.001;%0.0001; % M_roll
     trimpoint_struct_arr(i).R(2,2) = 1000;%1000;% M_pitch
     trimpoint_struct_arr(i).R(3,3) = 0.01;%0.0001; % M_yaw
-    trimpoint_struct_arr(i).R(4,4) = 100;%100; % Thrust
+    trimpoint_struct_arr(i).R(4,4) = 1000;%100; % Thrust
 
     R_scaleFactor = 1;
     trimpoint_struct_arr(i).R = trimpoint_struct_arr(i).R .* R_scaleFactor;

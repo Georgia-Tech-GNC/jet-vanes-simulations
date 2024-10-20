@@ -182,7 +182,7 @@ save trim_values_8_22 XStar UStar
         f.write(out)
 
 def edit_cost_PB_rocket_model(path, second, variation, u , q0, q3, r, thrust, yaw):
-    if (second == 5 or second == 6 or second == 10 or second == 11) and (variation >= 15 and variation <= 28):
+    if (second == 5 or second == 6 or second == 9 or second == 10) and (variation >= 15 and variation <= 28):
         with open(os.path.join(path, 'cost_PB_rocket_model.m'), 'w') as f:
             out = f"""
 function [f0]= cost_PB_rocket_model(Z)

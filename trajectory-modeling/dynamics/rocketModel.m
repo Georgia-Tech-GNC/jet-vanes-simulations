@@ -181,60 +181,35 @@ function [xDot,log] = rocketModel(t,x,config)
     % Discrete Wind Gust Model
     % WindGustMag = @(Vm,dm,x) (x < 0)*0 + (0 <= x && x <= dm)*(Vm/2)*(1 - cos((pi*x)/dm)) + (x > dm)*Vm;
     
-<<<<<<< HEAD
-    % Vm = config.wParam(1);
-    % dm = config.wParam(2);
-=======
     Vm = config.windParam(1);
     dm = config.windParam(2);
->>>>>>> main
 
     % Direction of Wind Speed in Flat Earth Frame (Must be unit vector)
     % udir = [0 1 0]; 
 
     % Distance moved into gust
-<<<<<<< HEAD
-    % normXu = dot([px py pz]); % This is a dot product since u dir is a row vector
-
-    % Calculating Wind Speed with Discrete Gust Model
-    % windspeed = WindGustMag(Vm,dm,norm([px py pz])); % This takes in positon assuming that wind gust happens at the beginning of trajectory.
-=======
     normXu = norm(dot([px py pz],udir));
     normXu = normXu + Vm*t; % Assuming wind gust moves at a speed Vm and starts at t = 0. starts at a distance dm away from rocket
     
     % Calculating Wind Speed with Discrete Gust Model
     windspeed = WindGustMag(Vm,dm,normXu); % This takes in positon assuming that wind gust happens at the beginning of trajectory.
->>>>>>> main
 
     % wind gust in y and z
     % v_a = v_b + quat_rotate(q_bf,windspeed*udir)'; % This is to account for wind model.
 
     % Calculating to velocity to account for wind speed
-<<<<<<< HEAD
-    % vx = v_a(1);
-    % vy = v_a(2);
-    % vz = v_a(3);
-=======
     va_x = v_a(1);
     va_y = v_a(2);
     va_z = v_a(3);
->>>>>>> main
 
     alpha = atan2(real(va_y),real(va_x)); % angle of attack (rad)
     beta = atan2(va_z,(va_x^2 + va_y^2)^0.5); % angle of sideslip (rad) asin(vy/Va)?
 
-<<<<<<< HEAD
-
-%     [FA_b, MA_b] = calcAeroBody(alpha,norm(v_a),rho,CG);
-    [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),rho,CG);
-%     [FA_b, MA_b,l_p,n_a,n_r] = calcAeroBody3(alpha,norm(v_b),rho,CG,wbf_b);
-=======
     if applyWind
         [FA_b, MA_b] = calcAeroBody(alpha,norm(v_a),rho,CG);
     else
         [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),rho,CG);
     end
->>>>>>> main
     
     %% EXTERNAL MOMENTS
     % Note: similar performance issues as controls

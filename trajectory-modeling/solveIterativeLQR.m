@@ -26,7 +26,11 @@ function log = solveIterativeLQR(testConfig)
         end
 
         %% Define Monte Carlo parameters for the current run
-        mcParams = generateMCparams(testConfig.xlsxFile,runIndex);
+        if testConfig.useLatinHyperCubeSampling
+            mcParams = getLatinHyperCubeSample(testConfig.xlsxFile,runIndex);
+        else
+            mcParams = getRandomSample(testConfig.xlsxFile,runIndex);
+        end
 
         for lqrIndex = 1:numIntervals
 

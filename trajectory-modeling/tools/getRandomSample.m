@@ -1,5 +1,5 @@
-function mcParams = generateMCparams(xlsxFile,runIndex)
-%% generateMonteCarloParams
+function mcParams = getRandomSample(xlsxFile,runIndex)
+%% getRandomSample
 
     xlsxFile = readcell(xlsxFile);
 

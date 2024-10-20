@@ -48,6 +48,9 @@ function log = solveOpenLoop(mcConfig,numRuns,calcXdots)
 
         config.wParam = [gustAmplitude gustLength];
 
+        %% Not running closed loop
+        config.runClosedLoop = false;
+        config.control_tStep = 1;
         %% Solve for continuous time closed loop linearized trajectory
         [traj.t, traj.x, traj.te, traj.ye, traj.ie] = ode45(@(t,x) rocketModel(t,x,config), ...
                                                             config.tSpan, ...

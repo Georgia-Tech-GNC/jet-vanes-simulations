@@ -53,6 +53,7 @@ function [xDot,log] = rocketModel(t,x,config)
     uSpan = config.uSpan;
     runClosedLoop = config.runClosedLoop;
     applyWind = config.applyWind;
+    applyPeriodicWindGusts = config.applyPeriodicWindGusts;
     if runClosedLoop
         trimpoint_struct_arr = config.trimpoint_struct_arr;
     end
@@ -178,35 +179,68 @@ function [xDot,log] = rocketModel(t,x,config)
 
     %% AERODYNAMICS
 
-    % Discrete Wind Gust Model
-    WindGustMag = @(Vm,dm,x) (x < 0)*0 + (0 <= x && x <= dm)*(Vm/2)*(1 - cos((pi*x)/dm)) + (x > dm)*Vm;
-    
-    Vm = config.windParam(1);
-    dm = config.windParam(2);
-
-    % Direction of Wind Speed in Flat Earth Frame (Must be unit vector)
-    udir = [0 1 0]; 
-
-    % Distance moved into gust
-    normXu = norm(dot([px py pz],udir));
-    normXu = normXu + Vm*t; % Assuming wind gust moves at a speed Vm and starts at t = 0. starts at a distance dm away from rocket
-    
-    % Calculating Wind Speed with Discrete Gust Model
-    windspeed = WindGustMag(Vm,dm,normXu); % This takes in positon assuming that wind gust happens at the beginning of trajectory.
-
-    % wind gust in y and z
-    v_a = v_b + quat_rotate(q_bf,windspeed*udir)'; % This is to account for wind model.
-
-    % Calculating to velocity to account for wind speed
-    va_x = v_a(1);
-    va_y = v_a(2);
-    va_z = v_a(3);
-
-    alpha = atan2(real(va_y),real(va_x)); % angle of attack (rad)
-    beta = atan2(va_z,(va_x^2 + va_y^2)^0.5); % angle of sideslip (rad) asin(vy/Va)?
-
     if applyWind
-        [FA_b, MA_b] = calcAeroBody(alpha,norm(v_a),rho,CG);
+        if applyPeriodicWindGusts
+            % Gust Period
+            T = 2.5; % Seconds Between the Start of Each Gust
+
+            % Discrete Wind Gust Model (Adjusted to be symmetric)
+            WindGustMag = @(Vm,dm,x) (x < 0)*0 + (0 <= x && x < dm)*(Vm/2)*(1 - cos((pi*x)/dm)) + (dm <= x && x < 2*dm)*Vm + (2*dm <= x && x < 3*dm)*(Vm/2)*(1 - cos(((pi*x)/dm)+pi)) + (3*dm <= x )*0;
+            
+            Vm = config.windParam(1);
+            dm = config.windParam(2);
+        
+            % Direction of Wind Speed in Flat Earth Frame (Must be unit vector)
+            udir = [0 1 0];
+        
+            % Distance moved into gust (Assuming that rocket position does not affect )
+            normXu = Vm*mod(t,T);
+            
+            % Calculating Wind Speed with Discrete Gust Model
+            windspeed = WindGustMag(Vm,dm,normXu); % This takes in positon assuming that wind gust happens at the beginning of trajectory.
+        
+            % wind gust in y and z
+            v_a = v_b + quat_rotate(q_bf,windspeed*udir)'; % This is to account for wind model.
+        
+            % Calculating to velocity to account for wind speed
+            va_x = v_a(1);
+            va_y = v_a(2);
+            va_z = v_a(3);
+        
+            alpha = atan2(real(va_y),real(va_x)); % angle of attack (rad)
+            beta = atan2(va_z,(va_x^2 + va_y^2)^0.5); % angle of sideslip (rad) asin(vy/Va)?
+    
+            [FA_b, MA_b] = calcAeroBody(alpha,norm(v_a),rho,CG);
+        else
+            % Discrete Wind Gust Model
+            WindGustMag = @(Vm,dm,x) (x < 0)*0 + (0 <= x && x < dm)*(Vm/2)*(1 - cos((pi*x)/dm)) + (dm <= x)*Vm;
+            
+            Vm = config.windParam(1);
+            dm = config.windParam(2);
+        
+            % Direction of Wind Speed in Flat Earth Frame (Must be unit vector)
+            udir = [0 1 0]; 
+        
+            % Distance moved into gust
+            normXu = norm(dot([px py pz],udir));
+            normXu = normXu + Vm*t; % Assuming wind gust moves at a speed Vm and starts at t = 0. starts at a distance dm away from rocket
+            
+            % Calculating Wind Speed with Discrete Gust Model
+            windspeed = WindGustMag(Vm,dm,normXu); % This takes in positon assuming that wind gust happens at the beginning of trajectory.
+        
+            % wind gust in y and z
+            v_a = v_b + quat_rotate(q_bf,windspeed*udir)'; % This is to account for wind model.
+        
+            % Calculating to velocity to account for wind speed
+            va_x = v_a(1);
+            va_y = v_a(2);
+            va_z = v_a(3);
+        
+            alpha = atan2(real(va_y),real(va_x)); % angle of attack (rad)
+            beta = atan2(va_z,(va_x^2 + va_y^2)^0.5); % angle of sideslip (rad) asin(vy/Va)?
+    
+            [FA_b, MA_b] = calcAeroBody(alpha,norm(v_a),rho,CG);
+        end
     else
         [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),rho,CG);
     end

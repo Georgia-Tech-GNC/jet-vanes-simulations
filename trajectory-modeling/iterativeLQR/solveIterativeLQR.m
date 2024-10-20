@@ -26,11 +26,7 @@ function log = solveIterativeLQR(testConfig)
         end
 
         %% Define Monte Carlo parameters for the current run
-        xlsxFile = readcell(testConfig.xlsxFile);
-        gustAmplitude = random(makedist(xlsxFile{2*runIndex,4},'mu',xlsxFile{2*runIndex,5},'sigma',xlsxFile{2*runIndex,6}/3));
-        gustLength = random(makedist(xlsxFile{1+2*runIndex,4},'mu',xlsxFile{1+2*runIndex,5},'sigma',xlsxFile{1+2*runIndex,6}/3));
-
-        windParam = [gustAmplitude gustLength];
+        mcParams = generateMCparams(testConfig.xlsxFile,runIndex);
 
         for lqrIndex = 1:numIntervals
 
@@ -38,8 +34,17 @@ function log = solveIterativeLQR(testConfig)
 
             %% Generate nonlinear model configuration for the current run
             config = testConfig;
-            config.windParam = windParam;
 
+            %% Add monte carlo params to input config
+            config.windParam = mcParams.windParam;
+            config.wetMass = mcParams.wetMass;
+            config.dryMass = mcParams.dryMass;
+            config.peakThrust = mcParams.peakThrust;
+            config.burnTime = mcParams.burnTime;
+            config.thrustCurve = mcParams.thrustCurve;
+            config.wetMOI = mcParams.wetMOI;
+            config.dryMOI = mcParams.dryMOI;
+            
 
             % Get initial state for current LQR time interval
             if lqrIndex == 1

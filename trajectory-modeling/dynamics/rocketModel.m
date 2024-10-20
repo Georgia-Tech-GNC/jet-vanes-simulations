@@ -206,6 +206,7 @@ function [xDot,log] = rocketModel(t,x,config)
         [FA_b, MA_b] = calcAeroBody(alpha,norm(v_a),rho,CG);
     else
         [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),rho,CG);
+    end
     
     %% EXTERNAL MOMENTS
     % Note: similar performance issues as controls

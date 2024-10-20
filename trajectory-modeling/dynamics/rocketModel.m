@@ -205,8 +205,8 @@ function [xDot,log] = rocketModel(t,x,config)
 
 
 %     [FA_b, MA_b] = calcAeroBody(alpha,norm(v_a),rho,CG);
-    % [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),rho,CG);
-    [FA_b, MA_b,l_p,n_a,n_r] = calcAeroBody3(alpha,norm(v_b),rho,CG,wbf_b);
+    [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),rho,CG);
+%     [FA_b, MA_b,l_p,n_a,n_r] = calcAeroBody3(alpha,norm(v_b),rho,CG,wbf_b);
     
     %% EXTERNAL MOMENTS
     % Note: similar performance issues as controls
@@ -284,8 +284,8 @@ function [xDot,log] = rocketModel(t,x,config)
     log.FA_b = FA_b';
     log.velFlat = p_f_dot'; % should be [1x3]
     log.accelFlat =quat_rotate(quatconj(q_bf),real(v_b_dot)');
-    log.l_p = l_p;
-    log.n_a = n_a;
-    log.n_r = n_r;
+%     log.l_p = l_p;
+%     log.n_a = n_a;
+%     log.n_r = n_r;
     
 end

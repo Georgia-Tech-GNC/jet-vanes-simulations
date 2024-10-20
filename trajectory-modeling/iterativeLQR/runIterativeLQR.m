@@ -4,7 +4,7 @@ clear;clc;close all
 
 %% DEFINE CONFIG
 
-testConfig.runClosedLoop = 0; % 1 - run closed loop
+testConfig.runClosedLoop = 1; % 1 - run closed loop
                               % 0 - run open loop
 
 % Flag that enables relooping thru the ode solver to obtain

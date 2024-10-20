@@ -78,9 +78,9 @@ function [xDot,log] = rocketModel(t,x,config)
     q_bf = quatnormalize([q0 q1 q2 q3]);
     
     % angular velocity wrt flat earth frame expressed in body frame (rad/s)
-    wx = x(11);
-    wy = x(12);
-    wz = x(13);
+    wx = real(x(11));
+    wy = real(x(12));
+    wz = real(x(13));
     wbf_b = [wx;wy;wz];
     
     %% Get intermediate values
@@ -98,10 +98,13 @@ function [xDot,log] = rocketModel(t,x,config)
         CG = finalCG;
         Ib = dryMOI;
     end
-
+    
+    % Needs to be calculated later to account for windspeed
+    %{
     alpha = atan2(real(vy),real(vx)); % angle of attack (rad)
     beta = atan2(vz,(vx^2 + vy^2)^0.5); % angle of sideslip (rad) asin(vy/Va)?
-    
+    %}
+  
     %% GRAVITY
     FG_v = -m*g*[1;0;0]; % gravity force in vehicle carried frame (aligned with flat earth frame)
     FG_b = quat_rotate(q_bf,FG_v'); % parts(quatconj(q_obj)*quaternion([0;FG_v]')*q_obj);
@@ -149,12 +152,61 @@ function [xDot,log] = rocketModel(t,x,config)
     else
         MT_bx = 0;
         MT_by = 0;
-        MT_bz = 0;
+        MT_bz = 0;    
     end
+
+    %Constrain MT_b
+    if MT_bz > 80
+        MT_bz = 80;
+    end
+
+    if MT_bz < -80
+        MT_bz = -80;
+    end
+
+    % if MT_bz > 35 && t >= 10
+    %     MT_bz = 35;
+    % end
+    % 
+    % if MT_bz < -35 && t >= 10
+    %     MT_bz = -35;
+    % end
     MT_b = [MT_bx;MT_by;MT_bz];
 
+    
+
     %% AERODYNAMICS
-    [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),rho,CG);
+
+    % Discrete Wind Gust Model
+    % WindGustMag = @(Vm,dm,x) (x < 0)*0 + (0 <= x && x <= dm)*(Vm/2)*(1 - cos((pi*x)/dm)) + (x > dm)*Vm;
+    
+    % Vm = config.wParam(1);
+    % dm = config.wParam(2);
+
+    % Direction of Wind Speed in Flat Earth Frame (Must be unit vector)
+    % udir = [0 1 0]; 
+
+    % Distance moved into gust
+    % normXu = dot([px py pz]); % This is a dot product since u dir is a row vector
+
+    % Calculating Wind Speed with Discrete Gust Model
+    % windspeed = WindGustMag(Vm,dm,norm([px py pz])); % This takes in positon assuming that wind gust happens at the beginning of trajectory.
+
+    % wind gust in y and z
+    % v_a = v_b + quat_rotate(q_bf,windspeed*udir)'; % This is to account for wind model.
+
+    % Calculating to velocity to account for wind speed
+    % vx = v_a(1);
+    % vy = v_a(2);
+    % vz = v_a(3);
+
+    alpha = atan2(real(vy),real(vx)); % angle of attack (rad)
+    beta = atan2(vz,(vx^2 + vy^2)^0.5); % angle of sideslip (rad) asin(vy/Va)?
+
+
+%     [FA_b, MA_b] = calcAeroBody(alpha,norm(v_a),rho,CG);
+    % [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),rho,CG);
+    [FA_b, MA_b,l_p,n_a,n_r] = calcAeroBody3(alpha,norm(v_b),rho,CG,wbf_b);
     
     %% EXTERNAL MOMENTS
     % Note: similar performance issues as controls
@@ -206,6 +258,7 @@ function [xDot,log] = rocketModel(t,x,config)
     %     wbf_b_dot(3) = M_b(3)/Ib(3,3);
 
     wbf_b_dot = Ib\(M_b - cross(wbf_b, Ib*wbf_b)); % inv(A)*b == A\b
+%   wbf_b_dot = inv(Ib) * (M_b - cross(wbf_b, Ib*wbf_b)); % slower
     %wbf_b_dot = inv(Ib) * (M_b - cross(wbf_b, Ib*wbf_b)); % slower
     
     % stack components
@@ -225,10 +278,14 @@ function [xDot,log] = rocketModel(t,x,config)
     % log.F_b = F_b';
     log.MA_b = MA_b';
     log.MT_b = MT_b';
+    log.ME_b = ME_b';
     log.FG_b = FG_b';
     log.FT_b = FT_b';
     log.FA_b = FA_b';
     log.velFlat = p_f_dot'; % should be [1x3]
-    log.accelFlat = quat_rotate(quatconj(q_bf),v_b_dot');
+    log.accelFlat =quat_rotate(quatconj(q_bf),real(v_b_dot)');
+    log.l_p = l_p;
+    log.n_a = n_a;
+    log.n_r = n_r;
     
 end

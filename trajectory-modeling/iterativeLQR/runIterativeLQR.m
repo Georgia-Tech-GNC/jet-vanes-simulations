@@ -1,11 +1,10 @@
 % Simulation to test validity of iterative LQR
 %% runIterativeLQR MC simulation of iterative LQR model
-
 clear;clc;close all
 
 %% DEFINE CONFIG
 
-testConfig.runClosedLoop = 1; % 1 - run closed loop
+testConfig.runClosedLoop = 0; % 1 - run closed loop
                               % 0 - run open loop
 
 % Flag that enables relooping thru the ode solver to obtain
@@ -40,8 +39,8 @@ testConfig.tSpan = 0:testConfig.tStep:testConfig.simTime;
 testConfig.initState = [0; % px
                       0; % py
                       0; % pz
-                      0.05729; % vx
-                      0; % vy
+                      0.01; % vx
+                      0.0001746; % vy
                       0; % vz
                       1; % q0
                       0; % q1
@@ -71,19 +70,20 @@ testConfig.burnTime = 13.1;
 testConfig.thrustCurve = generate_thrust_curve(testConfig.peakThrust, testConfig.burnTime); %2000 N T_max, 13 seconds burn time
 
 % Use impulses
-impulse_x = generateImpulse(0,0.0,20,2,testConfig.tSpan);
-impulse_x(1) = 0; % if impulse at t-0.0, huge discontinuity occurs
+impulse_x = generateImpulse(0,0.0,1,2,testConfig.tSpan);
+impulse_x(1:102) = 0; % if impulse at t-0.0, huge discontinuity occurs
 impulse_y = generateImpulse(0.0,0.00,10,200,testConfig.tSpan);
-impulse_z = generateImpulse(5,0.00,1,2,testConfig.tSpan);
+impulse_z = generateImpulse(0,0.00,1,2,testConfig.tSpan);
 impulse_z(100:200:end) = -impulse_z(100:200:end);
 impulse_z(101:200:end) = -impulse_z(101:200:end);
 impulse_z(102:200:end) = -impulse_z(102:200:end);
 impulse_z(1:102) = 0;
+% impulse_z(:) = 0;
 
 impulse = [impulse_x impulse_y impulse_z];
 testConfig.uSpan = impulse;
 
-% testConfig.uSpan = zeros(length(testConfig.tSpan),3);
+testConfig.uSpan = zeros(length(testConfig.tSpan),3);
 
 testConfig.options = odeset('Events',@rocket_events);
 

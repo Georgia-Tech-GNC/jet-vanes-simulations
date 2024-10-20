@@ -83,8 +83,8 @@ trimpoint_struct_arr(i).B = [1/Ixx,     0;
 
     trimpoint_struct_arr(i).K = lqr(trimpoint_struct_arr(i).A, trimpoint_struct_arr(i).B, trimpoint_struct_arr(i).Q, trimpoint_struct_arr(i).R);
 
-    trimpoint_struct_arr(i).x0 = [u, v, w, p, q, r, q1, q2, q3];
-    trimpoint_struct_arr(i).u0 = [u1, u2, u3, u4]; %M_roll, M_pitch, M_yaw, thrust
+    trimpoint_struct_arr(i).x0 = [u, p, r, q1, q2, q3];
+    trimpoint_struct_arr(i).u0 = [u1, u3]; %M_roll, M_yaw,
 
     trimpoint_struct_arr(i).xdot0 = PB_rocket_model_2([u v w p q r q0 q1 q2 q3], [u1 u3 u4], trimpoint_struct_arr(i).t); %Need to modify this
 

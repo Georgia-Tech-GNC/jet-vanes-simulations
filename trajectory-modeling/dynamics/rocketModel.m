@@ -52,10 +52,11 @@ function [xDot,log] = rocketModel(t,x,config)
     tSpan = config.tSpan;
     uSpan = config.uSpan;
     runClosedLoop = config.runClosedLoop;
+    applyWind = config.applyWind;
     if runClosedLoop
         trimpoint_struct_arr = config.trimpoint_struct_arr;
     end
-    control_tStep = config.control_tStep;
+    
     %% Extract states
     
     % position in flat earth frame f (m)
@@ -177,8 +178,8 @@ function [xDot,log] = rocketModel(t,x,config)
     % Discrete Wind Gust Model
     WindGustMag = @(Vm,dm,x) (x < 0)*0 + (0 <= x && x <= dm)*(Vm/2)*(1 - cos((pi*x)/dm)) + (x > dm)*Vm;
     
-    Vm = config.wParam(1);
-    dm = config.wParam(2);
+    Vm = config.windParam(1);
+    dm = config.windParam(2);
 
     % Direction of Wind Speed in Flat Earth Frame (Must be unit vector)
     udir = [0 1 0]; 
@@ -194,14 +195,17 @@ function [xDot,log] = rocketModel(t,x,config)
     v_a = v_b + quat_rotate(q_bf,windspeed*udir)'; % This is to account for wind model.
 
     % Calculating to velocity to account for wind speed
-    vx = v_a(1);
-    vy = v_a(2);
-    vz = v_a(3);
+    va_x = v_a(1);
+    va_y = v_a(2);
+    va_z = v_a(3);
 
-    alpha = atan2(real(vy),real(vx)); % angle of attack (rad)
-    beta = atan2(vz,(vx^2 + vy^2)^0.5); % angle of sideslip (rad) asin(vy/Va)?
+    alpha = atan2(real(va_y),real(va_x)); % angle of attack (rad)
+    beta = atan2(va_z,(va_x^2 + va_y^2)^0.5); % angle of sideslip (rad) asin(vy/Va)?
 
-    [FA_b, MA_b] = calcAeroBody(alpha,norm(v_a),rho,CG);
+    if applyWind
+        [FA_b, MA_b] = calcAeroBody(alpha,norm(v_a),rho,CG);
+    else
+        [FA_b, MA_b] = calcAeroBody(alpha,norm(v_b),rho,CG);
     
     %% EXTERNAL MOMENTS
     % Note: similar performance issues as controls

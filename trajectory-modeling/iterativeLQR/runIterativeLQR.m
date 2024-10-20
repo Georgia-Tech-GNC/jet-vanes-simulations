@@ -14,9 +14,11 @@ testConfig.runClosedLoop = 1; % 1 - run closed loop
 testConfig.calcXdots = 1; % 1 - reloop thru xdots
                           % 0 - don't reloop
 testConfig.runLinearModel = 0;
+testConfig.applyWind = 0; % 1 - apply wind effects
+                          % 0 - don't apply wind
 
 % Num of Monte Carlo runs
-numRuns = 1;
+numRuns = 1; %4
 testConfig.numRuns = numRuns;
 
 % Get LQR configs
@@ -28,7 +30,6 @@ testConfig.numStates = 13;
 testConfig.numInputs = 3;
 
 testConfig.tStep = 0.01; % ode solver t step
-testConfig.control_tStep = 0.1;
 % localSimTime is for debugging purposes
 testConfig.localSimTime = 12; % linear model propagation time
 % note: cannot increase more than 12 sec right now bc the the LQR gain selector is only
@@ -87,6 +88,8 @@ testConfig.uSpan = impulse;
 % testConfig.uSpan = zeros(length(testConfig.tSpan),3);
 
 testConfig.options = odeset('Events',@rocket_events);
+
+testConfig.xlsxFile = 'JV1.xlsx';
 
 %% RUN MONTE CARLOS
 log = solveIterativeLQR(testConfig);

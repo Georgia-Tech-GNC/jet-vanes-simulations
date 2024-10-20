@@ -25,12 +25,22 @@ function log = solveIterativeLQR(testConfig)
             tempMClinLog(numIntervals) = struct();
         end
 
+        %% Define Monte Carlo parameters for the current run
+        xlsxFile = readcell(testConfig.xlsxFile);
+        gustAmplitude = random(makedist(xlsxFile{2*runIndex,4},'mu',xlsxFile{2*runIndex,5},'sigma',xlsxFile{2*runIndex,6}/3));
+        gustLength = random(makedist(xlsxFile{1+2*runIndex,4},'mu',xlsxFile{1+2*runIndex,5},'sigma',xlsxFile{1+2*runIndex,6}/3));
+
+        windParam = [gustAmplitude gustLength];
+
         for lqrIndex = 1:numIntervals
 
             fprintf('   Current LQR config: %d \n',lqrIndex);
 
             %% Generate nonlinear model configuration for the current run
             config = testConfig;
+            config.windParam = windParam;
+
+
             % Get initial state for current LQR time interval
             if lqrIndex == 1
                 % Code that only runs on first LQR interval
@@ -177,7 +187,8 @@ function log = solveIterativeLQR(testConfig)
             log(runIndex).linLoggedData = tempLinLoggedData;
         end
 
-        %% End of current MC run (reset curr MC variables for safety?)
+        %% End of current MC run (reset curr MC variables for safety)
+        clear tempMClog % think this is horrible practice
         fprintf('--------------------------------------\n')
 
 

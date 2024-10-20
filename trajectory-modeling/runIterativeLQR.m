@@ -14,6 +14,8 @@ testConfig.calcXdots = 1; % 1 - reloop thru xdots
 testConfig.runLinearModel = 0;
 testConfig.applyWind = 1; % 1 - apply wind effects
                           % 0 - don't apply wind
+testConfig.applyPeriodicWindGusts = 1; % 1 - apply periodic wind effects
+                                       % 0 - apply constant wind effects
 testConfig.useLatinHyperCubeSampling = 0; % 1 - use LHS sampling
                                           % 0 - use normal random sampling
 

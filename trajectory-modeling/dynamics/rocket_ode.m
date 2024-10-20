@@ -1,3 +1,6 @@
+% OUTDATED - use rocketModel
+
+
 function [XDOT,log] = rocket_ode(t,x,uSpan,tSpan,rkt)
 %rocket_ode Takes in state, outputs the xdot
     % Time varying system due to varying thrust and mass

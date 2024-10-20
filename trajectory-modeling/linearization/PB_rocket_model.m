@@ -1,7 +1,9 @@
+
+
 function [XDOT]= PB_rocket_model(x,u)
 %Takes in state (x,u), outputs the xdot
     % Time varying system due to varying thrust and mass
-trim_point_time = 1; %Set the second for which you are finding the trim point for
+trim_point_time = 12; %Set the second for which you are finding the trim point for
 %% Extract state vector and control input
 % velocity in body frame v_b (m/s)
 x1 = x(1); %u
@@ -21,7 +23,7 @@ x10 = x(10); %q3
 
 % jet vane deflections (rad/s)
 u1 = u(1); %M_roll
-u2 = u(2); %M_pitch
+u2 = u(2); %M_yaw
 
 % thrust (considered a control input)
 u3 = u(3); %Thrust, N
@@ -54,9 +56,6 @@ beta = atan2(x3,(x1^2 + x2^2)^0.5); % angle of sideslip (rad)
 
 g = 9.81; %gravity, m/s^2
 Va = sqrt(x1^2 + x2^2 + x3^2); % airspeed (m/s)
-alpha = atan2(x3,x1); % angle of attack (rad)
-beta = asin(x2/Va); % angle of sideslip (rad)
-Q = 0.5*rho*Va^2;  % dynamic pressure (Pa)
 
 V_b = [x1;x2;x3]; % velocity in body frame (m/s)
 wbe_b = [x4;x5;x6]; % angular velocity wrt earth frame expressed in body frame (rad/s)
@@ -66,7 +65,7 @@ q_obj = quaternion(q'); % quaternion in quat object form
 %% Aerodynamic coefficients
 %CL = a1*alpha; % coefficient of lift
 %CY = a1*beta;  % coefficient of sideforce
-CD = 0.31; % coefficient of drag
+% CD = 0.31; % coefficient of drag
 
 %CR = 0; % coefficient of rolling moment
 %CM = a2*alpha; % coefficient of pitching moment
@@ -99,12 +98,12 @@ MT_b = [0;
 M_roll = u1; %Nm
 % F_roll = M_roll/r_vane_to_rocket_x_axis
 
-M_pitch = u2; %Nm
+M_yaw = u2; %Nm
 % F_pitch = M_roll/r_vane_to_CG
 
 M_u = [M_roll;
-       M_pitch;
-       0];
+       0;
+       M_yaw];
 
 %% State derivatives
 

@@ -12,11 +12,6 @@ The following software tools are required for contributing to the jet vanes simu
 
 Always run `Jetvanessimulations.prj` in the root directory first before running any other simulation files in order to properly set up the development environment.
 
-Current simulations:
-- `run_in_flight_ekf.m`: Runs the in flight ekf
-- `run_ground_ekf.m`: Runs the ground ekf
-- `run_open_loop.m`: Runs the open loop 6DOF truth trajectory 
-
 ## Contributing
 First, clone the repo:
 

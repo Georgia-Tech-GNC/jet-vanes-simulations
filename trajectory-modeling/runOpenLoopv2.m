@@ -1,5 +1,6 @@
 % Better version of run open loop, includes final fitted aero model, monte carlos, etc.
 % run_open_loop.m to be deleted soon
+% To be deleted soon - runIterativeLQR handles both open and closed loop
 
 clear;clc;close all
 
@@ -7,19 +8,21 @@ clear;clc;close all
 
 fprintf("Configuring open loop simulation...\n");
 
+mcConfig.runClosedLoop = 0;
+
 mcConfig.numStates = 13;
 mcConfig.numInputs = 3;
 
 mcConfig.tStep = 0.01;
-mcConfig.endTime = 20;
+mcConfig.endTime = 12;
 mcConfig.simHz = 1/mcConfig.tStep;
 mcConfig.tSpan = 0:mcConfig.tStep:mcConfig.endTime;
 
 mcConfig.initState = [0; % px
                       0; % py
                       0; % pz
-                      5.729; % vx
-                      0.1; % vy
+                      0.05729; % vx
+                      0.001; % vy
                       0; % vz
                       1; % q0
                       0; % q1
@@ -65,12 +68,12 @@ mcConfig.thrustCurve = generate_thrust_curve(mcConfig.peakThrust, mcConfig.burnT
 impulse_x = generateImpulse(0,0.0,20,2,mcConfig.tSpan);
 impulse_x(1) = 0; % if impulse at t-0.0, huge discontinuity occurs
 impulse_y = generateImpulse(0.0,0.00,10,200,mcConfig.tSpan);
-impulse_z = generateImpulse(5,0.00,10,2,mcConfig.tSpan);
+impulse_z = generateImpulse(5,0.00,1,2,mcConfig.tSpan);
 impulse_z(1) = 0;
 impulse = [impulse_x impulse_y impulse_z];
-% mcConfig.uSpan = impulse;
+mcConfig.uSpan = impulse;
 
-mcConfig.uSpan = zeros(length(mcConfig.tSpan),3);
+% mcConfig.uSpan = zeros(length(mcConfig.tSpan),3);
 
 mcConfig.options = odeset('Events',@rocket_events);
 
@@ -79,6 +82,8 @@ mcConfig.xlsxFile = 'openLoopParams.xlsx';
 %% RUN MONTE CARLOS
 
 % Set to 1 if running singular simulation
-numRuns = 4;
-calcXdots = 0; % speeds up sims if turned off, but loses some plotting ability
+numRuns = 1;
+calcXdots = 1; % speeds up sims if turned off, but loses some plotting ability
 log = solveOpenLoop(mcConfig,numRuns,calcXdots);
+
+% save('6dof_traj.mat','log')

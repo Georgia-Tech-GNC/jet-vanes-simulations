@@ -21,7 +21,7 @@ testConfig.useLatinHyperCubeSampling = 0; % 1 - use LHS sampling
 
 %% DEFINE CONFIG
 % Num of Monte Carlo runs
-numRuns = 4; %4
+numRuns = 1; %4
 testConfig.numRuns = numRuns;
 
 % Get LQR configs
@@ -44,14 +44,14 @@ testConfig.tSpan = 0:testConfig.tStep:testConfig.simTime;
 testConfig.initState = [0; % px
                       0; % py
                       0; % pz
-                      0; % vx
+                      0.001; % vx
                       0; % vy
                       0; % vz
                       1; % q0
                       0; % q1
                       0; % q2
                       0; % q3
-                      0; % wx
+                      0.001; % wx
                       0; % wy
                       0]; % wz
 testConfig.CG0 = 2.433; % initial CG from tip of nose (m)

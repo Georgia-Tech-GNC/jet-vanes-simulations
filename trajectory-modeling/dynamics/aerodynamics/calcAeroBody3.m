@@ -55,10 +55,9 @@ function [FA_b,MA_b,l_p_curr,n_a_curr,n_r_curr] = calcAeroBody3(alpha,vel,rho,CG
     %% Aero moment in body frame about current CG
 
     n_a = @(a, v, rho) CM(a, v) * 0.5 * rho * v.^2 * 0.9375; % corrective moment due to a (angle of attack)
-    n_r = @(rho,v,r,CG) 0.5*rho*v^2*0.9375 * (2.61799)/(sqrt(1+0.797*(1-(v*1116.45)^2))) * asin(r*(10.3264-CG)/v) * (10.3264-CG);
+    n_r = @(rho,v,r,CG) 0.5*rho*v^2*0.9375 * (2.61799)/(1+sqrt(1+0.797628*(1-(v/1116.45)^2))) * asin(r*(10.3264-CG)/v);
 
     l_p = @(rho,v,p) (((4.*((2.*pi)./sqrt(1-(v./1116.4).^2)).*p)./(0.4688.*v)).*0.1897).*0.5.*rho.*v.^2.*0.4688;
-
     % Need to perform moment transfer
     % Aero fittings for moment are taken about an OpenRocket CG0
     % Need to perform a moment transfer to SolidWorks CG0 then to current
@@ -71,8 +70,11 @@ function [FA_b,MA_b,l_p_curr,n_a_curr,n_r_curr] = calcAeroBody3(alpha,vel,rho,CG
     % Moment about OpenRocket CG0
     % MA_b_CG0 = [0;0;Mo(alphaDeg,vel,rho)];
 
+    vel
+    angVel
     if vel == 0
         MA_b_CG0_x = 0;
+        l_p_curr = 0;
     else
         l_p_curr = l_p(rho,vel,angVel(1));
         MA_b_CG0_x = l_p_curr;
@@ -98,9 +100,6 @@ function [FA_b,MA_b,l_p_curr,n_a_curr,n_r_curr] = calcAeroBody3(alpha,vel,rho,CG
 
     % get error from not assuming moment transfer
     temp = MA_b_temp - MA_b;
-
-
-
 
 
 

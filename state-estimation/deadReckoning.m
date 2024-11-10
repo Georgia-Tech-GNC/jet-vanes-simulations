@@ -1,12 +1,6 @@
-function [x, v, q] = deadReckoningEstimate(accelBody, angVel, q_bf, dt)
+function [x, v, q] = deadReckoning(accelFlat, angVel, q_bf, dt)
     % X is the estimate of the position state vector.
     % q is the estimate of the quaternion state vector.
-
-    % q_bf is the quaternion from the flat to body frame.
-
-    % Convert the aceelBody to accelFlat.
-    q_fb = q_bf.inverse();
-    accelFlat = q_fb.rotate(accelBody);
 
     % Integrate the acceleration to get the velocity.
     % Integrate the velocity to get the position.
@@ -18,12 +12,18 @@ function [x, v, q] = deadReckoningEstimate(accelBody, angVel, q_bf, dt)
     end
 
     % Integrate the angular velocity to get the quaternion.
-    q = [q_bf(1,:); zeros(length(q_bf)-1,3)];
-    for i = length(q_bf)
+    q = zeros(length(q_bf),4);
+    q(1,:) = q_bf(1,:);
+    [r,c] = size(q_bf);
+    for i = 1:r
         curr_q = q(i,:);
         omega = angVel(i,:);
-        new_omega = [cos(norm(omega)*dt/2)*eye(4) + sin(norm(omega)*dt/2)*omegaOperator(omega)/norm(omega)] * curr_q;
-        q(i+1,:) = new_omega;
+        norm_omega = norm(omega);
+        if norm_omega == 0
+            norm_omega = 1e-3;
+        end
+        new_q = [cos(norm_omega*dt/2)*eye(4) + sin(norm_omega*dt/2)*omegaOperator(omega)/norm_omega] * curr_q';
+        q(i+1,:) = new_q' / norm(new_q);
     end
 
 end

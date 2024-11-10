@@ -11,22 +11,22 @@ clear;clc;close all
 fprintf('Running in flight navigation...\n')
 
 % Get reference trajectory data
-refTraj = open('correct_1d_flight.mat');
+refTraj = open('data/straightUpFlight.mat');
 
 mcConfig.loopSize = length(refTraj.log.loggedData.time);
 
 refAccelIMUFlat = zeros(length(mcConfig.loopSize),3);
-% for i = 1:mcConfig.loopSize
-%     wbfb = refTraj.log.loggedData.angVel(i,:)';
-%     x1f = refTraj.log.loggedData.posFlat(i,:)';
-%     v1f = refTraj.log.loggedData.velFlat(i,:)';
-%     a1f = refTraj.log.loggedData.accelFlat(i,:)';
-%     qbf = refTraj.log.loggedData.q_bf(i,:)';
-%     r12b = [refTraj.log.loggedData.CG(i) - 1;0;0];
-%     v12b = [0.0069;0;0];
-%     [~,~,a] = state2imu(wbfb, x1f, v1f, a1f, qbf, r12b, v12b);
-%     refAccelIMUFlat(i,:) = a';
-% end
+for i = 1:mcConfig.loopSize
+    wbfb = refTraj.log.loggedData.angVel(i,:)';
+    x1f = refTraj.log.loggedData.posFlat(i,:)';
+    v1f = refTraj.log.loggedData.velBody(i,:)';
+    a1f = refTraj.log.loggedData.accelFlat(i,:)';
+    qbf = refTraj.log.loggedData.q_bf(i,:)';
+    r12b = [refTraj.log.loggedData.CG(i) - 1;0;0];
+    v12b = [0.0069;0;0];
+    [~,~,a] = state2imu(wbfb, x1f, v1f, a1f, qbf, r12b, v12b);
+    refAccelIMUFlat(i,:) = a';
+end
 
 % Generate sensor data
 % TODO move this into the monte carlo
@@ -40,12 +40,16 @@ refAccelIMUNED = [refAccelIMUFlat(:,3), refAccelIMUFlat(:,2), -1 .* refAccelIMUF
 
 sensedPosLLA = GPS(refPosNED, refVelNED); % input in NED frame
 sensedPosNED = lla2ned(sensedPosLLA,refPosLLA,'flat'); % assume flat earth
-sensedPosFlat = [-1 .* sensedPosNED(:,3), sensedPosNED(:,2), sensedPosNED(:,1)];
+sensedPosFlat = [sensedPosNED(:,3), sensedPosNED(:,2), sensedPosNED(:,1)];
 
 % VNED = vehicle carried NED
 q_fv = quaternion([0.707 0 -0.707 0]);
 q_bv = quaternion(refTraj.log.loggedData.q_bf) * q_fv;
-[sensedAccel, sensedAngVel, mag_reading] = IMU(refAccelIMUNED,refTraj.log.loggedData.angVel,q_bv);
+[sensedAccel, sensedAngVel, mag_reading] = IMU(refAccelIMUNED,refTraj.log.loggedData.angVel); %q_bv
+sensedAccel(:,2) = -1.*sensedAccel(:,2);
+sensedAccelTemp = sensedAccel(:,1);
+sensedAccel(:,1) = sensedAccel(:,3);
+sensedAccel(:,3) = sensedAccelTemp;
 sensedData.posFlat = sensedPosFlat;
 sensedData.accelerometer = sensedAccel;
 sensedData.gyro = sensedAngVel;
@@ -57,19 +61,17 @@ mcConfig.tStep = 0.01;
 % Tune EKF params
 mcConfig.x_n0 = [0;0;0;0;0;0];
 p = 0.01;
-mcConfig.P_n0 = [p p p 0 0 0;
-                 p p p 0 0 0;
-                 p p p 0 0 0;
-                 0 0 0 p p p;
-                 0 0 0 p p p;
-                 0 0 0 p p p]; % error covariance
-sigma_a = 0.01;
-mcConfig.Q = sigma_a^2 .* [(mcConfig.tStep^4)/4, (mcConfig.tStep^3)/2, (mcConfig.tStep^2)/2,                    0,                    0,                    0;
-                           (mcConfig.tStep^3)/2,     mcConfig.tStep^2,       mcConfig.tStep,                    0,                    0,                    0;
-                           (mcConfig.tStep^2)/2,       mcConfig.tStep,                    1,                    0,                    0,                    0;
-                                              0,                    0,                    0, (mcConfig.tStep^4)/4, (mcConfig.tStep^3)/2, (mcConfig.tStep^2)/2;
-                                              0,                    0,                    0, (mcConfig.tStep^3)/2,     mcConfig.tStep^2,       mcConfig.tStep;
-                                              0,                    0,                    0, (mcConfig.tStep^2)/2,       mcConfig.tStep,                    1];
+mcConfig.P_n0 = 0.01 .* eye(6);
+sigma_a = 1e-6;
+mcConfig.Q = sigma_a^2 .* [(mcConfig.tStep^4)/4, (mcConfig.tStep^3)/2,                    0,                    0,                    0,                    0;
+                           (mcConfig.tStep^3)/2,     mcConfig.tStep^2,                    0,                    0,                    0,                    0;
+                                              0,                    0, (mcConfig.tStep^4)/4, (mcConfig.tStep^3)/2,                    0,                    0;
+                                              0,                    0, (mcConfig.tStep^3)/2,     mcConfig.tStep^2,                    0,                    0;
+                                              0,                    0,                    0,                    0, (mcConfig.tStep^4)/4, (mcConfig.tStep^3)/2;
+                                              0,                    0,                    0,                    0, (mcConfig.tStep^3)/2,     mcConfig.tStep^2];
+mcConfig.R = [0.1 0 0; % measurment covariance
+              0 1e-6 0;
+              0 0 1e-6];
 mcConfig.R = [0.01 0 0; % measurment covariance
               0 0.1 0;
               0 0 0.1];

@@ -64,11 +64,13 @@ function f = state_transition_fn(ekf,atdf,sensor)
     % Calculates next state for translational EKF
     a_b = sensor.accelerometer;
 
-    a_f = quat_rotate(atdf.q_current',a_b);
+    % a_f = quat_rotate(atdf.q_current',a_b);
+    % a_f = quat_rotate(atdf.q_current',a_b);
+    a_f = a_b;
 
     f1 = ekf.x_n(1) + ekf.x_n(2)*ekf.dt + 0.5*ekf.dt^2*a_f(1); % 3rd term negligible
     f2 = ekf.x_n(2) + ekf.dt*a_f(1);
-    f3 = ekf.x_n(3) + ekf.x_n(4) + 0.5*ekf.dt^2*a_f(2);
+    f3 = ekf.x_n(3) + ekf.x_n(4)*ekf.dt + 0.5*ekf.dt^2*a_f(2);
     f4 = ekf.x_n(4) + ekf.dt*a_f(2);
     f5 = ekf.x_n(5) + ekf.x_n(6)*ekf.dt + 0.5*ekf.dt^2*a_f(3);
     f6 = ekf.x_n(6) + ekf.dt*a_f(3);

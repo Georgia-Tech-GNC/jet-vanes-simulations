@@ -11,22 +11,22 @@ clear;clc;close all
 fprintf('Running in flight navigation...\n')
 
 % Get reference trajectory data
-refTraj = open('6dof_traj.mat');
+refTraj = open('correct_1d_flight.mat');
 
 mcConfig.loopSize = length(refTraj.log.loggedData.time);
 
 refAccelIMUFlat = zeros(length(mcConfig.loopSize),3);
-for i = 1:mcConfig.loopSize
-    wbfb = refTraj.log.loggedData.angVel(i,:)';
-    x1f = refTraj.log.loggedData.posFlat(i,:)';
-    v1f = refTraj.log.loggedData.velFlat(i,:)';
-    a1f = refTraj.log.loggedData.accelFlat(i,:)';
-    qbf = refTraj.log.loggedData.q_bf(i,:)';
-    r12b = [refTraj.log.loggedData.CG(i) - 1;0;0];
-    v12b = [0.0069;0;0];
-    [~,~,a] = state2imu(wbfb, x1f, v1f, a1f, qbf, r12b, v12b);
-    refAccelIMUFlat(i,:) = a';
-end
+% for i = 1:mcConfig.loopSize
+%     wbfb = refTraj.log.loggedData.angVel(i,:)';
+%     x1f = refTraj.log.loggedData.posFlat(i,:)';
+%     v1f = refTraj.log.loggedData.velFlat(i,:)';
+%     a1f = refTraj.log.loggedData.accelFlat(i,:)';
+%     qbf = refTraj.log.loggedData.q_bf(i,:)';
+%     r12b = [refTraj.log.loggedData.CG(i) - 1;0;0];
+%     v12b = [0.0069;0;0];
+%     [~,~,a] = state2imu(wbfb, x1f, v1f, a1f, qbf, r12b, v12b);
+%     refAccelIMUFlat(i,:) = a';
+% end
 
 % Generate sensor data
 % TODO move this into the monte carlo

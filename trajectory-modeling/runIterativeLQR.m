@@ -3,7 +3,7 @@
 clear;clc;close all
 
 %% DEFINE FLAGS
-testConfig.runClosedLoop = 1; % 1 - run closed loop
+testConfig.runClosedLoop = 0; % 1 - run closed loop
                               % 0 - run open loop
 
 % Flag that enables relooping thru the ode solver to obtain
@@ -18,6 +18,8 @@ testConfig.applyPeriodicWindGusts = 1; % 1 - apply periodic wind effects
                                        % 0 - apply constant wind effects
 testConfig.useLatinHyperCubeSampling = 0; % 1 - use LHS sampling
                                           % 0 - use normal random sampling
+testConfig.useAero = 0; % 1 - include aerodynamic effects
+                        % 0 - no aerodynamic effects
 
 %% DEFINE CONFIG
 % Num of Monte Carlo runs
@@ -44,14 +46,14 @@ testConfig.tSpan = 0:testConfig.tStep:testConfig.simTime;
 testConfig.initState = [0; % px
                       0; % py
                       0; % pz
-                      0.001; % vx
+                      0; % vx % 0.001
                       0; % vy
                       0; % vz
                       1; % q0
                       0; % q1
                       0; % q2
                       0; % q3
-                      0.001; % wx
+                      0; % wx  0.001
                       0; % wy
                       0]; % wz
 testConfig.CG0 = 2.433; % initial CG from tip of nose (m)

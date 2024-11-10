@@ -41,6 +41,7 @@ function [xDot,log] = rocketModel(t,x,config)
     % invBaseIb = config.invBaseIb;
     radius = config.radius;
     g = config.g;
+    launchRail = config.launchRail;
     burnTime = config.burnTime;
     wetMOI = config.wetMOI;
     dryMOI = config.dryMOI;
@@ -226,6 +227,15 @@ function [xDot,log] = rocketModel(t,x,config)
     
     % stack components
     xDot = [p_f_dot; v_b_dot; q_bf_dot; wbf_b_dot];
+
+    if xDot(1) <= launchRail    %control some states while stil on launch rail
+    
+        xDot(2:3) = 0;          %control y and z positions
+        xDot(5:6) = 0;          %control y and z velocities
+        xDot(7:10) = 0;         %control quaternion derivatives
+        xDot(11:13) = 0;        %control angular velocities
+
+    end
     
     % add to log
     log.alpha = alpha;

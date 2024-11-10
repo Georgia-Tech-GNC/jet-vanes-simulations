@@ -66,6 +66,7 @@ testConfig.dryMOI = [0.2036 0 0;
                    0 18.99 0;
                    0 0 18.988];
 testConfig.g = 9.81;
+testConfig.launchRail = 2.83; %length of launch rail (m)
 testConfig.peakThrust = 2262; % N
 testConfig.burnTime = 13.1;
 testConfig.thrustCurve = generate_thrust_curve(testConfig.peakThrust, testConfig.burnTime); %2000 N T_max, 13 seconds burn time

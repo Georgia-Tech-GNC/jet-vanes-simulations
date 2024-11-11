@@ -11,7 +11,8 @@ clear;clc;close all
 fprintf('Running in flight navigation...\n')
 
 % Get reference trajectory data
-refTraj = open('data/straightUpFlight.mat');
+% refTraj = open('data/correct_1d_flight.mat');
+refTraj = open('data/JV1.mat');
 
 mcConfig.loopSize = length(refTraj.log.loggedData.time);
 
@@ -27,6 +28,8 @@ for i = 1:mcConfig.loopSize
     [~,~,a] = state2imu(wbfb, x1f, v1f, a1f, qbf, r12b, v12b);
     refAccelIMUFlat(i,:) = a';
 end
+refAccelIMUFlat = refTraj.log.loggedData.accelFlat;
+
 
 % Generate sensor data
 % TODO move this into the monte carlo
@@ -40,7 +43,7 @@ refAccelIMUNED = [refAccelIMUFlat(:,3), refAccelIMUFlat(:,2), -1 .* refAccelIMUF
 
 sensedPosLLA = GPS(refPosNED, refVelNED); % input in NED frame
 sensedPosNED = lla2ned(sensedPosLLA,refPosLLA,'flat'); % assume flat earth
-sensedPosFlat = [sensedPosNED(:,3), sensedPosNED(:,2), sensedPosNED(:,1)];
+sensedPosFlat = [-sensedPosNED(:,3), sensedPosNED(:,2), sensedPosNED(:,1)];
 
 % VNED = vehicle carried NED
 q_fv = quaternion([0.707 0 -0.707 0]);
@@ -51,30 +54,28 @@ sensedAccelTemp = sensedAccel(:,1);
 sensedAccel(:,1) = sensedAccel(:,3);
 sensedAccel(:,3) = sensedAccelTemp;
 sensedData.posFlat = sensedPosFlat;
-sensedData.accelerometer = sensedAccel;
+sensedData.accelerometer = sensedAccel - [9.8 0 0];
 sensedData.gyro = sensedAngVel;
 sensedData.time = refTraj.log.loggedData.time;
 mcConfig.sensedData = sensedData;
 
-mcConfig.tStep = 0.01;
+mcConfig.tStep = 0.1;
 
 % Tune EKF params
 mcConfig.x_n0 = [0;0;0;0;0;0];
 p = 0.01;
 mcConfig.P_n0 = 0.01 .* eye(6);
-sigma_a = 1e-6;
+sigma_a = 10;
 mcConfig.Q = sigma_a^2 .* [(mcConfig.tStep^4)/4, (mcConfig.tStep^3)/2,                    0,                    0,                    0,                    0;
                            (mcConfig.tStep^3)/2,     mcConfig.tStep^2,                    0,                    0,                    0,                    0;
                                               0,                    0, (mcConfig.tStep^4)/4, (mcConfig.tStep^3)/2,                    0,                    0;
                                               0,                    0, (mcConfig.tStep^3)/2,     mcConfig.tStep^2,                    0,                    0;
                                               0,                    0,                    0,                    0, (mcConfig.tStep^4)/4, (mcConfig.tStep^3)/2;
                                               0,                    0,                    0,                    0, (mcConfig.tStep^3)/2,     mcConfig.tStep^2];
-mcConfig.R = [0.1 0 0; % measurment covariance
-              0 1e-6 0;
-              0 0 1e-6];
 mcConfig.R = [0.01 0 0; % measurment covariance
               0 0.1 0;
               0 0 0.1];
+% mcConfig.Q = mcConfig.Q .* 1e20;
 
 % Initialize EKF variables
 mcConfig.tekf = makeTEKFstruct(6,3,mcConfig.x_n0,mcConfig.P_n0,mcConfig.Q,mcConfig.R);

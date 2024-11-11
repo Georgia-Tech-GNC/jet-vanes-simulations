@@ -231,4 +231,8 @@ function log = solveIterativeLQR(testConfig)
     fprintf("Finished Iterative LQR Monte Carlo runs!\n")
     toc
 
+    if(testConfig.saveToMAT)
+        save(strcat('data/',testConfig.missionName), 'log');
+    end
+    
 end

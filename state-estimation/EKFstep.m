@@ -30,6 +30,7 @@ tekf.h = observation_fn(tekf);
 tekf.dhdx = observation_jacob(tekf);
 tekf.K_n = kalman_gain(tekf);
 tekf.x_n = update_state(tekf);
+% temp = tekf.x_n
 tekf.P_n = update_covariance(tekf);
 
 % Predict
@@ -54,6 +55,7 @@ atdf.q_current = atdf.q_new;
 % want to output a config struct with an updated tekf and atdf
 configOut = config; % make sure everything else in the config output remains the same
 configOut.tekf = tekf;
+% temp = configOut.tekf.x_n
 configOut.atdf = atdf;
 
 end
@@ -64,11 +66,12 @@ function f = state_transition_fn(ekf,atdf,sensor)
     % Calculates next state for translational EKF
     a_b = sensor.accelerometer;
 
-    a_f = quat_rotate(atdf.q_current',a_b);
+%     a_f = quat_rotate(atdf.q_current',a_b);
+    a_f = a_b;
 
     f1 = ekf.x_n(1) + ekf.x_n(2)*ekf.dt + 0.5*ekf.dt^2*a_f(1); % 3rd term negligible
     f2 = ekf.x_n(2) + ekf.dt*a_f(1);
-    f3 = ekf.x_n(3) + ekf.x_n(4) + 0.5*ekf.dt^2*a_f(2);
+    f3 = ekf.x_n(3) + ekf.x_n(4)*ekf.dt + 0.5*ekf.dt^2*a_f(2);
     f4 = ekf.x_n(4) + ekf.dt*a_f(2);
     f5 = ekf.x_n(5) + ekf.x_n(6)*ekf.dt + 0.5*ekf.dt^2*a_f(3);
     f6 = ekf.x_n(6) + ekf.dt*a_f(3);

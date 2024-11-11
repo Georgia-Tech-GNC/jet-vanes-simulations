@@ -106,6 +106,9 @@ function log = solveIterativeLQR(testConfig)
                 tempMClog(lqrIndex).l_p = zeros(length(traj.t),1);
                 tempMClog(lqrIndex).n_a = zeros(length(traj.t),1);
                 tempMClog(lqrIndex).n_r = zeros(length(traj.t),1);
+                tempMClog(lqrIndex).accelFlat = zeros(length(traj.t),3);
+                tempMClog(lqrIndex).velFlat = zeros(length(traj.t),3);
+                tempMClog(lqrIndex).accelBody = zeros(length(traj.t),3);
 
                 
 
@@ -121,6 +124,9 @@ function log = solveIterativeLQR(testConfig)
                     tempMClog(lqrIndex).l_p(i,:) = modelLog.l_p;
                     tempMClog(lqrIndex).n_a(i,:) = modelLog.n_a;
                     tempMClog(lqrIndex).n_r(i,:) = modelLog.n_r;
+                    tempMClog(lqrIndex).accelFlat(i,:) = modelLog.accelFlat;
+                    tempMClog(lqrIndex).velFlat(i,:) = modelLog.velFlat;
+                    tempMClog(lqrIndex).accelBody(i,:) = modelLog.accelBody;
                     
                 end
             end
@@ -187,6 +193,10 @@ function log = solveIterativeLQR(testConfig)
             tempLoggedData.l_p = vertcat(tempMClog.l_p);
             tempLoggedData.n_a = vertcat(tempMClog.n_a);
             tempLoggedData.n_r = vertcat(tempMClog.n_r);
+            tempLoggedData.velFlat = vertcat(tempMClog.velFlat);
+            tempLoggedData.accelFlat = vertcat(tempMClog.accelFlat);
+            tempLoggedData.accelBody = vertcat(tempMClog.accelBody);
+            
             
         end
 
@@ -221,4 +231,8 @@ function log = solveIterativeLQR(testConfig)
     fprintf("Finished Iterative LQR Monte Carlo runs!\n")
     toc
 
+    if(testConfig.saveToMAT)
+        save(strcat('data/',testConfig.missionName), 'log');
+    end
+    
 end

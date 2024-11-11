@@ -228,3 +228,19 @@ ylabel('moment (Nm)','FontSize', 12)
 xlabel('time (s)','FontSize', 12)
 grid on
 legend('l_p','n_a','n_r','MA_b')
+
+%%
+figure(13)
+
+% plot(log.loggedData.time,log.loggedData.posFlat(:,1))
+% hold on
+% plot(log.loggedData.time,log.loggedData.velFlat(:,1))
+% hold on
+% plot(log.loggedData.time,log.loggedData.accelFlat(:,1))
+% hold on
+plot(log.loggedData.time,log.loggedData.accelBody(:,1))
+
+title('Data')
+xlabel('time (s)','FontSize', 12)
+grid on
+legend('posFlat','velFlat','accelFlat','accelBody')

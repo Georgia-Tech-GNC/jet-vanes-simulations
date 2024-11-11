@@ -36,8 +36,8 @@ for runIndex = 1:numRuns
         % Set output config as next iteration's input config
         config = configOut;
 
-        tempLog.posFlat(index,:) = configOut.tekf.x_n(1:3)';
-        tempLog.velFlat(index,:) = configOut.tekf.x_n(4:6)';
+        tempLog.posFlat(index,:) = configOut.tekf.x_n([1 3 5])';
+        tempLog.velFlat(index,:) = configOut.tekf.x_n([2 4 6])';
         tempLog.q_bf(index,:) = configOut.atdf.q_current';
         tempLog.angVel(index,:) = [0 0 0];
 

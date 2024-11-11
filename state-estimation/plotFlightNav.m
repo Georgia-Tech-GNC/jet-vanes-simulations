@@ -333,3 +333,35 @@ han.XLabel.Visible='on';
 han.YLabel.Visible='on';
 xlabel(han,'time (s)');
 title(han,'Quaternion');
+
+%% GPS measurements
+fig = figure(8)
+
+subplot(3,1,1)
+plot(log.loggedData.time,sensedData.posFlat(:,1));
+hold on
+plot(log.loggedData.time, refTraj.log.loggedData.posFlat(:,1));
+grid on
+ylabel('p_x (m)')
+legend('GPS','PosFlat')
+
+subplot(3,1,2)
+plot(log.loggedData.time,sensedData.posFlat(:,2));
+hold on
+plot(log.loggedData.time, refTraj.log.loggedData.posFlat(:,2));
+grid on
+ylabel('p_y (m)')
+
+subplot(3,1,3)
+plot(log.loggedData.time,sensedData.posFlat(:,3));
+hold on
+plot(log.loggedData.time, refTraj.log.loggedData.posFlat(:,3));
+grid on
+ylabel('p_z (m)')
+
+% han=axes(fig,'visible','off'); 
+% han.Title.Visible='on';
+% han.XLabel.Visible='on';
+% han.YLabel.Visible='on';
+xlabel('time (s)');
+title('GPS Readings');

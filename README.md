@@ -4,7 +4,6 @@ This is the full reposiory for the simulations for the Jet Vanes rocket for GT G
 
 The following software tools are required for contributing to the jet vanes simulations repository:
 - [MATLAB](https://www.mathworks.com/help/install/install-products.html) (2022b or higher)
-- [Simulink](https://www.mathworks.com/help/install/install-products.html) (2022b or higher)
 - [Git](https://git-scm.com/downloads)
   - Used for maintaining and updating the jet vanes sims repo
 

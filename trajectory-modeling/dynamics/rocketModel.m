@@ -174,6 +174,9 @@ function [xDot,log] = rocketModel(t,x,config)
     %     MT_bz = -35;
     % end
     MT_b = [MT_bx;MT_by;MT_bz];
+    Tpeak = config.actuatorParam(1);
+    biasAng = config.actuatorParam(2);
+    servoAngs = actuatorModel(MT_b,Tpeak,t,biasAng);
 
     
 
@@ -324,5 +327,6 @@ function [xDot,log] = rocketModel(t,x,config)
     log.l_p = l_p;
     log.n_a = n_a;
     log.n_r = n_r;
+    log.servoAngs = servoAngs;
     
 end

@@ -69,9 +69,6 @@ function [FA_b,MA_b,l_p_curr,n_a_curr,n_r_curr] = calcAeroBody3(alpha,vel,rho,CG
 
     % Moment about OpenRocket CG0
     % MA_b_CG0 = [0;0;Mo(alphaDeg,vel,rho)];
-
-    vel
-    angVel
     if vel == 0
         MA_b_CG0_x = 0;
         l_p_curr = 0;

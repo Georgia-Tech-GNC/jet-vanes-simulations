@@ -29,7 +29,7 @@ function log = solveIterativeLQR(testConfig)
         if testConfig.useLatinHyperCubeSampling
             mcParams = getLatinHyperCubeSample(testConfig.xlsxFile,runIndex);
         else
-            mcParams = getRandomSample(testConfig.xlsxFile,runIndex);
+            mcParams = getRandomSample(testConfig.xlsxFile,runIndex,numRuns);
         end
 
         for lqrIndex = 1:numIntervals
@@ -41,6 +41,7 @@ function log = solveIterativeLQR(testConfig)
 
             %% Add monte carlo params to input config
             config.windParam = mcParams.windParam;
+            config.actuatorParam = mcParams.actuatorParam;
             config.wetMass = mcParams.wetMass;
             config.dryMass = mcParams.dryMass;
             config.peakThrust = mcParams.peakThrust;
@@ -106,6 +107,7 @@ function log = solveIterativeLQR(testConfig)
                 tempMClog(lqrIndex).l_p = zeros(length(traj.t),1);
                 tempMClog(lqrIndex).n_a = zeros(length(traj.t),1);
                 tempMClog(lqrIndex).n_r = zeros(length(traj.t),1);
+                tempMClog(lqrIndex).servoAngs = zeros(length(traj.t),4);
 
                 
 
@@ -121,6 +123,7 @@ function log = solveIterativeLQR(testConfig)
                     tempMClog(lqrIndex).l_p(i,:) = modelLog.l_p;
                     tempMClog(lqrIndex).n_a(i,:) = modelLog.n_a;
                     tempMClog(lqrIndex).n_r(i,:) = modelLog.n_r;
+                    tempMClog(lqrIndex).servoAngs(i,:) = modelLog.servoAngs;
                     
                 end
             end
@@ -176,6 +179,7 @@ function log = solveIterativeLQR(testConfig)
         tempLoggedData.q_bf = vertcat(tempMClog.q_bf);
         tempLoggedData.angVel = vertcat(tempMClog.angVel);
 
+
         if config.calcXdots == 1
             tempLoggedData.angleOfAttack = vertcat(tempMClog.angleOfAttack);
             tempLoggedData.sideslipAngle = vertcat(tempMClog.sideslipAngle);
@@ -187,6 +191,7 @@ function log = solveIterativeLQR(testConfig)
             tempLoggedData.l_p = vertcat(tempMClog.l_p);
             tempLoggedData.n_a = vertcat(tempMClog.n_a);
             tempLoggedData.n_r = vertcat(tempMClog.n_r);
+            tempLoggedData.servoAngs = vertcat(tempMClog.servoAngs);
             
         end
 

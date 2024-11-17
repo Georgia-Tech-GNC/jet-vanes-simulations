@@ -1,4 +1,4 @@
-function mcParams = getRandomSample(xlsxFile,runIndex)
+function mcParams = getRandomSample(xlsxFile,runIndex,numRuns)
 %% getRandomSample
 
     xlsxFile = readcell(xlsxFile);
@@ -8,6 +8,13 @@ function mcParams = getRandomSample(xlsxFile,runIndex)
 
     windParam = [gustAmplitude gustLength];
 
+    actuatorFile = readcell('VaneDeflectionAngles.xlsx','Sheet','ServoBias');
+    minTpeak = actuatorFile{2,4};
+    maxTpeak = actuatorFile{2,5};
+    Tp = minTpeak + (runIndex-1)*((maxTpeak-minTpeak)/numRuns);
+    servoBias = random(makedist(actuatorFile{(runIndex+1),1},'mu',actuatorFile{(runIndex+1),2},'sigma',actuatorFile{(runIndex+1),3}/3));
+
+    actuatorParam = [Tp servoBias];
 
     %% INSERT NEW MONTE CARLO PARAM (READ FROM EXCEL SHEET) HERE
     wetMass = 38.87;% update to read from excel sheet
@@ -25,6 +32,7 @@ function mcParams = getRandomSample(xlsxFile,runIndex)
 
     %% UPDATE OUTPUT STRUCT
     mcParams.windParam = windParam;
+    mcParams.actuatorParam = actuatorParam;
     mcParams.wetMass = wetMass;
     mcParams.dryMass = dryMass;
     mcParams.peakThrust = peakThrust;

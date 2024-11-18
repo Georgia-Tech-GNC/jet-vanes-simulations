@@ -228,13 +228,18 @@ function [xDot,log] = rocketModel(t,x,config)
     % stack components
     xDot = [p_f_dot; v_b_dot; q_bf_dot; wbf_b_dot];
 
-    if xDot(1) <= launchRail    %control some states while stil on launch rail
+    if px <= launchRail    %control some states while stil on launch rail
     
         xDot(2:3) = 0;          %control y and z positions
         xDot(5:6) = 0;          %control y and z velocities
         xDot(7:10) = 0;         %control quaternion derivatives
         xDot(11:13) = 0;        %control angular velocities
 
+    end
+    
+    if xDot(1) < 0 | xDot(4) < 0
+        xDot(1) = 0;
+        xDot(4) = 0;
     end
     
     % add to log

@@ -291,7 +291,7 @@ function [xDot,log] = rocketModel(t,x,config)
     F_b = FG_b + FT_b + FA_b;
     v_b_dot = (1/m)*F_b - cross(wbf_b, v_b);
     
-    % quaternion eqns of motion
+    % quaternion eqns of motionwbf
     q0_dot = 0.5 * (-wx*q1 - wy*q2 - wz*q3);
     q1_dot = 0.5 * (wx*q0 + wz*q2 - wy*q3);
     q2_dot = 0.5 * (wy*q0 - wz*q1 + wx*q3);

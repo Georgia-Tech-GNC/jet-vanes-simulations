@@ -40,7 +40,8 @@ function log = solveIterativeLQR(testConfig)
             config = testConfig;
 
             %% Add monte carlo params to input config
-            config.windParam = mcParams.windParam;
+            %config.windParam = mcParams.windParam;
+            config.windParam = [0,5]; %enter values to test wind speeds and gust lengths
             config.wetMass = mcParams.wetMass;
             config.dryMass = mcParams.dryMass;
             config.peakThrust = mcParams.peakThrust;

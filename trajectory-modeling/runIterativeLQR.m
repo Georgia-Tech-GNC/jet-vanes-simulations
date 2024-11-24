@@ -6,7 +6,7 @@ clear;clc;close all
 testConfig.missionName = 'JV1';
 
 %% DEFINE FLAGS
-testConfig.runClosedLoop = 1; % 1 - run closed loop
+testConfig.runClosedLoop = 0; % 1 - run closed loop
                               % 0 - run open loop
 
 % Flag that enables relooping thru the ode solver to obtain
@@ -17,7 +17,7 @@ testConfig.calcXdots = 1; % 1 - reloop thru xdots
 testConfig.runLinearModel = 0;
 testConfig.applyWind = 1; % 1 - apply wind effects
                           % 0 - don't apply wind
-testConfig.applyPeriodicWindGusts = 1; % 1 - apply periodic wind effects
+testConfig.applyPeriodicWindGusts = 0; % 1 - apply periodic wind effects
                                        % 0 - apply constant wind effects
 testConfig.useLatinHyperCubeSampling = 0; % 1 - use LHS sampling
                                           % 0 - use normal random sampling
@@ -41,14 +41,14 @@ testConfig.numInputs = 3;
 
 testConfig.tStep = 0.01; % ode solver t step
 % localSimTime is for debugging purposes
-testConfig.localSimTime = 12; % linear model propagation time
+testConfig.localSimTime = 5; % linear model propagation time
 % note: cannot increase more than 12 sec right now bc the the LQR gain selector is only
 % valid for up to 12 sec
-testConfig.simTime = 12; % overall simulation end time
+testConfig.simTime = 5; % overall simulation end time
 testConfig.simHz = 1/testConfig.tStep;
 testConfig.tSpan = 0:testConfig.tStep:testConfig.simTime;
 
-testConfig.initState = [0; % px
+testConfig.initState = [1; % px
                       0; % py
                       0; % pz
                       0.001; % vx % 0.001
@@ -68,6 +68,7 @@ testConfig.diameter = 0.203; % m
 testConfig.radius = testConfig.diameter/2;
 testConfig.gravity = 9.81; % m/s^2
 testConfig.g = 9.81;
+testConfig.launchRail = 3.83;
 
 % Use impulses
 impulse_x = generateImpulse(0,0.0,1,2,testConfig.tSpan);

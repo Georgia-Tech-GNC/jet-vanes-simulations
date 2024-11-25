@@ -348,10 +348,10 @@ function [xDot,log] = rocketModel(t,x,config)
     log.FA_b = FA_b';
     log.velFlat = p_f_dot'; % should be [1x3]
     log.accelFlat = quat_rotate(quatconj(q_bf),real(v_b_dot)');
-    q_bf
-    temp = log.accelFlat
+    q_bf;
+    temp = log.accelFlat;
     log.accelBody = quat_rotate(q_bf,log.accelFlat); % may not be correct
-    tempb = log.accelBody
+    tempb = log.accelBody;
     log.l_p = l_p;
     log.n_a = n_a;
     log.n_r = n_r;

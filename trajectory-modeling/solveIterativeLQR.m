@@ -41,7 +41,7 @@ function log = solveIterativeLQR(testConfig)
 
             %% Add monte carlo params to input config
             %config.windParam = mcParams.windParam;
-            config.windParam = [0,5]; %enter values to test wind speeds and gust lengths
+            config.windParam = testConfig.windParam; 
             config.wetMass = mcParams.wetMass;
             config.dryMass = mcParams.dryMass;
             config.peakThrust = mcParams.peakThrust;
@@ -232,8 +232,8 @@ function log = solveIterativeLQR(testConfig)
     fprintf("Finished Iterative LQR Monte Carlo runs!\n")
     toc
 
-    if(testConfig.saveToMAT)
-        save(strcat('data/',testConfig.missionName), 'log');
-    end
+    %if(testConfig.saveToMAT)
+    %    save(strcat('data/',testConfig.missionName), 'log');
+    %end
     
 end

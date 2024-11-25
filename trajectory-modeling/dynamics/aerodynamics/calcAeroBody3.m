@@ -71,14 +71,15 @@ function [FA_b,MA_b,l_p_curr,n_a_curr,n_r_curr] = calcAeroBody3(alpha,vel,rho,CG
     % Moment about OpenRocket CG0
     % MA_b_CG0 = [0;0;Mo(alphaDeg,vel,rho)];
 
-    vel
-    angVel
+    vel;
+    angVel;
     if vel == 0
         MA_b_CG0_x = 0;
         l_p_curr = 0;
     else
         l_p_curr = l_p(rho,vel,angVel(1));
-        MA_b_CG0_x = l_p_curr;
+        %MA_b_CG0_x = l_p_curr;
+        MA_b_CG0_x = 0; % ONLY FOR WIND TESTING
     end
     MA_b_CG0_y = 0;
     n_a_curr = n_a(alphaDeg,vel,rho);

@@ -26,6 +26,10 @@ testConfig.useAero = 1; % 1 - include aerodynamic effects
 testConfig.saveToMAT = 1; % 1 - save logged data to mat file
                           % 0 - don't save logged data to mat file
 
+testConfig.windParam = [0 5]; %enter values to test wind speeds and gust lengths
+    % First parameter: wind speed (m/s)
+    % Second parameter: gust length (m)
+
 %% DEFINE CONFIG
 % Num of Monte Carlo runs
 numRuns = 1; %4
@@ -41,10 +45,10 @@ testConfig.numInputs = 3;
 
 testConfig.tStep = 0.01; % ode solver t step
 % localSimTime is for debugging purposes
-testConfig.localSimTime = 5; % linear model propagation time
+testConfig.localSimTime = 6; % linear model propagation time
 % note: cannot increase more than 12 sec right now bc the the LQR gain selector is only
 % valid for up to 12 sec
-testConfig.simTime = 5; % overall simulation end time
+testConfig.simTime = 6; % overall simulation end time
 testConfig.simHz = 1/testConfig.tStep;
 testConfig.tSpan = 0:testConfig.tStep:testConfig.simTime;
 
@@ -71,18 +75,18 @@ testConfig.g = 9.81;
 testConfig.launchRail = 3.83;
 
 % Use impulses
-impulse_x = generateImpulse(0,0.0,1,2,testConfig.tSpan);
-impulse_x(1:102) = 0; % if impulse at t-0.0, huge discontinuity occurs
-impulse_y = generateImpulse(0.0,0.00,10,200,testConfig.tSpan);
-impulse_z = generateImpulse(0,0.00,1,2,testConfig.tSpan);
-impulse_z(100:200:end) = -impulse_z(100:200:end);
-impulse_z(101:200:end) = -impulse_z(101:200:end);
-impulse_z(102:200:end) = -impulse_z(102:200:end);
-impulse_z(1:102) = 0;
+% impulse_x = generateImpulse(0,0.0,1,2,testConfig.tSpan);
+% impulse_x(1:102) = 0; % if impulse at t-0.0, huge discontinuity occurs
+% impulse_y = generateImpulse(0.0,0.00,10,200,testConfig.tSpan);
+% impulse_z = generateImpulse(0,0.00,1,2,testConfig.tSpan);
+% impulse_z(100:200:end) = -impulse_z(100:200:end);
+% impulse_z(101:200:end) = -impulse_z(101:200:end);
+% impulse_z(102:200:end) = -impulse_z(102:200:end);
+% impulse_z(1:102) = 0;
 % impulse_z(:) = 0;
 
-impulse = [impulse_x impulse_y impulse_z];
-testConfig.uSpan = impulse;
+% impulse = [impulse_x impulse_y impulse_z];
+% testConfig.uSpan = impulse;
 
 testConfig.uSpan = zeros(length(testConfig.tSpan),3);
 

@@ -1,8 +1,7 @@
 function[processSigmaPoints] = processModel(sigmaPoints,num_states,dt)
 
     syms a rho CG m v T g Ib inv_Ib wetMOI dryMOI dryMass wetMass burn_time initialCG finalCG Lmag D_a 
-    syms px py pz vx vy vz q0 q1 q2 q3 wx wy wz
-    
+
     processSigmaPoints = zeros(num_states,2*num_states+1);
 
     wetMOI = [0.2109 0 0; 0 21.1212 0; 0 0 21.1202];

@@ -67,10 +67,12 @@ function[predicted_state,predicted_cov] = predict(state, covariance, time_elapse
     D_a = 0.46875*rho*v^2*(0.00253*a^2+0.13932);
     Mo = (a .* ((4.12421 ./ (27.81553 + 16.83430 .* sqrt(1 - (v./1097.40).^2))) + -0.00014 .* a + 0.01273)) * 0.6375*rho*v^2;
     MA_b_CG0 = [0;0;Mo];
-    wbf_b_dot = Ib\[Ib(2,2)*wy*wz-Ib(3,3)*wy*wz;Ib(3,3)*wx*wz-Ib(1,1)*wx*wz;Mo+Ib(1,1)*wx*wy-Ib(2,2)*wx*wy];
     %Quaternion rotation matrix and its inverse
     R = [2*(q0^2+q1^2)-1 2*(q1*q2-q0*q3) 2*(q1*q3+q0*q2); 2*(q1*q2+q0*q3) 2*(q0^2+q2^2)-1 2*(q2*q3-q0*q1); 2*(q1*q3-q0*q2) 2*(q2*q3+q0*q1) 2*(q0^2+q3^2)-1];
     inv_R = inv(R);
+
+    %[wx_dot; wy_dot; wz_dot]
+    wbf_b_dot = Ib\[Ib(2,2)*wy*wz-Ib(3,3)*wy*wz;Ib(3,3)*wx*wz-Ib(1,1)*wx*wz;Mo+Ib(1,1)*wx*wy-Ib(2,2)*wx*wy];
     
     
     

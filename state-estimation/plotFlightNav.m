@@ -204,43 +204,39 @@ fig = figure(6)
 
 subplot(3,1,1)
 for runIndex = 1:numRuns
-    plot(log(1).loggedData.time,log(runIndex).loggedData.velFlat(:,1));
+    plot(log(1).loggedData.time,log(runIndex).loggedData.velBody(:,1));
     hold on
 end
 grid on
-plot(log.loggedData.time,refTraj.log.loggedData.velFlat(:,1));
+plot(log.loggedData.time,refTraj.log.loggedData.velBody(:,1));
 hold off
-ylabel('velFlat_x (m)')
+ylabel('velBody_x (m)')
 legend('Estimate','Reference')
 
 subplot(3,1,2)
 for runIndex = 1:numRuns
-    plot(log(1).loggedData.time,log(runIndex).loggedData.velFlat(:,2));
+    plot(log(1).loggedData.time,log(runIndex).loggedData.velBody(:,2));
     hold on
 end
 grid on
-plot(log.loggedData.time,refTraj.log.loggedData.velFlat(:,2));
+plot(log.loggedData.time,refTraj.log.loggedData.velBody(:,2));
 hold off
-ylabel('velFlat_y (m)')
+ylabel('velBody_y (m)')
 legend('Estimate','Reference')
 
 subplot(3,1,3)
 for runIndex = 1:numRuns
-    plot(log(1).loggedData.time,log(runIndex).loggedData.velFlat(:,3));
+    plot(log(1).loggedData.time,log(runIndex).loggedData.velBody(:,3));
     hold on
 end
 grid on
-plot(log.loggedData.time,refTraj.log.loggedData.velFlat(:,3));
+plot(log.loggedData.time,refTraj.log.loggedData.velBody(:,3));
 hold off
-ylabel('velFlat_z (m)')
+ylabel('velBody_z (m)')
 legend('Estimate','Reference')
 
-han=axes(fig,'visible','off'); 
-han.Title.Visible='on';
-han.XLabel.Visible='on';
-han.YLabel.Visible='on';
-xlabel(han,'time (s)');
-title(han,'Velocity');
+xlabel('time (s)');
+title('Velocity');
 
 %% Velocity error
 
@@ -248,7 +244,7 @@ fig = figure(7)
 
 subplot(3,1,1)
 for runIndex = 1:numRuns
-    plot(log(1).loggedData.time,refTraj.log.loggedData.velFlat(:,1) - log(runIndex).loggedData.velFlat(:,1));
+    plot(log(1).loggedData.time,refTraj.log.loggedData.velBody(:,1) - log(runIndex).loggedData.velBody(:,1));
     hold on
 end
 grid on
@@ -257,7 +253,7 @@ ylabel('velFlat_x (m)')
 
 subplot(3,1,2)
 for runIndex = 1:numRuns
-    plot(log(1).loggedData.time,refTraj.log.loggedData.velFlat(:,2) - log(runIndex).loggedData.velFlat(:,2));
+    plot(log(1).loggedData.time,refTraj.log.loggedData.velBody(:,2) - log(runIndex).loggedData.velBody(:,2));
     hold on
 end
 grid on
@@ -266,7 +262,7 @@ ylabel('velFlat_y (m)')
 
 subplot(3,1,3)
 for runIndex = 1:numRuns
-    plot(log(1).loggedData.time,refTraj.log.loggedData.velFlat(:,3) - log(runIndex).loggedData.velFlat(:,3));
+    plot(log(1).loggedData.time,refTraj.log.loggedData.velBody(:,3) - log(runIndex).loggedData.velBody(:,3));
     hold on
 end
 grid on

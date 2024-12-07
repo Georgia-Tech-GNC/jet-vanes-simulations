@@ -44,6 +44,7 @@ refAccelIMUNED = [refAccelIMUFlat(:,3), refAccelIMUFlat(:,2), -1 .* refAccelIMUF
 sensedPosLLA = GPS(refPosNED, refVelNED); % input in NED frame
 sensedPosNED = lla2ned(sensedPosLLA,refPosLLA,'flat'); % assume flat earth
 sensedPosFlat = [-sensedPosNED(:,3), sensedPosNED(:,2), sensedPosNED(:,1)];
+sensedVelFlat = normrnd(refTraj.log.loggedData.velFlat,0);
 
 % VNED = vehicle carried NED
 q_fv = quaternion([0.707 0 -0.707 0]);
@@ -54,6 +55,7 @@ sensedAccelTemp = sensedAccel(:,1);
 sensedAccel(:,1) = sensedAccel(:,3);
 sensedAccel(:,3) = sensedAccelTemp;
 sensedData.posFlat = sensedPosFlat;
+sensedData.velFlat = sensedVelFlat; % for GPS velocity readings
 sensedData.accelerometer = sensedAccel - [9.8 0 0];
 sensedData.gyro = sensedAngVel;
 sensedData.time = refTraj.log.loggedData.time;
@@ -72,13 +74,19 @@ mcConfig.Q = sigma_a^2 .* [(mcConfig.tStep^4)/4, (mcConfig.tStep^3)/2,          
                                               0,                    0, (mcConfig.tStep^3)/2,     mcConfig.tStep^2,                    0,                    0;
                                               0,                    0,                    0,                    0, (mcConfig.tStep^4)/4, (mcConfig.tStep^3)/2;
                                               0,                    0,                    0,                    0, (mcConfig.tStep^3)/2,     mcConfig.tStep^2];
-mcConfig.R = [0.01 0 0; % measurment covariance
-              0 0.1 0;
-              0 0 0.1];
+% mcConfig.R = [4.2 0 0 0 0 0
+%               0 8.4 0 0 0 0;
+%               0 0 8.4 0 0 0;
+%               0 0 0 4.2 0 0;
+%               0 0 0 0 4.2 0;
+%               0 0 0 0 0 4.2];
+mcConfig.R = [4.2 0 0;
+              0 8.4 0;
+              0 0 8.4];
 % mcConfig.Q = mcConfig.Q .* 1e20;
 
 % Initialize EKF variables
-mcConfig.tekf = makeTEKFstruct(6,3,mcConfig.x_n0,mcConfig.P_n0,mcConfig.Q,mcConfig.R);
+mcConfig.tekf = makeTEKFstruct(6,6,mcConfig.x_n0,mcConfig.P_n0,mcConfig.Q,mcConfig.R);
 mcConfig.atdf = makeATDFstruct();
 
 %% RUN MONTE CARLOS

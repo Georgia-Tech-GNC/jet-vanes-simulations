@@ -1,6 +1,10 @@
+% Fuction to pass sigma points through the process model
+% dt is epoch time, time_elapsed is total time
 function[processSigmaPoints] = processModel(sigmaPoints,num_states,dt,time_elapsed)
 
+    % Empty matrix to store sigma points, each column is one point
     processSigmaPoints = zeros(num_states,2*num_states+1);
+
 
     wetMOI = [0.2109 0 0; 0 21.1212 0; 0 0 21.1202];
     dryMOI = [0.2036 0 0; 0 18.99 0; 0 0 18.988];

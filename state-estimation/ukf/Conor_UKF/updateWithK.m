@@ -1,3 +1,5 @@
+% Function to update the mean and covariance with the kalman gain to get
+% new estimates
 function[x,P] = updateWithK(x_,K,y,P_,P_z)
 
     x = x_+K.*y;

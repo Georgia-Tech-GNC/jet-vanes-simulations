@@ -1,3 +1,4 @@
+% Function to generate the weights and lambda
 function[mean_weights,cov_weights,lambda] = generateWeights(alpha, beta, kappa)
 
 lambda = (alpha^2)*(num_states+kappa)-num_states;

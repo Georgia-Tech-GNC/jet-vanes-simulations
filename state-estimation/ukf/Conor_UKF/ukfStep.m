@@ -1,3 +1,5 @@
+% Function to complete one step of the UKF, must initialize P,Q,R,x outside
+% of function
 function[x,P] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z)
     
 % Predict Step
@@ -36,7 +38,7 @@ function[x,P] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z)
     % Compute kalman gain
     K = computeKalmanGain(P_x_z,P_z);
 
-    % Get estimated mean and covariance
+    % Get new estimated mean and covariance
     [x,P] = updateWithK(x_,K,y,P_,P_z);
 
 end

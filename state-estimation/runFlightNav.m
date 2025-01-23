@@ -23,7 +23,7 @@ for i = 1:mcConfig.loopSize
     v1f = refTraj.log.loggedData.velBody(i,:)';
     a1f = refTraj.log.loggedData.accelFlat(i,:)';
     qbf = refTraj.log.loggedData.q_bf(i,:)';
-    r12b = [refTraj.log.loggedData.CG(i) - 1;0;0];
+    r12b = [refTraj.log.loggedData.CG(i) - 1;0;0]; % TODO 1 is not correct...
     v12b = [0.0069;0;0];
     [~,~,a] = state2imu(wbfb, x1f, v1f, a1f, qbf, r12b, v12b);
     refAccelIMUFlat(i,:) = a';
@@ -47,7 +47,7 @@ sensedPosFlat = [-sensedPosNED(:,3), sensedPosNED(:,2), sensedPosNED(:,1)];
 sensedVelFlat = normrnd(refTraj.log.loggedData.velFlat,0);
 
 % VNED = vehicle carried NED
-q_fv = quaternion([0.707 0 -0.707 0]);
+q_fv = quaternion([0.707 0 -0.707 0]); % it should be [0.707 0 0.707 0]...
 q_bv = quaternion(refTraj.log.loggedData.q_bf) * q_fv;
 [sensedAccel, sensedAngVel, mag_reading] = IMU(refAccelIMUNED,refTraj.log.loggedData.angVel); %q_bv
 sensedAccel(:,2) = -1.*sensedAccel(:,2);

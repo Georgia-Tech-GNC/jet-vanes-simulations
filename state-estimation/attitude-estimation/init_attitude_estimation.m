@@ -7,22 +7,32 @@ N = 100; % number of iterations
 dt = 0.01;
 time = 0:dt:N*dt;
 ref.pos_LLA = [33.776, -84.399, 306]; % Lat Long Alt of Georgia Tech
-ref.yaw = 0; % deg
-% NOTE: accelerometer itself cannot detect changes in yaw
-ref.pitch = 45;
-ref.roll = 0;
-ref.q_bf = repmat( eul2quat(deg2rad([ref.yaw ref.pitch ref.roll])), [N+1,1] ); % specified in ZYX sequence
 ref.w_bf = zeros(N+1,3);
 ref.a_f = repmat([0 0 0],[N+1,1]);
+ref.m_n = [27.5550 -2.4169 -16.0849]; % mag field in true NED
+ref.yaw = 0; % deg, note accelerometer itself cannot detect changes in yaw
+ref.pitch = 5;
+ref.roll = 0;
+ref.q_bf = eul2quat(deg2rad([ref.yaw ref.pitch ref.roll])); % quaternion from flat to body
+ref.q_fn = eul2quat([0, deg2rad(90),0]); % quaternion from NED (n) to flat earth (f) % assume flat earth aligned with NED for now...
+ref.q_nf = quatconj(ref.q_fn);
+
+ref.q_bn = repmat( quatmultiply(ref.q_bf,ref.q_fn), [N+1,1] );
+ref.q_nb = quatconj(ref.q_bn);
 
 %% Generate sensor data
-q_fn = [0.707106781186548 0 0.707106781186547 0];
 [IMU,GPS] = getSensorModel(ref.pos_LLA);
-[sensed.a_b, sensed.w_bf, sensed.m_b] = IMU(ref.a_f,ref.w_bf,quaternion(ref.q_bf));
+[sensed.a_b, sensed.w_bf, sensed.m_b] = IMU(ref.a_f,ref.w_bf, quaternion(ref.q_bn));
+% Sensed mag field is just mag field in NED frame rotated to body frame
 
+% There is a discrepancy in MATLAB's imuSensor, it is not reading the
+% actual emulated acceleration reading. Might be a bug or intentional for
+% some cursed reason. Here's a temporary fix to it
+sensed.a_b = -sensed.a_b;
 
 %% Estimate initial attitude
 
+q_bn = zeros(N+1,4);
 q_bf = zeros(N+1,4);
 for i = 1:length(time)
 
@@ -31,20 +41,27 @@ for i = 1:length(time)
     m_b = sensed.m_b(i,:)';
     
     % Construct rotation matrix
-    tmp0 = cross(a_b, m_b);
-    tmp1 = cross(tmp0,a_b);
-    tmp2 = a_b;
+    eB_z = - a_b ./ norm(-a_b);
+    eB_y = cross(eB_z,m_b) ./ norm(cross(eB_z,m_b));
+    eB_x = cross(eB_y,eB_z) ./ norm(cross(eB_y,eB_z));
 
-    % Normalize
-    tmp0 = tmp0 ./ norm(tmp0);
-    tmp1 = tmp1 ./ norm(tmp1);
-    tmp2 = tmp2 ./ norm(tmp2);
+    R_bn = [eB_x eB_y eB_z]'; % idk why the transpoe here but it works
 
-    R_bf = [tmp1 tmp0 tmp2];
-
-    q_bf(i,:) = rotm2quat(R_bf);
+    q_bn(i,:) = rotm2quat(R_bn);
+%     q_bf(i,:) = quatmultiply(q_bn(i,:),ref.q_nf);
 
 end
+
+%%
+fprintf('q_bn check\n')
+ref.q_bn(1,:)
+q_bn(1,:)
+
+% fprintf('q_bf check\n')
+% ref.q_bf(1,:)
+% ecomp_q_bf(1,:)
+% q_bf(1,:)
+
 
 %% Plot
 figure(1)
@@ -87,32 +104,31 @@ grid on
 %%
 figure(3)
 subplot(4,1,1)
-plot(time,q_bf(:,1))
+plot(time,q_bn(:,1))
 hold on
-plot(time, ref.q_bf(:,1))
+plot(time, ref.q_bn(:,1))
 ylabel('q0','interpreter','latex','fontsize',18)
 grid on
 title('Quaternion','interpreter','latex','fontsize',18)
 legend('Estimated','Reference')
 
 subplot(4,1,2)
-plot(time,q_bf(:,2))
+plot(time,q_bn(:,2))
 hold on
-plot(time, ref.q_bf(:,2))
+plot(time, ref.q_bn(:,2))
 ylabel('q1','interpreter','latex','fontsize',18)
 grid on
-title('Quaternion','interpreter','latex','fontsize',18)
 
 subplot(4,1,3)
-plot(time,q_bf(:,3))
+plot(time,q_bn(:,3))
 hold on
-plot(time, ref.q_bf(:,3))
+plot(time, ref.q_bn(:,3))
 ylabel('q2','interpreter','latex','fontsize',18)
 grid on
 
 subplot(4,1,4)
-plot(time,q_bf(:,4))
+plot(time,q_bn(:,4))
 hold on
-plot(time, ref.q_bf(:,4))
+plot(time, ref.q_bn(:,4))
 ylabel('q3','interpreter','latex','fontsize',18)
 grid on

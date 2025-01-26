@@ -1,20 +1,24 @@
 % Function to complete one step of the UKF, must initialize P,Q,R,x outside
 % of function
-function[x,P] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z)
+function[x,P] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z,time_elapsed)
     
 % Predict Step
     % Get weights and lambda
-    [mean_weights,cov_weights,lambda] = generateWeights(alpha,beta,kappa);
+    [mean_weights,cov_weights,lambda] = generateWeights(alpha,beta,kappa,num_states);
     
     % Generate sigma points based on estimate
     sigmaPoints = generateSigmaPoints(x,P,num_states,lambda);
     
     % Pass sigma points through process model F
-    processSigmaPoints = processModel(sigmaPoints,num_states,dt);
+    processSigmaPoints = processModel(sigmaPoints,num_states,dt,time_elapsed,x);
 
     % Use the UT to get the predicted mean and covariance and then add
     % process noise
-    [x_,P_] = unscentedTransform(mean_weights,cov_weights,processSigmaPoints);
+    [x_,P_] = unscentedTransform(mean_weights,cov_weights,processSigmaPoints,num_states);
+    P_ = (P_+P_')/2;
+    epsilon = 1e-6; 
+    P_ = P_ + epsilon * eye(size(P));
+    %isPositiveDefinite = all(eig(P_) > 0
     P_ = P_+Q;
 
 % Update Step
@@ -26,11 +30,14 @@ function[x,P] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z)
 
     % Use the UT to get the estimated mean and covariance and then add
     % measurement noise
-    [mu,P_z] = unscentedTransform(mean_weights,cov_weights,measurementSigmaPoints);
+    [mu,P_z] = unscentedTransform(mean_weights,cov_weights,measurementSigmaPoints,num_states);
+    P_z = (P_z+P_z')/2;
+    epsilon = 1e-6; 
+    P_z = P_z + epsilon * eye(size(P));
     P_z = P_z+R;
 
     % Compute Residual
-    y = generateResidual(mu,z);
+    y = computeResidual(mu,z);
 
     % Compute cross covariance
     P_x_z = computeCrossCovariance(cov_weights,processSigmaPoints,measurementSigmaPoints,x_,mu);

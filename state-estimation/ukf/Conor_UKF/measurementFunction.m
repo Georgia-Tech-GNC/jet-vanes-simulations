@@ -1,8 +1,12 @@
 % Function to pass the sigma points into the measurement space
 function[measurementSigmaPoints] = measurementFunction(sigmaPoints,num_states)
 
-% Acceleration?
-% GPS, Gyroscope
-% LLM 
+measurementSigmaPoints = zeros(6,2*num_states+1); % MUST PUT # OF MEASUREMENTS FOR X
+measurementSigmaPoints(1,1:end) = sigmaPoints(1,1:end);
+measurementSigmaPoints(2,1:end) = sigmaPoints(2,1:end);
+measurementSigmaPoints(3,1:end) = sigmaPoints(3,1:end);
+measurementSigmaPoints(4,1:end) = sigmaPoints(7,1:end);
+measurementSigmaPoints(5,1:end) = sigmaPoints(8,1:end);
+measurementSigmaPoints(6,1:end) = sigmaPoints(9,1:end);
 
 end

@@ -9,16 +9,20 @@ function[x,P] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z,time_elapsed)
     % Generate sigma points based on estimate
     sigmaPoints = generateSigmaPoints(x,P,num_states,lambda);
     
-    % Pass sigma points through process model F
+    % Pass sigma points through process model 
+    %dbstop if naninf
     processSigmaPoints = processModel(sigmaPoints,num_states,dt,time_elapsed,x);
 
     % Use the UT to get the predicted mean and covariance and then add
     % process noise
     [x_,P_] = unscentedTransform(mean_weights,cov_weights,processSigmaPoints,num_states);
-    P_ = (P_+P_')/2;
-    epsilon = 1e-6; 
-    P_ = P_ + epsilon * eye(size(P));
-    %isPositiveDefinite = all(eig(P_) > 0
+    
+    %P_
+    % P_ = (P_+P_')/2;
+    % epsilon = 1e-6; 
+    % P_ = P_ + epsilon * eye(size(P));
+    %isPositiveDefinite = all(eig(P_)) > 0 & issymmetric(P_)
+
     P_ = P_+Q;
 
 % Update Step
@@ -31,9 +35,11 @@ function[x,P] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z,time_elapsed)
     % Use the UT to get the estimated mean and covariance and then add
     % measurement noise
     [mu,P_z] = unscentedTransform(mean_weights,cov_weights,measurementSigmaPoints,num_states);
-    P_z = (P_z+P_z')/2;
-    epsilon = 1e-6; 
-    P_z = P_z + epsilon * eye(size(P));
+
+    % P_z = (P_z+P_z')/2;
+    % epsilon = 1e-6; 
+    % P_z = P_z + epsilon * eye(size(P));
+
     P_z = P_z+R;
 
     % Compute Residual

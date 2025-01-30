@@ -38,8 +38,9 @@ function[processSigmaPoints] = processModel(sigmaPoints,num_states,dt,time_elaps
     14.6754, 12.60914;
     16.1354, 0.0;];
     
-    [~,index] = min(T(:,1)-time_elapsed);
-    cT = T(index,2);  %Current Thrust THIS NEEDS TO BE MADE BETTER
+    valid_indices = find(T(:,1)<=time_elapsed);
+    closest_index = max(valid_indices);  % Get the last valid index
+    cT = T(closest_index,2);  %Current Thrust THIS NEEDS TO BE MADE BETTER
 
     wetMOI = [0.2109 0 0; 0 21.1212 0; 0 0 21.1202];
     dryMOI = [0.2036 0 0; 0 18.99 0; 0 0 18.988];

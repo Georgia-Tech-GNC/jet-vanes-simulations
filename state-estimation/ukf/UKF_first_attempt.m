@@ -22,14 +22,15 @@ id_matrix = eye(num_states);
 
 covariance = 0.1 * id_matrix;
 
-dt = 0.01;
 
 
 
 function[predicted_state,predicted_cov] = predict(state, covariance, time_elapsed)
-    syms R inv_R a MA_b_CG0 Mo rho CG m v T g Ib inv_Ib wbf_b_dot wetMOI dryMOI dryMass wetMass burn_time initialCG finalCG Lmag D_a 
+    syms dt R inv_R a MA_b_CG0 Mo rho CG m v T g Ib inv_Ib wbf_b_dot wetMOI dryMOI dryMass wetMass burn_time initialCG finalCG Lmag D_a 
     syms px py pz vx vy vz q0 q1 q2 q3 wx wy wz
     syms px_p py_p pz_p vx_p vy_p vz_p q0_p q1_p q2_p q3_p wx_p wy_p wz_p
+
+    dt = 0.01;
     
     px = state(1); %position
     py = state(2);
@@ -93,4 +94,17 @@ function[predicted_state,predicted_cov] = predict(state, covariance, time_elapse
     wz_p = wz + (wbf_b_dot(3))*dt;
 
     predicted_state = [px_p;py_p;pz_p;vx_p;vy_p;vz_p;q0_p:q1_p;q2_p:q3_p;wx_p;wy_p;wz_p];
+
+
+    %predicted covariance
+    syms alpha beta kappa lambda
+    alpha = 0.5;
+    beta = 2.0;
+    kappa = -10.0; %3 - num_states
+    lambda = alpha^2*(3) - 13;
+
+    %weights and sigma points
+    
+    X_0 = predicted_state;
+
 

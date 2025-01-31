@@ -8,9 +8,9 @@ num_states = length(x0);
 
 alpha = 0.001;
 beta = 2;
-kappa = 0; % 3-num_states
+kappa = 3-num_states;
 
-P = 10*eye(13,13); % Initial Covariance
+P = .1*eye(13,13); % Initial Covariance
 
 Q = [.1 0 0 0 0 0 0 0 0 0 0 0 0
      0 .1 0 0 0 0 0 0 0 0 0 0 0
@@ -43,33 +43,53 @@ simulatedAngVelocity = log.loggedData.angVel(2:end,:);
 
 hold on
 
-for i = 1:length(timeStamps)-1 % Loop to step multiple times
+data = struct("t",[],"px",[],"py",[],"pz",[],"vx",[],"vy",[],"vz",[],"wx",[],"wy",[],"wz",[],"q0",[],"q1",[],"q2",[],"q3",[]);
+
+for i = 1:length(timeStamps) % Loop to step multiple times
 
     time_elapsed = dt*i;
+    data.t = [data.t,time_elapsed];
     i
     z = [simulatedVelocity(i,1);simulatedVelocity(i,2);simulatedVelocity(i,3);simulatedAngVelocity(i,1);simulatedAngVelocity(i,2);simulatedAngVelocity(i,3)];
     
     [x,P] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z,time_elapsed);
 
+    data.px = [data.px,x(1)];
+    data.py = [data.py,x(2)];
+    data.pz = [data.pz,x(3)];
+    data.vx = [data.vx,x(4)];
+    data.vy = [data.vy,x(5)];
+    data.vz = [data.vz,x(6)];
+    data.wx = [data.wx,x(7)];
+    data.wy = [data.wy,x(8)];
+    data.wz = [data.wz,x(9)];
+    data.q0 = [data.q0,x(10)];
+    data.q1 = [data.q1,x(11)];
+    data.q2 = [data.q2,x(12)];
+    data.q3 = [data.q3,x(13)];
 
-    subplot(2,2,1);
-    plot(x(1),dt*i,'r-',x(2),dt*i,'g-',x(3),dt*i,'b-');
+
+
+
+    
+
+end
+subplot(2,2,1);
+    plot(data.t,data.px,'r-',data.t,data.py,'g-',data.t,data.pz,'b-');
     title('Body Position');
     legend('X','Y','Z','Location','bestoutside');
     subplot(2,2,2);
-    plot(x(4),dt*i,'r-',x(5),dt*i,'g-',x(6),dt*i,'b-');
+    plot(data.t,data.vx,'r-',data.t,data.vy,'g-',data.t,data.vz,'b-');
     title('Body Velocity')
     legend('X','Y','Z','Location','bestoutside');
     subplot(2,2,3);
-    plot(x(7),dt*i,'r-',x(8),dt*i,'g-',x(9),dt*i,'b-');
+    plot(data.t,data.wx,'r-',data.t,data.wy,'g-',data.t,data.wz,'b-');
     title('Angular Velocity')
     legend('X','Y','Z','Location','bestoutside');
     subplot(2,2,4);
-    plot(x(10),dt*i,'r-',x(11),dt*i,'g-',x(12),dt*i,'b-',x(13),dt*i,'k-');
+    plot(data.t,data.q0,'r-',data.t,data.q1,'g-',data.t,data.q2,'b-',data.t,data.q3,'k-');
     title('Quaternions')
     legend('q0','q1','q2','q3','Location','bestoutside');
-
-end
 x
 P
 

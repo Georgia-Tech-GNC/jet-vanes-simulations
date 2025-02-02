@@ -15,42 +15,44 @@ P = .1*eye(13,13); % Initial Covariance
 Q = [.1 0 0 0 0 0 0 0 0 0 0 0 0
      0 .1 0 0 0 0 0 0 0 0 0 0 0
      0 0 .1 0 0 0 0 0 0 0 0 0 0
-     0 0 0 .1 0 0 0 0 0 0 0 0 0
-     0 0 0 0 .1 0 0 0 0 0 0 0 0
-     0 0 0 0 0 .1 0 0 0 0 0 0 0
+     0 0 0 .01 0 0 0 0 0 0 0 0 0
+     0 0 0 0 .01 0 0 0 0 0 0 0 0
+     0 0 0 0 0 .005 0 0 0 0 0 0 0
      0 0 0 0 0 0 .1 0 0 0 0 0 0
      0 0 0 0 0 0 0 .1 0 0 0 0 0
      0 0 0 0 0 0 0 0 .1 0 0 0 0
-     0 0 0 0 0 0 0 0 0 .1 0 0 0
-     0 0 0 0 0 0 0 0 0 0 .1 0 0
-     0 0 0 0 0 0 0 0 0 0 0 .1 0
-     0 0 0 0 0 0 0 0 0 0 0 0 .1]; % Process Noise Covariance, play around with it
+     0 0 0 0 0 0 0 0 0 .01 0 0 0
+     0 0 0 0 0 0 0 0 0 0 .01 0 0
+     0 0 0 0 0 0 0 0 0 0 0 .01 0
+     0 0 0 0 0 0 0 0 0 0 0 0 .01]; % Process Noise Covariance, play around with it
 
-R = [.01 0  0 0 0 0;
-      0 .1  0 0 0 0;
-      0  0 .1 0 0 0
-      0  0  0 .1 0 0
-      0  0  0 0 .1 0
-      0  0  0 0 0 .1]; % Measurement Noise Covariance probably needs to change due to sensor fusion
+R = [.1  0  0  0  0  0  0  0  0
+      0 .1  0  0  0  0  0  0  0
+      0  0 .1  0  0  0  0  0  0
+      0  0  0 .5  0  0  0  0  0
+      0  0  0  0 .5  0  0  0  0
+      0  0  0  0  0 .5  0  0  0
+      0  0  0  0  0  0 .1  0  0
+      0  0  0  0  0  0  0 .1  0
+      0  0  0  0  0  0  0  0 .1]; % Measurement Noise Covariance probably needs to change due to sensor fusion
 
 dt = 0.01; % time of epoch
 % z = [0;0;0;0;0;0];
 
-timeStamps = log.loggedData.time(2:end);
-simulatedVelocity = log.loggedData.velBody(2:end,:);
-simulatedAngVelocity = log.loggedData.angVel(2:end,:);
+timeStamps = log.loggedData.time(1:end);
+simulatedPosition = log.loggedData.posFlat(1:end,:);
+simulatedAngVelocity = log.loggedData.angVel(1:end,:);
 
 
 hold on
 
 data = struct("t",[],"px",[],"py",[],"pz",[],"vx",[],"vy",[],"vz",[],"wx",[],"wy",[],"wz",[],"q0",[],"q1",[],"q2",[],"q3",[]);
 
-for i = 1:length(timeStamps) % Loop to step multiple times
-
+for i = 2:length(timeStamps) % Loop to step multiple times
+    i
     time_elapsed = dt*i;
     data.t = [data.t,time_elapsed];
-    i
-    z = [simulatedVelocity(i,1);simulatedVelocity(i,2);simulatedVelocity(i,3);simulatedAngVelocity(i,1);simulatedAngVelocity(i,2);simulatedAngVelocity(i,3)];
+    z = [simulatedPosition(i,1);simulatedPosition(i,2);simulatedPosition(i,3);(simulatedPosition(i,1)-simulatedPosition(i-1,1))/dt;(simulatedPosition(i,2)-simulatedPosition(i-1,2))/dt;(simulatedPosition(i,3)-simulatedPosition(i-1,3))/dt;simulatedAngVelocity(i,1);simulatedAngVelocity(i,2);simulatedAngVelocity(i,3)];
     
     [x,P] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z,time_elapsed);
 
@@ -69,11 +71,10 @@ for i = 1:length(timeStamps) % Loop to step multiple times
     data.q3 = [data.q3,x(13)];
 
 
-
-
     
 
 end
+figure(2)
 subplot(2,2,1);
     plot(data.t,data.px,'r-',data.t,data.py,'g-',data.t,data.pz,'b-');
     title('Body Position');
@@ -90,11 +91,9 @@ subplot(2,2,1);
     plot(data.t,data.q0,'r-',data.t,data.q1,'g-',data.t,data.q2,'b-',data.t,data.q3,'k-');
     title('Quaternions')
     legend('q0','q1','q2','q3','Location','bestoutside');
-x
+
 P
-
-
-
+x
 
 
 

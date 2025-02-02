@@ -24,18 +24,14 @@ function[x,P] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z,time_elapsed)
     %isPositiveDefinite = all(eig(P_)) > 0 & issymmetric(P_)
 
     P_ = P_+Q;
-
+    
 % Update Step
-    % Generate new sigma points based on prediction
-    sigmaPoints = generateSigmaPoints(x_,P_,num_states,lambda);
-
     % Pass sigma points into measurement space
-    measurementSigmaPoints = measurementFunction(sigmaPoints,num_states);
+    measurementSigmaPoints = measurementFunction(processSigmaPoints,num_states);
 
     % Use the UT to get the estimated mean and covariance and then add
     % measurement noise
     [mu,P_z] = unscentedTransform(mean_weights,cov_weights,measurementSigmaPoints,num_states);
-
     % P_z = (P_z+P_z')/2;
     % epsilon = 1e-6; 
     % P_z = P_z + epsilon * eye(size(P));

@@ -18,13 +18,14 @@ Q = [.1 0 0 0 0 0 0 0 0 0 0 0 0
      0 0 0 .01 0 0 0 0 0 0 0 0 0
      0 0 0 0 .01 0 0 0 0 0 0 0 0
      0 0 0 0 0 .005 0 0 0 0 0 0 0
-     0 0 0 0 0 0 .1 0 0 0 0 0 0
-     0 0 0 0 0 0 0 .1 0 0 0 0 0
-     0 0 0 0 0 0 0 0 .1 0 0 0 0
-     0 0 0 0 0 0 0 0 0 .01 0 0 0
-     0 0 0 0 0 0 0 0 0 0 .01 0 0
-     0 0 0 0 0 0 0 0 0 0 0 .01 0
-     0 0 0 0 0 0 0 0 0 0 0 0 .01]; % Process Noise Covariance, play around with it
+     0 0 0 0 0 0 1 0 0 0 0 0 0
+     0 0 0 0 0 0 0 1 0 0 0 0 0
+     0 0 0 0 0 0 0 0 1 0 0 0 0
+     0 0 0 0 0 0 0 0 0 .1 0 0 0
+     0 0 0 0 0 0 0 0 0 0 .1 0 0
+     0 0 0 0 0 0 0 0 0 0 0 .1 0
+     0 0 0 0 0 0 0 0 0 0 0 0 .1]; % Process Noise Covariance, play around with it
+%Q = Q*0.01;
 
 R = [.1  0  0  0  0  0  0  0  0
       0 .1  0  0  0  0  0  0  0
@@ -32,16 +33,17 @@ R = [.1  0  0  0  0  0  0  0  0
       0  0  0 .5  0  0  0  0  0
       0  0  0  0 .5  0  0  0  0
       0  0  0  0  0 .5  0  0  0
-      0  0  0  0  0  0  1  0  0
-      0  0  0  0  0  0  0  1  0
-      0  0  0  0  0  0  0  0  1]; % Measurement Noise Covariance probably needs to change due to sensor fusion
+      0  0  0  0  0  0  .001  0  0
+      0  0  0  0  0  0  0  .001  0
+      0  0  0  0  0  0  0  0  .001]; % Measurement Noise Covariance probably needs to change due to sensor fusion
+%R = R * 0.1;
 
 dt = 0.01; % time of epoch
 % z = [0;0;0;0;0;0];
 
 timeStamps = log.loggedData.time(1:end);
-simulatedPosition = log.loggedData.posFlat(1:end,:);
-simulatedAngVelocity = log.loggedData.angVel(1:end,:);
+simulatedPosition = log.loggedData.posFlat(1:end,:) + randn([1201,3])*.1;
+simulatedAngVelocity = log.loggedData.angVel(1:end,:) + randn([1201,3])*.1;
 
 
 hold on
@@ -78,34 +80,41 @@ end
 figure(2);
 clf; % Clear previous plots
 
-subplot(3,2,[1 3 5]) % Specify the position for the 3D plot
+% subplot(3,2,[1 3 5]) % Specify the position for the 3D plot
+% 
+% plot3(0,0,0,'o','MarkerSize',10)
+% hold on
+% plot3(data.py(2:end-1), data.pz(2:end-1), data.px(2:end-1), 'k-', 'LineWidth', 1.5);
+% hold on
+% plot3(data.py(end), data.pz(end), data.px(end), 'rx', 'MarkerSize',10);
+% 
+% grid on
+% xlabel('py');
+% ylabel('pz');
+% zlabel('px');
+% xlim([-1,1]);
+% ylim([-1,1]);
+% hold off
 
-plot3(0,0,0,'o','MarkerSize',10)
-hold on
-plot3(data.py(2:end-1), data.pz(2:end-1), data.px(2:end-1), 'k-', 'LineWidth', 1.5);
-hold on
-plot3(data.py(end), data.pz(end), data.px(end), 'rx', 'MarkerSize',10);
 
-grid on
-xlabel('py');
-ylabel('pz');
-zlabel('px');
-xlim([-1,1]);
-ylim([-1,1]);
-hold off
+subplot(2,2,1)
+plot(data.t, data.px, 'r-', data.t, data.py, 'g-', data.t, data.pz, 'b-');
+title('Body Position');
+legend('px', 'py', 'pz', 'Location', 'bestoutside');
 
-subplot(3,2,2);
+
+subplot(2,2,2);
 plot(data.t, data.vx, 'r-', data.t, data.vy, 'g-', data.t, data.vz, 'b-');
 title('Body Velocity');
 legend('u', 'v', 'w', 'Location', 'bestoutside');
 
-subplot(3,2,4);
+subplot(2,2,3);
 plot(data.t, data.wx, 'r-', data.t, data.wy, 'g-', data.t, data.wz, 'b-');
 title('Angular Velocity');
 legend('p', 'q', 'r', 'Location', 'bestoutside');
 ylim([-1, 1]); % Set vertical axis limits
 
-subplot(3,2,6);
+subplot(2,2,4);
 plot(data.t, data.q0, 'r-', data.t, data.q1, 'g-', data.t, data.q2, 'b-', data.t, data.q3, 'k-');
 title('Quaternions');
 legend('q0', 'q1', 'q2', 'q3', 'Location', 'bestoutside');

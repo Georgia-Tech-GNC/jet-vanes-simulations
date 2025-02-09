@@ -13,10 +13,6 @@ beta = 2;
 kappa = 3-num_states;
 
 P = .01*eye(13,13); % Initial Covariance
-% P(10,10) = .01;
-% P(11,11) = .01;
-% P(12,12) = .01;
-% P(13,13) = .01;
 
 
 Q = [.1 0 0 0 0 0 0 0 0 0 0 0 0
@@ -32,7 +28,6 @@ Q = [.1 0 0 0 0 0 0 0 0 0 0 0 0
      0 0 0 0 0 0 0 0 0 0 .0001 0 0
      0 0 0 0 0 0 0 0 0 0 0 .0001 0
      0 0 0 0 0 0 0 0 0 0 0 0 .0001]; % Process Noise Covariance, play around with it
-%Q = Q*0.01;
 
 
 R = [9  0  0  0  0  0  0  0  0
@@ -46,16 +41,8 @@ R = [9  0  0  0  0  0  0  0  0
       0  0  0  0  0  0  0  0  .01]; % Measurement Noise Covariance probably needs to change due to sensor fusion
 
 
-%R = R * 0.1;
-
 dt = 0.01; % time of epoch
-% z = [0;0;0;0;0;0];
 
-%generate white noise
-% random_noise_1 = randn([1201,3]);
-% white_noise_1 = (2*(random_noise_1 - min(random_noise_1(:)))/(max(random_noise_1(:)) - min(random_noise_1(:))) - 1);
-% random_noise_2 = randn([1201,3]);
-% white_noise_2 = (2*(random_noise_2 - min(random_noise_2(:)))/(max(random_noise_2(:)) - min(random_noise_2(:))) - 1);
 
 timeStamps = log.loggedData.time(1:end);
 
@@ -65,29 +52,21 @@ timeStamps = log.loggedData.time(1:end);
     2*(x(11)*x(12)-x(10)*x(13)), 2*(x(10)^2+x(12)^2) - 1, 2*(x(12)*x(13)-x(10)*x(11));
     2*(x(11)*x(13)-x(10)*x(12)), 2*(x(12)*x(13)+x(10)*x(11)), 2*(x(10)^2+x(13)^2) - 1];
  simulatedVelocity = (diff(simulatedPosition)/dt)*quat_rotate;
+ simulatedVelocity(end+1,:) = simulatedVelocity(end,:);
  simulatedAngVelocity = log.loggedData.angVel(1:end,:) + randn([1201,3]) * .1;
-% noise1 = randn([1201,3]);
-% noise2 = randn([1201,3]);
-% simulatedPosition = log.loggedData.posFlat(1:end,:) + (2*(noise1 - (min(noise1)/(max(noise1)-min(noise1)))) - 1)*.01;
-% simulatedAngVelocity = log.loggedData.angVel(1:end,:) + (2*(noise2 - (min(noise2)/(max(noise2)-min(noise2)))) - 1)*.01;
 
 
-hold on
+data = struct("t",[0],"px",[0],"py",[0],"pz",[0],"vx",[0],"vy",[0],"vz",[0],"wx",[0],"wy",[0],"wz",[0],"q0",[0],"q1",[0],"q2",[0],"q3",[0]);
 
-data = struct("t",[],"px",[],"py",[],"pz",[],"vx",[],"vy",[],"vz",[],"wx",[],"wy",[],"wz",[],"q0",[],"q1",[],"q2",[],"q3",[]);
+for i = 2:length(timeStamps) % Loop to step multiple times
 
-for i = 2:length(timeStamps)-1 % Loop to step multiple times
     if i >= 452
         Q(5,5) = .0001;
         %R(5,5) = 1;
     end
-    % quat_rotate = [2*(x(10)^2+x(11)^2) - 1, 2*(x(11)*x(12)-x(10)*x(13)), 2*(x(11)*x(13)+x(10)*x(12));
-    % 2*(x(11)*x(12)-x(10)*x(13)), 2*(x(10)^2+x(12)^2) - 1, 2*(x(12)*x(13)-x(10)*x(11));
-    % 2*(x(11)*x(13)-x(10)*x(12)), 2*(x(12)*x(13)+x(10)*x(11)), 2*(x(10)^2+x(13)^2) - 1];
-    % simulatedVelocity = (diff(simulatedPosition)/dt)*quat_rotate;
-    i
+    
     time_elapsed = dt*i;
-    data.t = [data.t,time_elapsed];
+    data.t = [data.t,timeStamps(i)];
     z = [simulatedPosition(i,1);simulatedPosition(i,2);simulatedPosition(i,3);simulatedVelocity(i,1);simulatedVelocity(i,2);simulatedVelocity(i,3);simulatedAngVelocity(i,1);simulatedAngVelocity(i,2);simulatedAngVelocity(i,3)];
     
     [x,P] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z,time_elapsed);
@@ -106,12 +85,11 @@ for i = 2:length(timeStamps)-1 % Loop to step multiple times
     data.q2 = [data.q2,x(12)];
     data.q3 = [data.q3,x(13)];
 
-
-    
-
 end
+
 real(P)
 real(x)
+
 %% px
 figure(2)
 plot(data.t,data.px(1,:),'r-',log.loggedData.time,log.loggedData.posFlat(:,1),'k-',timeStamps', simulatedPosition(:,1),'b-');

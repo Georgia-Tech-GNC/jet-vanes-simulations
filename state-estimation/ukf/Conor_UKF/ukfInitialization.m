@@ -109,143 +109,172 @@ x
 
 %% px
 figure(2)
+subplot(1,2,1)
 plot(data.t,real(data.px(1,:)),'r-',log.loggedData.time,log.loggedData.posFlat(:,1),'k-',timeStamps', simulatedPosition(:,1),'b-');
 title('Body Position x')
-legend('UKF','Expected','Sensor','Location','bestoutside')
+legend('UKF','Expected','Sensor','Location','best')
+axis square
+
+subplot(1,2,2)
+plot(data.t,real(data.P_px(1,:)));
+title('px Covariance')
+axis square
 
 %% py
 figure(3)
+subplot(1,2,1)
 plot(data.t,data.py,'r-',log.loggedData.time,log.loggedData.posFlat(:,2),'k-',timeStamps', simulatedPosition(:,2),'b-');
 title('Body Position y')
-legend('UKF','Expected','Sensor','Location','bestoutside')
+legend('UKF','Expected','Sensor','Location','best')
+axis square
+
+subplot(1,2,2)
+plot(data.t,real(data.P_py(1,:)));
+title('py Covariance')
+axis square
 
 %% pz
 figure(4)
+subplot(1,2,1)
 plot(data.t,data.pz,'r-',log.loggedData.time,log.loggedData.posFlat(:,3),'k-',timeStamps', simulatedPosition(:,3),'b-');
 title('Body Position z')
-legend('UKF','Expected','Sensor','Location','bestoutside')
+legend('UKF','Expected','Sensor','Location','best')
+axis square
+
+subplot(1,2,2)
+plot(data.t,real(data.P_pz(1,:)));
+title('pz Covariance')
+axis square
 
 %% u
 figure(5)
+subplot(1,2,1)
 plot(data.t,data.vx,'r-',log.loggedData.time,log.loggedData.velBody(:,1),'k-',timeStamps', simulatedVelocity(:,1),'b-');
 title('Body Velocity u')
-legend('UKF','Expected','Sensor','Location','bestoutside')
+legend('UKF','Expected','Sensor','Location','best')
+axis square
+
+subplot(1,2,2)
+plot(data.t,real(data.P_vx(1,:)));
+title('u Covariance')
+axis square
 
 %% v
 figure(6)
-plot(data.t,data.vy,'r-',log.loggedData.time,log.loggedData.velBody(:,2),'k-')%,timeStamps', simulatedVelocity(:,2),'b-');
+subplot(1,2,1)
+plot(data.t,data.vy,'r-',log.loggedData.time,log.loggedData.velBody(:,2),'k-',timeStamps', simulatedVelocity(:,2),'b-');
 title('Body Velocity v')
-legend('UKF','Expected','Location','bestoutside')
+legend('UKF','Expected','Sensor','Location','best')
+axis square
+
+subplot(1,2,2)
+plot(data.t,real(data.P_vy(1,:)));
+title('v Covariance')
+axis square
 
 %% w
 figure(7)
-plot(data.t,data.vz,'r-',log.loggedData.time,log.loggedData.velBody(:,3),'k-')%,timeStamps', simulatedVelocity(:,3),'b-');
+subplot(1,2,1)
+plot(data.t,data.vz,'r-',log.loggedData.time,log.loggedData.velBody(:,3),'k-',timeStamps', simulatedVelocity(:,3),'b-');
 title('Velocity w')
-legend('UKF','Expected','Location','bestoutside')
+legend('UKF','Expected','Sensor','Location','best')
+axis square
+
+subplot(1,2,2)
+plot(data.t,real(data.P_vz(1,:)));
+title('w Covariance')
+axis square
 
 %% p
 figure(8)
+subplot(1,2,1)
 plot(data.t,data.wx,'r-',log.loggedData.time,log.loggedData.angVel(:,1),'k-',timeStamps', simulatedAngVelocity(:,1),'b-');
 title('Angular Velocity p')
-legend('UKF','Expected','Sensor','Location','bestoutside')
+legend('UKF','Expected','Sensor','Location','best')
+axis square
+
+subplot(1,2,2)
+plot(data.t,real(data.P_wx(1,:)));
+title('p Covariance')
+axis square
 
 %% q
 figure(9)
+subplot(1,2,1)
 plot(data.t,data.wy,'r-',log.loggedData.time,log.loggedData.angVel(:,2),'k-',timeStamps', simulatedAngVelocity(:,2),'b-');
 title('Angular Velocity q')
-legend('UKF','Expected','Sensor','Location','bestoutside')
+legend('UKF','Expected','Sensor','Location','best')
+axis square
+
+subplot(1,2,2)
+plot(data.t,real(data.P_wy(1,:)));
+title('q Covariance')
+axis square
 
 %% r
 figure(10)
+subplot(1,2,1)
 plot(data.t,data.wz,'r-',log.loggedData.time,log.loggedData.angVel(:,3),'k-',timeStamps', simulatedAngVelocity(:,3),'b-');
 title('Angular Velocity r')
-legend('UKF','Expected','Sensor','Location','bestoutside')
+legend('UKF','Expected','Sensor','Location','best')
+axis square
+
+subplot(1,2,2)
+plot(data.t,real(data.P_wz(1,:)));
+title('r Covariance')
+axis square
 
 %% q0
 figure(11)
+subplot(1,2,1)
 plot(data.t,data.q0,'r-',log.loggedData.time,log.loggedData.q_bf(:,1));
 title('q0')
-legend('UKF','Expected','Location','bestoutside')
+legend('UKF','Expected','Location','best')
+axis square
+
+subplot(1,2,2)
+plot(data.t,real(data.P_q0(1,:)));
+title('q0 Covariance')
+axis square
 
 %% q1
 figure(12)
+subplot(1,2,1)
 plot(data.t,data.q1,'r-',log.loggedData.time,log.loggedData.q_bf(:,2));
 title('q1')
-legend('UKF','Expected','Location','bestoutside')
+legend('UKF','Expected','Location','best')
+axis square
+
+subplot(1,2,2)
+plot(data.t,real(data.P_q1(1,:)));
+title('q1 Covariance')
+axis square
 
 %% q2
 figure(13)
+subplot(1,2,1)
 plot(data.t,data.q2,'r-',log.loggedData.time,log.loggedData.q_bf(:,3));
 title('q2')
-legend('UKF','Expected','Location','bestoutside')
+legend('UKF','Expected','Location','best')
+axis square
+
+subplot(1,2,2)
+plot(data.t,real(data.P_q2(1,:)));
+title('q2 Covariance')
+axis square
 
 %% q3
 figure(14)
+subplot(1,2,1)
 plot(data.t,data.q3,'r-',log.loggedData.time,log.loggedData.q_bf(:,4));
 title('q3')
-legend('UKF','Expected','Location','bestoutside')
+legend('UKF','Expected','Location','best')
+axis square
 
-
-
-
-
-
-%% 
-
-%%Covariance
-% Cov px
-figure(15)
-plot(data.t,real(data.P_px(1,:)));
-title('px Covariance')
-% Cov py
-figure(16)
-plot(data.t,real(data.P_py(1,:)));
-title('py Covariance')
-% Cov pz
-figure(17)
-plot(data.t,real(data.P_pz(1,:)));
-title('pz Covariance')
-% Cov vx
-figure(18)
-plot(data.t,real(data.P_vx(1,:)));
-title('vx Covariance')
-% Cov vy
-figure(19)
-plot(data.t,real(data.P_vy(1,:)));
-title('vy Covariance')
-% Cov vz
-figure(20)
-plot(data.t,real(data.P_vz(1,:)));
-title('vz Covariance')
-% Cov wx
-figure(21)
-plot(data.t,real(data.P_wx(1,:)));
-title('wx Covariance')
-% Cov wy
-figure(22)
-plot(data.t,real(data.P_wy(1,:)));
-title('wy Covariance')
-% Cov wz
-figure(23)
-plot(data.t,real(data.P_wz(1,:)));
-title('wz Covariance')
-% Cov q0
-figure(24)
-plot(data.t,real(data.P_q0(1,:)));
-title('q0 Covariance')
-% Cov q1
-figure(25)
-plot(data.t,real(data.P_q1(1,:)));
-title('q1 Covariance')
-% Cov q2
-figure(26)
-plot(data.t,real(data.P_q2(1,:)));
-title('q2 Covariance')
-% Cov q3
-figure(27)
+subplot(1,2,2)
 plot(data.t,real(data.P_q3(1,:)));
 title('q3 Covariance')
-%% 
+axis square
 
 %% Dashboard
 figure(15)

@@ -56,11 +56,12 @@ timeStamps = log.loggedData.time(1:end);
  simulatedAngVelocity = log.loggedData.angVel(1:end,:) + randn([1201,3]) * .1;
 
 
-data = struct("t",[0],"px",[0],"py",[0],"pz",[0],"vx",[0],"vy",[0],"vz",[0],"wx",[0],"wy",[0],"wz",[0],"q0",[0],"q1",[0],"q2",[0],"q3",[0]);
+data = struct("t",[0],"px",[0],"py",[0],"pz",[0],"vx",[0],"vy",[0],"vz",[0],"wx",[0],"wy",[0],"wz",[0],"q0",[1],"q1",[0],"q2",[0],"q3",[0], ...
+    "P_px",[.01],"P_py",[.01],"P_pz",[.01],"P_vx",[.01],"P_vy",[.01],"P_vz",[.01],"P_wx",[.01],"P_wy",[.01],"P_wz",[.01],"P_q0",[.01],"P_q1",[.01],"P_q2",[.01],"P_q3",[.01]);
 
 for i = 2:length(timeStamps) % Loop to step multiple times
 
-    if i >= 452
+    if i >= 452 && i < 1032
         Q(5,5) = .0001;
         %R(5,5) = 1;
     end
@@ -70,6 +71,8 @@ for i = 2:length(timeStamps) % Loop to step multiple times
     z = [simulatedPosition(i,1);simulatedPosition(i,2);simulatedPosition(i,3);simulatedVelocity(i,1);simulatedVelocity(i,2);simulatedVelocity(i,3);simulatedAngVelocity(i,1);simulatedAngVelocity(i,2);simulatedAngVelocity(i,3)];
     
     [x,P] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z,time_elapsed);
+    x = real(x);
+    P = real(P);
 
     data.px = [data.px,x(1)];
     data.py = [data.py,x(2)];
@@ -85,14 +88,28 @@ for i = 2:length(timeStamps) % Loop to step multiple times
     data.q2 = [data.q2,x(12)];
     data.q3 = [data.q3,x(13)];
 
+    data.P_px = [data.P_px,P(1,1)];
+    data.P_py = [data.P_py,P(2,2)];
+    data.P_pz = [data.P_pz,P(3,3)];
+    data.P_vx = [data.P_vx,P(4,4)];
+    data.P_vy = [data.P_vy,P(5,5)];
+    data.P_vz = [data.P_vz,P(6,6)];
+    data.P_wx = [data.P_wx,P(7,7)];
+    data.P_wy = [data.P_wy,P(8,8)];
+    data.P_wz = [data.P_wz,P(9,9)];
+    data.P_q0 = [data.P_q0,P(10,10)];
+    data.P_q1 = [data.P_q1,P(11,11)];
+    data.P_q2 = [data.P_q2,P(12,12)];
+    data.P_q3 = [data.P_q3,P(13,13)];
+
 end
 
-real(P)
-real(x)
+P
+x
 
 %% px
 figure(2)
-plot(data.t,data.px(1,:),'r-',log.loggedData.time,log.loggedData.posFlat(:,1),'k-',timeStamps', simulatedPosition(:,1),'b-');
+plot(data.t,real(data.px(1,:)),'r-',log.loggedData.time,log.loggedData.posFlat(:,1),'k-',timeStamps', simulatedPosition(:,1),'b-');
 title('Body Position x')
 legend('UKF','Expected','Sensor','Location','bestoutside')
 
@@ -167,6 +184,68 @@ figure(14)
 plot(data.t,data.q3,'r-',log.loggedData.time,log.loggedData.q_bf(:,4));
 title('q3')
 legend('UKF','Expected','Location','bestoutside')
+
+
+
+
+
+
+%% 
+
+%%Covariance
+% Cov px
+figure(15)
+plot(data.t,real(data.P_px(1,:)));
+title('px Covariance')
+% Cov py
+figure(16)
+plot(data.t,real(data.P_py(1,:)));
+title('py Covariance')
+% Cov pz
+figure(17)
+plot(data.t,real(data.P_pz(1,:)));
+title('pz Covariance')
+% Cov vx
+figure(18)
+plot(data.t,real(data.P_vx(1,:)));
+title('vx Covariance')
+% Cov vy
+figure(19)
+plot(data.t,real(data.P_vy(1,:)));
+title('vy Covariance')
+% Cov vz
+figure(20)
+plot(data.t,real(data.P_vz(1,:)));
+title('vz Covariance')
+% Cov wx
+figure(21)
+plot(data.t,real(data.P_wx(1,:)));
+title('wx Covariance')
+% Cov wy
+figure(22)
+plot(data.t,real(data.P_wy(1,:)));
+title('wy Covariance')
+% Cov wz
+figure(23)
+plot(data.t,real(data.P_wz(1,:)));
+title('wz Covariance')
+% Cov q0
+figure(24)
+plot(data.t,real(data.P_q0(1,:)));
+title('q0 Covariance')
+% Cov q1
+figure(25)
+plot(data.t,real(data.P_q1(1,:)));
+title('q1 Covariance')
+% Cov q2
+figure(26)
+plot(data.t,real(data.P_q2(1,:)));
+title('q2 Covariance')
+% Cov q3
+figure(27)
+plot(data.t,real(data.P_q3(1,:)));
+title('q3 Covariance')
+%% 
 
 %% Dashboard
 figure(15)

@@ -13,6 +13,11 @@ beta = 2;
 kappa = 3-num_states;
 
 P = .01*eye(13,13); % Initial Covariance
+P(10,10) = 1;
+P(11,11) = 1;
+P(12,12) = 1;
+P(13,13) = 1;
+
 
 
 Q = [.1 0 0 0 0 0 0 0 0 0 0 0 0
@@ -27,15 +32,15 @@ Q = [.1 0 0 0 0 0 0 0 0 0 0 0 0
      0 0 0 0 0 0 0 0 0 .0001 0 0 0
      0 0 0 0 0 0 0 0 0 0 .0001 0 0
      0 0 0 0 0 0 0 0 0 0 0 .0001 0
-     0 0 0 0 0 0 0 0 0 0 0 0 .0001]; % Process Noise Covariance, play around with it
+     0 0 0 0 0 0 0 0 0 0 0 0 .0001]; % Process Noise Covariance 
 
 
 R = [9  0  0  0  0  0  0  0  0
       0 9  0  0  0  0  0  0  0
       0  0 9  0  0  0  0  0  0
-      0  0  0 9  0  0  0  0  0
-      0  0  0  0 9  0  0  0  0
-      0  0  0  0  0 9  0  0  0
+      0  0  0 25  0  0  0  0  0  % vy/vz estimates |v| >= 10 in 20 runs, 25: 0,0,0 16: 2,1,2  9: 3,6,4
+      0  0  0  0 25  0  0  0  0
+      0  0  0  0  0 25  0  0  0
       0  0  0  0  0  0  .01  0  0
       0  0  0  0  0  0  0  .01  0
       0  0  0  0  0  0  0  0  .01]; % Measurement Noise Covariance probably needs to change due to sensor fusion
@@ -57,7 +62,7 @@ timeStamps = log.loggedData.time(1:end);
 
 
 data = struct("t",[0],"px",[0],"py",[0],"pz",[0],"vx",[0],"vy",[0],"vz",[0],"wx",[0],"wy",[0],"wz",[0],"q0",[1],"q1",[0],"q2",[0],"q3",[0], ...
-    "P_px",[.01],"P_py",[.01],"P_pz",[.01],"P_vx",[.01],"P_vy",[.01],"P_vz",[.01],"P_wx",[.01],"P_wy",[.01],"P_wz",[.01],"P_q0",[.01],"P_q1",[.01],"P_q2",[.01],"P_q3",[.01]);
+    "P_px",[.01],"P_py",[.01],"P_pz",[.01],"P_vx",[.01],"P_vy",[.01],"P_vz",[.01],"P_wx",[.01],"P_wy",[.01],"P_wz",[.01],"P_q0",[1],"P_q1",[1],"P_q2",[1],"P_q3",[1]);
 
 for i = 2:length(timeStamps) % Loop to step multiple times
 

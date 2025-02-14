@@ -13,7 +13,7 @@ beta = 2;
 kappa = 3-num_states;
 
 P = .01*eye(13,13); % Initial Covariance
-P(10,10) = 1;
+P(10,10) = 1.12;
 P(11,11) = 1;
 P(12,12) = 1;
 P(13,13) = 1;
@@ -26,9 +26,9 @@ Q = [.1 0 0 0 0 0 0 0 0 0 0 0 0
      0 0 0 .01 0 0 0 0 0 0 0 0 0
      0 0 0 0 .01 0 0 0 0 0 0 0 0
      0 0 0 0 0 .01 0 0 0 0 0 0 0
-     0 0 0 0 0 0 1 0 0 0 0 0 0
-     0 0 0 0 0 0 0 1 0 0 0 0 0
-     0 0 0 0 0 0 0 0 1 0 0 0 0
+     0 0 0 0 0 0 .001 0 0 0 0 0 0
+     0 0 0 0 0 0 0 .001 0 0 0 0 0
+     0 0 0 0 0 0 0 0 .001 0 0 0 0
      0 0 0 0 0 0 0 0 0 .0001 0 0 0
      0 0 0 0 0 0 0 0 0 0 .0001 0 0
      0 0 0 0 0 0 0 0 0 0 0 .0001 0
@@ -41,9 +41,9 @@ R = [9  0  0  0  0  0  0  0  0
       0  0  0 25  0  0  0  0  0  % vy/vz estimates |v| >= 10 in 20 runs, 25: 0,0,0 16: 2,1,2  9: 3,6,4
       0  0  0  0 25  0  0  0  0
       0  0  0  0  0 25  0  0  0
-      0  0  0  0  0  0  .01  0  0
-      0  0  0  0  0  0  0  .01  0
-      0  0  0  0  0  0  0  0  .01]; % Measurement Noise Covariance probably needs to change due to sensor fusion
+      0  0  0  0  0  0  .1  0  0
+      0  0  0  0  0  0  0  .1  0
+      0  0  0  0  0  0  0  0  .1]; % Measurement Noise Covariance probably needs to change due to sensor fusion
 
 
 dt = 0.01; % time of epoch
@@ -304,7 +304,7 @@ legend('u', 'v', 'w', 'Location', 'bestoutside');
 
 subplot(3,2,4)
 plot(data.t, data.wx, 'r-', data.t, data.wy, 'g-', data.t, data.wz, 'b-');
-title('Quaternions');
+title('Angular Velocities');
 legend('p', 'q', 'r', 'Location', 'bestoutside');
 
 subplot(3,2,6)

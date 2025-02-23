@@ -2,7 +2,7 @@ clear;clc;close all
 
 %% Load simulation inputs
 define_sensor_specs;
-num_samples = 1000;
+num_samples = 100;
 IMU.SampleRate = 10;
 acceleration = zeros(num_samples,3);
 angVel = zeros(num_samples,3);
@@ -98,7 +98,14 @@ plot(gekf_log.t,gekf_log.x_n(:,2))
 hold on
 plot(gekf_log.t,gekf_log.x_n(:,3))
 grid on
-title('Accel bias')
+ylabel('Accelerometer Bias $\frac{m}{s^2}$','interpreter','latex','fontsize',12)
+
+ax = gca;
+ax.XMinorTick = 'on';
+ax.YMinorTick = 'on';
+ax.MinorGridLineStyle = ':';
+ax.XMinorGrid = 'on';
+ax.YMinorGrid = 'on';
 
 subplot(2,1,2)
 plot(gekf_log.t,rad2deg(gekf_log.x_n(:,4)))
@@ -107,53 +114,114 @@ plot(gekf_log.t,rad2deg(gekf_log.x_n(:,5)))
 hold on
 plot(gekf_log.t,rad2deg(gekf_log.x_n(:,6)))
 grid on
-title('Gyro bias (deg)')
+ylabel('Gyro Bias (deg/s)','interpreter','latex','fontsize',12)
 
+sgtitle('Estimated Sensor Bias','interpreter','latex','fontsize',14)
+xlabel('Time (sec)')
+
+ax = gca;
+ax.XMinorTick = 'on';
+ax.YMinorTick = 'on';
+ax.MinorGridLineStyle = ':';
+ax.XMinorGrid = 'on';
+ax.YMinorGrid = 'on';
+
+% print('navfig_bias', '-dpng', '-r300');
+
+%%
 figure(2)
 
-subplot(2,3,1)
+subplot(3,2,1)
 plot(gekf_log.t,gekf_log.z(:,1))
 hold on
 plot(gekf_log.t,gekf_log.z(:,1)-gekf_log.x_n(:,1))
 grid on
-title('accelerometer x')
+ylabel('$\mathbf{a}_x$','interpreter','latex','fontsize',22)
+title('\textbf{Accelerometer Readings} ($\frac{m}{s^2}$)','interpreter','latex','fontsize',18)
 
-subplot(2,3,2)
+ax = gca;
+ax.XMinorTick = 'on';
+ax.YMinorTick = 'on';
+ax.MinorGridLineStyle = ':';
+ax.XMinorGrid = 'on';
+ax.YMinorGrid = 'on';
+
+subplot(3,2,3)
 plot(gekf_log.t,gekf_log.z(:,2))
 hold on
 plot(gekf_log.t,gekf_log.z(:,2)-gekf_log.x_n(:,2))
 grid on
-title('accelerometer y')
+ylabel('$\mathbf{a}_y$','interpreter','latex','fontsize',22)
 
-subplot(2,3,3)
+ax = gca;
+ax.XMinorTick = 'on';
+ax.YMinorTick = 'on';
+ax.MinorGridLineStyle = ':';
+ax.XMinorGrid = 'on';
+ax.YMinorGrid = 'on';
+
+subplot(3,2,5)
 plot(gekf_log.t,gekf_log.z(:,3))
 hold on
 plot(gekf_log.t,gekf_log.z(:,3)-gekf_log.x_n(:,3))
 grid on
-title('accelerometer z')
-legend('raw reading','compensated reading')
+ylabel('$\mathbf{a}_z$','interpreter','latex','fontsize',22)
+xlabel('\textbf{Time (sec)}','interpreter','latex','fontsize',18)
 
-subplot(2,3,4)
+ax = gca;
+ax.XMinorTick = 'on';
+ax.YMinorTick = 'on';
+ax.MinorGridLineStyle = ':';
+ax.XMinorGrid = 'on';
+ax.YMinorGrid = 'on';
+
+subplot(3,2,2)
 plot(gekf_log.t,rad2deg(gekf_log.z(:,4)))
 hold on
 plot(gekf_log.t,rad2deg(gekf_log.z(:,4)-gekf_log.x_n(:,4)))
 grid on
-title('gyro x (deg)')
+ylabel('$\mathbf{\omega}_x$','interpreter','latex','fontsize',22)
+title('\textbf{Gyro Readings} ($\frac{deg}{s}$)','interpreter','latex','fontsize',18)
+legend('\textbf{Raw}','\textbf{Compensated}','Location', 'east','interpreter','latex','fontsize',11)
 
-subplot(2,3,5)
+
+ax = gca;
+ax.XMinorTick = 'on';
+ax.YMinorTick = 'on';
+ax.MinorGridLineStyle = ':';
+ax.XMinorGrid = 'on';
+ax.YMinorGrid = 'on';
+
+subplot(3,2,4)
 plot(gekf_log.t,rad2deg(gekf_log.z(:,5)))
 hold on
 plot(gekf_log.t,rad2deg(gekf_log.z(:,5)-gekf_log.x_n(:,5)))
 grid on
-title('gyro y (deg)')
+ylabel('$\mathbf{\omega}_y$','interpreter','latex','fontsize',22)
 
-subplot(2,3,6)
+ax = gca;
+ax.XMinorTick = 'on';
+ax.YMinorTick = 'on';
+ax.MinorGridLineStyle = ':';
+ax.XMinorGrid = 'on';
+ax.YMinorGrid = 'on';
+
+subplot(3,2,6)
 plot(gekf_log.t,rad2deg(gekf_log.z(:,6)))
 hold on
 plot(gekf_log.t,rad2deg(gekf_log.z(:,6)-gekf_log.x_n(:,6)))
 grid on
-title('gyro z (deg)')
+ylabel('$\mathbf{\omega}_x$','interpreter','latex','fontsize',22)
+xlabel('\textbf{Time (sec)}','interpreter','latex','fontsize',18)
 
+colororder(["#003057";"#957d18"])
+ax = gca;
+ax.XMinorTick = 'on';
+ax.YMinorTick = 'on';
+ax.MinorGridLineStyle = ':';
+ax.XMinorGrid = 'on';
+ax.YMinorGrid = 'on';
+%%
 figure(3)
 
 subplot(2,1,1)

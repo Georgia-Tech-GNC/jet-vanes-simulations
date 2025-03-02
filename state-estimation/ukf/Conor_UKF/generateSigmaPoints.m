@@ -9,7 +9,7 @@ squrtTerm = (num_states+lambda)*P;
 %R_factor = qr(squrtTerm);
 [U_svd,S_svd,V_svd] = svd(squrtTerm); %singular value decomposition
 sqrt_S = sqrt(S_svd);
-matrix_term = U_svd * sqrt_S;
+matrix_term = U_svd * sqrt_S * V_svd;
 sigmaPoints = zeros(num_states, 2*num_states + 1);
 sigmaPoints(:, 1) = x; % first sigma point
 

@@ -3,7 +3,7 @@
 function[x,P] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z,time_elapsed)
     
 % Predict Step
-    % Get weights and lambda
+    % Get weights and lambda-
     [mean_weights,cov_weights,lambda] = generateWeights(alpha,beta,kappa,num_states);
     
     % Generate sigma points based on estimate

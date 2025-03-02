@@ -12,12 +12,12 @@ alpha = 0.001;
 beta = 2;
 kappa = 3-num_states;
 
-P = .01*eye(13,13); % Initial Covariance
-P(10,10) = 1.12;
-P(11,11) = 1;
-P(12,12) = 1;
-P(13,13) = 1;
-
+P = 1.5*eye(13,13); % Initial Covariance
+P(6,6) = .75;
+P(10,10) = .1;
+P(11,11) = .1;
+P(12,12) = .1;
+P(13,13) = .1;
 
 
 Q = [.1 0 0 0 0 0 0 0 0 0 0 0 0
@@ -62,7 +62,7 @@ timeStamps = log.loggedData.time(1:end);
 
 
 data = struct("t",[0],"px",[0],"py",[0],"pz",[0],"vx",[0],"vy",[0],"vz",[0],"wx",[0],"wy",[0],"wz",[0],"q0",[1],"q1",[0],"q2",[0],"q3",[0], ...
-    "P_px",[.01],"P_py",[.01],"P_pz",[.01],"P_vx",[.01],"P_vy",[.01],"P_vz",[.01],"P_wx",[.01],"P_wy",[.01],"P_wz",[.01],"P_q0",[1],"P_q1",[1],"P_q2",[1],"P_q3",[1]);
+    "P_px",[1.5],"P_py",[1.5],"P_pz",[1.5],"P_vx",[1.5],"P_vy",[1.5],"P_vz",[.75],"P_wx",[1.5],"P_wy",[1.5],"P_wz",[1.5],"P_q0",[.1],"P_q1",[.1],"P_q2",[.1],"P_q3",[.1]);
 
 for i = 2:length(timeStamps) % Loop to step multiple times
 

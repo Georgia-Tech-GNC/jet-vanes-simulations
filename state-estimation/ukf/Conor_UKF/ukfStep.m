@@ -1,6 +1,6 @@
 % Function to complete one step of the UKF, must initialize P,Q,R,x outside
 % of function
-function[x,P] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z,time_elapsed)
+function[x,P,y_mag] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z,time_elapsed)
     
 % Predict Step
     % Get weights and lambda-
@@ -41,14 +41,28 @@ function[x,P] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z,time_elapsed)
     % Compute Residual
     y = computeResidual(mu,z);
 
+    y_mag = norm(y);
+
+   
+
+    %correctionMatrix = .001 * y * y';
+
+    %y = y + correctionMatrix * y;
+
     % Compute cross covariance
     P_x_z = computeCrossCovariance(cov_weights,processSigmaPoints,measurementSigmaPoints,x_,mu);
 
     % Compute kalman gain
     K = computeKalmanGain(P_x_z,P_z);
 
+    
+
     % Get new estimated mean and covariance
     [x,P] = updateWithK(x_,K,y,P_,P_z);
 
+    %correctionFactor = correctionMatrix * y; % add a correction based on residual
+    %x = x + correctionFactor; 
+
+    %Use dbstop if warning
 end
     

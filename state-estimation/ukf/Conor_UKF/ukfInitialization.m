@@ -12,38 +12,39 @@ alpha = 0.001;
 beta = 2;
 kappa = 3-num_states;
 
-P = 1.5*eye(13,13); % Initial Covariance
-P(6,6) = .75;
+P = 30*eye(13,13); % Initial Covariance, change to be higher than all final covariances
 P(10,10) = .1;
 P(11,11) = .1;
 P(12,12) = .1;
 P(13,13) = .1;
 
 
-Q = [.1 0 0 0 0 0 0 0 0 0 0 0 0
-     0 .1 0 0 0 0 0 0 0 0 0 0 0
-     0 0 .1 0 0 0 0 0 0 0 0 0 0
-     0 0 0 .01 0 0 0 0 0 0 0 0 0
-     0 0 0 0 .01 0 0 0 0 0 0 0 0
-     0 0 0 0 0 .01 0 0 0 0 0 0 0
-     0 0 0 0 0 0 .001 0 0 0 0 0 0
-     0 0 0 0 0 0 0 .001 0 0 0 0 0
-     0 0 0 0 0 0 0 0 .001 0 0 0 0
+Q = [25 0 0 0 0 0 0 0 0 0 0 0 0
+     0 25 0 0 0 0 0 0 0 0 0 0 0
+     0 0 25 0 0 0 0 0 0 0 0 0 0
+     0 0 0 16 0 0 0 0 0 0 0 0 0
+     0 0 0 0 16 0 0 0 0 0 0 0 0
+     0 0 0 0 0 16 0 0 0 0 0 0 0
+     0 0 0 0 0 0 1 0 0 0 0 0 0
+     0 0 0 0 0 0 0 1 0 0 0 0 0
+     0 0 0 0 0 0 0 0 1 0 0 0 0
      0 0 0 0 0 0 0 0 0 .0001 0 0 0
      0 0 0 0 0 0 0 0 0 0 .0001 0 0
      0 0 0 0 0 0 0 0 0 0 0 .0001 0
      0 0 0 0 0 0 0 0 0 0 0 0 .0001]; % Process Noise Covariance 
 
 
-R = [9  0  0  0  0  0  0  0  0
-      0 9  0  0  0  0  0  0  0
-      0  0 9  0  0  0  0  0  0
-      0  0  0 25  0  0  0  0  0  % vy/vz estimates |v| >= 10 in 20 runs, 25: 0,0,0 16: 2,1,2  9: 3,6,4
+
+R = [25  0  0  0  0  0  0  0  0
+      0 25  0  0  0  0  0  0  0
+      0  0 25  0  0  0  0  0  0
+      0  0  0 25  0  0  0  0  0  
       0  0  0  0 25  0  0  0  0
       0  0  0  0  0 25  0  0  0
-      0  0  0  0  0  0  .1  0  0
-      0  0  0  0  0  0  0  .1  0
-      0  0  0  0  0  0  0  0  .1]; % Measurement Noise Covariance probably needs to change due to sensor fusion
+      0  0  0  0  0  0  1  0  0
+      0  0  0  0  0  0  0  1  0
+      0  0  0  0  0  0  0  0  1]; % Measurement Noise Covariance probably needs to change due to sensor fusion
+
 
 
 dt = 0.01; % time of epoch
@@ -52,30 +53,35 @@ dt = 0.01; % time of epoch
 timeStamps = log.loggedData.time(1:end);
 
 
- simulatedPosition = log.loggedData.posFlat(1:end,:) + randn([1201,3]);
+ simulatedPosition = log.loggedData.posFlat(1:end,:) + randn([1201,3]) * 2.5;
  quat_rotate = [2*(x(10)^2+x(11)^2) - 1, 2*(x(11)*x(12)-x(10)*x(13)), 2*(x(11)*x(13)+x(10)*x(12));
     2*(x(11)*x(12)-x(10)*x(13)), 2*(x(10)^2+x(12)^2) - 1, 2*(x(12)*x(13)-x(10)*x(11));
     2*(x(11)*x(13)-x(10)*x(12)), 2*(x(12)*x(13)+x(10)*x(11)), 2*(x(10)^2+x(13)^2) - 1];
- simulatedVelocity = (diff(simulatedPosition)/dt)*quat_rotate;
- simulatedVelocity(end+1,:) = simulatedVelocity(end,:);
+ % simulatedVelocityFlat = (diff(simulatedPosition(1:4,:))/dt);
+ % simulatedVelocityFlat(end+1,:) = simulatedVelocityFlat(end,:);
+ % simulatedVelocityFlat2 = (simulatedPosition(5:end,:) - simulatedPosition(1:end-4,:))/(dt*4);
+ simulatedVelocity = log.loggedData.velBody(1:end,:) + randn([1201,3]);
  simulatedAngVelocity = log.loggedData.angVel(1:end,:) + randn([1201,3]) * .1;
 
-
+%make sure to edit based on initial P
 data = struct("t",[0],"px",[0],"py",[0],"pz",[0],"vx",[0],"vy",[0],"vz",[0],"wx",[0],"wy",[0],"wz",[0],"q0",[1],"q1",[0],"q2",[0],"q3",[0], ...
-    "P_px",[1.5],"P_py",[1.5],"P_pz",[1.5],"P_vx",[1.5],"P_vy",[1.5],"P_vz",[.75],"P_wx",[1.5],"P_wy",[1.5],"P_wz",[1.5],"P_q0",[.1],"P_q1",[.1],"P_q2",[.1],"P_q3",[.1]);
+    "P_px",[30],"P_py",[30],"P_pz",[30],"P_vx",[30],"P_vy",[30],"P_vz",[30],"P_wx",[30],"P_wy",[30],"P_wz",[30],"P_q0",[30],"P_q1",[30],"P_q2",[30],"P_q3",[30], "y_mag",[0]);
 
 for i = 2:length(timeStamps) % Loop to step multiple times
 
-    if i >= 452 && i < 1032
-        Q(5,5) = .0001;
-        %R(5,5) = 1;
-    end
-    
+    % if i >= 452 && i < 1032
+    %     R(4,4) = 4;
+    %     R(5,5) = 4;
+    %     R(6,6) = 4;
+    %     %R(5,5) = 1;
+    % end
+   
+
     time_elapsed = dt*i;
     data.t = [data.t,timeStamps(i)];
     z = [simulatedPosition(i,1);simulatedPosition(i,2);simulatedPosition(i,3);simulatedVelocity(i,1);simulatedVelocity(i,2);simulatedVelocity(i,3);simulatedAngVelocity(i,1);simulatedAngVelocity(i,2);simulatedAngVelocity(i,3)];
     
-    [x,P] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z,time_elapsed);
+    [x,P,y_mag] = ukfStep(x,P,Q,R,alpha,beta,kappa,num_states,dt,z,time_elapsed);
     x = real(x);
     P = real(P);
 
@@ -106,6 +112,9 @@ for i = 2:length(timeStamps) % Loop to step multiple times
     data.P_q1 = [data.P_q1,P(11,11)];
     data.P_q2 = [data.P_q2,P(12,12)];
     data.P_q3 = [data.P_q3,P(13,13)];
+    
+    data.y_mag = [data.y_mag,y_mag]; %max for no drift ~ 12
+   
 
 end
 
@@ -181,7 +190,7 @@ axis square
 figure(7)
 subplot(1,2,1)
 plot(data.t,data.vz,'r-',log.loggedData.time,log.loggedData.velBody(:,3),'k-',timeStamps', simulatedVelocity(:,3),'b-');
-title('Velocity w')
+title('Body Velocity w')
 legend('UKF','Expected','Sensor','Location','best')
 axis square
 
@@ -280,7 +289,11 @@ subplot(1,2,2)
 plot(data.t,real(data.P_q3(1,:)));
 title('q3 Covariance')
 axis square
-
+%% y_mag
+subplot(1,2,1)
+plot(data.t,real(data.y_mag(1,:)));
+title('Residual Magnitude')
+axis square
 %% Dashboard
 figure(15)
 subplot(3,2,[1 3 5])

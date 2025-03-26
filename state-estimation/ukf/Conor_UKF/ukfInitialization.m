@@ -12,7 +12,7 @@ alpha = 0.001;
 beta = 2;
 kappa = 3-num_states;
 
-P = 30*eye(13,13); % Initial Covariance, change to be higher than all final covariances
+P = 50*eye(13,13); % Initial Covariance, change to be higher than all final covariances
 P(10,10) = .1;
 P(11,11) = .1;
 P(12,12) = .1;
@@ -38,12 +38,12 @@ Q = [25 0 0 0 0 0 0 0 0 0 0 0 0
 R = [25  0  0  0  0  0  0  0  0
       0 25  0  0  0  0  0  0  0
       0  0 25  0  0  0  0  0  0
-      0  0  0 25  0  0  0  0  0  
-      0  0  0  0 25  0  0  0  0
-      0  0  0  0  0 25  0  0  0
-      0  0  0  0  0  0  1  0  0
-      0  0  0  0  0  0  0  1  0
-      0  0  0  0  0  0  0  0  1]; % Measurement Noise Covariance probably needs to change due to sensor fusion
+      0  0  0 16  0  0  0  0  0  
+      0  0  0  0 16  0  0  0  0
+      0  0  0  0  0 16  0  0  0
+      0  0  0  0  0  0  .09  0  0
+      0  0  0  0  0  0  0  .09  0
+      0  0  0  0  0  0  0  0  .09]; % Measurement Noise Covariance probably needs to change due to sensor fusion
 
 
 
@@ -60,12 +60,13 @@ timeStamps = log.loggedData.time(1:end);
  % simulatedVelocityFlat = (diff(simulatedPosition(1:4,:))/dt);
  % simulatedVelocityFlat(end+1,:) = simulatedVelocityFlat(end,:);
  % simulatedVelocityFlat2 = (simulatedPosition(5:end,:) - simulatedPosition(1:end-4,:))/(dt*4);
- simulatedVelocity = log.loggedData.velBody(1:end,:) + randn([1201,3]);
- simulatedAngVelocity = log.loggedData.angVel(1:end,:) + randn([1201,3]) * .1;
+ simulatedVelocity = log.loggedData.velBody(1:end,:) + randn([1201,3]) * 2.5;
+ simulatedAngVelocity = log.loggedData.angVel(1:end,:) + randn([1201,3]) * 0.025;
 
 %make sure to edit based on initial P
 data = struct("t",[0],"px",[0],"py",[0],"pz",[0],"vx",[0],"vy",[0],"vz",[0],"wx",[0],"wy",[0],"wz",[0],"q0",[1],"q1",[0],"q2",[0],"q3",[0], ...
-    "P_px",[30],"P_py",[30],"P_pz",[30],"P_vx",[30],"P_vy",[30],"P_vz",[30],"P_wx",[30],"P_wy",[30],"P_wz",[30],"P_q0",[30],"P_q1",[30],"P_q2",[30],"P_q3",[30], "y_mag",[0]);
+    "P_px",[50],"P_py",[50],"P_pz",[50],"P_vx",[50],"P_vy",[50],"P_vz",[50],"P_wx",[50],"P_wy",[50],"P_wz",[50],"P_q0",[.1],"P_q1",[.1],"P_q2",[.1],"P_q3",[.1], "y_mag",[0], ...
+    "px_e",[0],"py_e",[0],"pz_e",[0],"vx_e",[0],"vy_e",[0],"vz_e",[0],"wx_e",[0],"wy_e",[0],"wz_e",[0],"q0_e",[0],"q1_e",[0],"q2_e",[0],"q3_e",[0],"y_px",[0],"y_vx",[0]);
 
 for i = 2:length(timeStamps) % Loop to step multiple times
 
@@ -114,6 +115,22 @@ for i = 2:length(timeStamps) % Loop to step multiple times
     data.P_q3 = [data.P_q3,P(13,13)];
     
     data.y_mag = [data.y_mag,y_mag]; %max for no drift ~ 12
+    data.y_px = [data.y_px,y(1)];
+    data.y_vx = [data.y_vx,y(4)];
+
+    data.px_e = [data.px_e, x(1) - log.loggedData.posFlat(i,1)];
+    data.py_e = [data.py_e, x(2) - log.loggedData.posFlat(i,2)];
+    data.pz_e = [data.pz_e, x(3) - log.loggedData.posFlat(i,3)];
+    data.vx_e = [data.vx_e, x(4) - log.loggedData.velBody(i,1)];
+    data.vy_e = [data.vy_e, x(5) - log.loggedData.velBody(i,2)];
+    data.vz_e = [data.vz_e, x(6) - log.loggedData.velBody(i,3)];
+    data.wx_e = [data.wx_e, x(7) - log.loggedData.angVel(i,1)];
+    data.wy_e = [data.wy_e, x(8) - log.loggedData.angVel(i,2)];
+    data.wz_e = [data.wz_e, x(9) - log.loggedData.angVel(i,3)];
+    data.q0_e = [data.q0_e, x(10) - log.loggedData.q_bf(i,1)];
+    data.q1_e = [data.q1_e, x(11) - log.loggedData.q_bf(i,2)];
+    data.q2_e = [data.q2_e, x(12) - log.loggedData.q_bf(i,3)];
+    data.q3_e = [data.q3_e, x(13) - log.loggedData.q_bf(i,4)];
    
 
 end

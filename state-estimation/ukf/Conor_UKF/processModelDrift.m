@@ -1,8 +1,6 @@
 % Fuction to pass sigma points through the process model
 % dt is epoch time, time_elapsed is total time
 function[processSigmaPoints] = processModelDrift(sigmaPoints,num_states,dt,time_elapsed,x)
-
-    step = time_elapsed/dt;
     
     % Empty matrix to store sigma points, each column is one point
     processSigmaPoints = zeros(num_states,2*num_states+1);

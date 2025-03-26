@@ -12,7 +12,7 @@ alpha = 0.001;
 beta = 2;
 kappa = 3-num_states;
 
-P = 30*eye(13,13); % Initial Covariance, change to be higher than all final covariances
+P = 50*eye(13,13); % Initial Covariance, change to be higher than all final covariances
 P(10,10) = .1;
 P(11,11) = .1;
 P(12,12) = .1;
@@ -42,12 +42,12 @@ Q = [25 0 0 0 0 0 0 0 0 0 0 0 0
 R = [25  0  0  0  0  0  0  0  0
       0 25  0  0  0  0  0  0  0
       0  0 25  0  0  0  0  0  0
-      0  0  0 25  0  0  0  0  0  
-      0  0  0  0 25  0  0  0  0
-      0  0  0  0  0 25  0  0  0
-      0  0  0  0  0  0  1  0  0
-      0  0  0  0  0  0  0  1  0
-      0  0  0  0  0  0  0  0  1]; % Measurement Noise Covariance probably needs to change due to sensor fusion
+      0  0  0 16  0  0  0  0  0  
+      0  0  0  0 16  0  0  0  0
+      0  0  0  0  0 16  0  0  0
+      0  0  0  0  0  0  .09  0  0
+      0  0  0  0  0  0  0  .09  0
+      0  0  0  0  0  0  0  0  .09]; % Measurement Noise Covariance probably needs to change due to sensor fusion
 
 
 
@@ -58,18 +58,25 @@ timeStamps = log.loggedData.time(1:end);
 
 % add drift to GNCSIM log
 copylog = struct(log);
+% for i = 2:length(timeStamps)
+%     copylog.loggedData.posFlat(i,1) = copylog.loggedData.posFlat(i,1) + (15 + .2*i);
+%     copylog.loggedData.posFlat(i,2:3) = copylog.loggedData.posFlat(i,2:3) + (5 + .001*i);
+%     copylog.loggedData.velBody(i,1) = copylog.loggedData.velBody(i,1) + (5 + .01*i);
+%     copylog.loggedData.velBody(i,2:3) = copylog.loggedData.velBody(i,2:3) + (3 + .001*i);
+% end
+% undrifted
 for i = 2:length(timeStamps)
-    copylog.loggedData.posFlat(i,1) = copylog.loggedData.posFlat(i,1) + (15 + .2*i);
-    copylog.loggedData.posFlat(i,2:3) = copylog.loggedData.posFlat(i,2:3) + (5 + .001*i);
-    copylog.loggedData.velBody(i,1) = copylog.loggedData.velBody(i,1) + (5 + .01*i);
-    copylog.loggedData.velBody(i,2:3) = copylog.loggedData.velBody(i,2:3) + (3 + .001*i);
+    copylog.loggedData.posFlat(i,1) = copylog.loggedData.posFlat(i,1);
+    copylog.loggedData.posFlat(i,2:3) = copylog.loggedData.posFlat(i,2:3);
+    copylog.loggedData.velBody(i,1) = copylog.loggedData.velBody(i,1);
+    copylog.loggedData.velBody(i,2:3) = copylog.loggedData.velBody(i,2:3);
 end
 
 
 
 %make sure to edit based on initial P
 data = struct("t",[0],"px",[0],"py",[0],"pz",[0],"vx",[0],"vy",[0],"vz",[0],"wx",[0],"wy",[0],"wz",[0],"q0",[1],"q1",[0],"q2",[0],"q3",[0], ...
-    "P_px",[30],"P_py",[30],"P_pz",[30],"P_vx",[30],"P_vy",[30],"P_vz",[30],"P_wx",[30],"P_wy",[30],"P_wz",[30],"P_q0",[.1],"P_q1",[.1],"P_q2",[.1],"P_q3",[.1], "y_mag",[0], ...
+    "P_px",[50],"P_py",[50],"P_pz",[50],"P_vx",[50],"P_vy",[50],"P_vz",[50],"P_wx",[50],"P_wy",[50],"P_wz",[50],"P_q0",[.1],"P_q1",[.1],"P_q2",[.1],"P_q3",[.1], "y_mag",[0], ...
     "px_e",[0],"py_e",[0],"pz_e",[0],"vx_e",[0],"vy_e",[0],"vz_e",[0],"wx_e",[0],"wy_e",[0],"wz_e",[0],"q0_e",[0],"q1_e",[0],"q2_e",[0],"q3_e",[0],"y_px",[0],"y_vx",[0]);
 
 for i = 2:length(timeStamps) % Loop to step multiple times
@@ -83,12 +90,12 @@ for i = 2:length(timeStamps) % Loop to step multiple times
    
   
 
-    simulatedPosition = copylog.loggedData.posFlat(1:end,:) + randn([1201,3]) * 5;
+    simulatedPosition = copylog.loggedData.posFlat(1:end,:) + randn([1201,3]) * 2.5;
     quat_rotate = [2*(x(10)^2+x(11)^2) - 1, 2*(x(11)*x(12)-x(10)*x(13)), 2*(x(11)*x(13)+x(10)*x(12));
     2*(x(11)*x(12)-x(10)*x(13)), 2*(x(10)^2+x(12)^2) - 1, 2*(x(12)*x(13)-x(10)*x(11));
     2*(x(11)*x(13)-x(10)*x(12)), 2*(x(12)*x(13)+x(10)*x(11)), 2*(x(10)^2+x(13)^2) - 1];
-    simulatedVelocity = copylog.loggedData.velBody(1:end,:) + randn([1201,3]) * 5;
-    simulatedAngVelocity = copylog.loggedData.angVel(1:end,:) + randn([1201,3]) * .1;
+    simulatedVelocity = copylog.loggedData.velBody(1:end,:) + randn([1201,3]) * 2.5;
+    simulatedAngVelocity = copylog.loggedData.angVel(1:end,:) + randn([1201,3]) * 0.025;
 
    
 

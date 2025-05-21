@@ -1,3 +1,7 @@
+**This project is archived as all current work for the controls team happens on GNCSIM**.
+
+---
+
 This is the full reposiory for the simulations for the Jet Vanes rocket for GT Guidance, Navigation, and Controls. 
 
 ## Prerequisites
